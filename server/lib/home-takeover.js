@@ -1,10 +1,10 @@
 /*
- * lib/home-takeover.js - Glasshouse Home in LG's Home's place, under its id
+ * lib/home-takeover.js - Debloat-TV Home in LG's Home's place, under its id
  *
  * LG's Home app, com.webos.app.home, is what the TV opens for everything that
  * means Home: the Home button (surface-manager, mode hotKey), Back out of the
  * last app (sam's last_input_handler), waking from standby (bootManager) and
- * nothing left in front. A copy of Glasshouse Home's app with that id, bind
+ * nothing left in front. A copy of Debloat-TV Home's app with that id, bind
  * mounted over LG's app directory, is opened by all of them, with nothing to
  * correct afterwards. On a G3 (webOS 9.2.2) sam took the web app's manifest
  * under that id on a rescan (systemApp true), the Home button opened it 0.08 s
@@ -26,8 +26,8 @@
  * way. Until then the TV shows LG's Home for anything that opens it. Where the
  * owner chooses, LG's Home is given an empty layout to start with: it reads
  * /mnt/lg/cmn_data/manifest at its start, 5 s into boot, before anything of
- * Glasshouse's runs, and draws a black screen (a G3, webOS 9.2.2). That file
- * outlives Glasshouse: a TV where it no longer runs keeps a black LG Home until
+ * Debloat-TV's runs, and draws a black screen (a G3, webOS 9.2.2). That file
+ * outlives Debloat-TV: a TV where it no longer runs keeps a black LG Home until
  * the file is removed over SSH, so it is off unless chosen. The files there
  * before, LG's or the Home screen layout feature's (lib/homescreen-webos9.js),
  * are kept aside and put back, with LG's Home's checkpoints cleared so it
@@ -97,7 +97,7 @@ function luna(uri, payload, cb) {
 
 /*
  * The manifest sam reads for LG's Home while it is mounted. LG's own keeps
- * visible false, so neither LG's app list nor Glasshouse Home's lists it.
+ * visible false, so neither LG's app list nor Debloat-TV Home's lists it.
  * appCategory home as LG's has it: on webOS 10 the Home key opens the default
  * app of that category, and without it sam has none and the key does nothing
  * (a G5, webOS 10.3.1).
@@ -229,7 +229,7 @@ function restoreLayout() {
 }
 
 /*
- * The layout LG's Home starts on while Glasshouse Home has its place: the
+ * The layout LG's Home starts on while Debloat-TV Home has its place: the
  * empty one where it is chosen, LG's own otherwise. LG's Home is not running
  * then, so either can be written under it. { ok, error, blank }.
  */
@@ -291,7 +291,7 @@ function mounted() {
   }
 }
 
-// The type sam has for LG's Home: 'web' while it runs Glasshouse Home's.
+// The type sam has for LG's Home: 'web' while it runs Debloat-TV Home's.
 function samType(cb) {
   luna('com.webos.applicationManager/getAppInfo', { id: LG_HOME }, function (r) {
     cb(r && r.appInfo && r.appInfo.type ? String(r.appInfo.type) : null);
@@ -312,7 +312,7 @@ function samHasManifest(cb) {
  * ignore the nudge, which costs its 8 s of polls before the block and release
  * there, so they go to the block and release first. Where neither works,
  * take() fails clean and restores LG's Home, except where restartAllowed()
- * says sam may be restarted: webOS 7, where an A2 (7.3.0) took Glasshouse Home
+ * says sam may be restarted: webOS 7, where an A2 (7.3.0) took Debloat-TV Home
  * only that way, and lost it when 0.145.0 stopped restarting sam (#1412).
  */
 function reread(wantWeb, cb, check) {
@@ -371,7 +371,7 @@ function stopLgHome() {
 }
 
 /*
- * Glasshouse Home in LG's Home's place. cb({ ok }); where sam does not take
+ * Debloat-TV Home in LG's Home's place. cb({ ok }); where sam does not take
  * it, LG's files are put back under sam, so the two agree.
  */
 function take(cb) {
@@ -385,7 +385,7 @@ function take(cb) {
         var stopped = stopLgHome();
         return cb({ ok: true, stoppedLg: stopped > 0 });
       }
-      giveBack('sam did not take Glasshouse Home as Home');
+      giveBack('sam did not take Debloat-TV Home as Home');
     }, samHasManifest);
   }
   function giveBack(error) {
@@ -417,7 +417,7 @@ function unmount(cb) {
 }
 
 /*
- * LG's Home back in its own place. Glasshouse Home's page is closed last,
+ * LG's Home back in its own place. Debloat-TV Home's page is closed last,
  * once sam has LG's manifest: where it was in front, the TV opens LG's Home.
  */
 function release(cb) {
@@ -455,7 +455,7 @@ module.exports = {
 
 /*
  * tvwebctl, with the server stopped or not coming back: LG's Home back in its
- * place, while home.json keeps Glasshouse Home switched on for the server's
+ * place, while home.json keeps Debloat-TV Home switched on for the server's
  * next start to take the place again.
  */
 if (require.main === module && process.argv[2] === '--release') {

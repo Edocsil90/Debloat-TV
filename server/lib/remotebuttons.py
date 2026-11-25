@@ -30,7 +30,7 @@ BUTTON_CODES = {
     1117: 'googleassistant'
 }
 
-# The Home button, reported going down and up: Glasshouse Home opens LG's
+# The Home button, reported going down and up: Debloat-TV Home opens LG's
 # Home when it is held. remotebuttons.js has the source of the code.
 HOME_CODE = 773
 EV_REL = 2

@@ -1,7 +1,7 @@
 /*
  * A custom launcher (lib/home-launcher) through the real HTTP routes: each
  * kind of upload unpacked and served with the kit added, a web address in
- * its frame, choosing it in Glasshouse Home's place, and what is refused.
+ * its frame, choosing it in Debloat-TV Home's place, and what is refused.
  */
 var assert = require('assert');
 var fs = require('fs');
@@ -181,7 +181,7 @@ test('a single HTML file is the owner\'s own, served with the kit first in its h
   upload('My launcher.html', buf('<!doctype html><html><head><title>x</title></head><body>hi</body></html>'), function (code, r) {
     assert.strictEqual(code, 200, JSON.stringify(r));
     var l = r.launchers.launchers.filter(function (x) { return x.id === 'own'; })[0];
-    assert.strictEqual(r.launchers.launchers[0].id, 'minimal', 'Glasshouse\'s own first');
+    assert.strictEqual(r.launchers.launchers[0].id, 'minimal', 'Debloat-TV\'s own first');
     assert.strictEqual(l.kind, 'app');
     assert.strictEqual(l.title, 'x', 'the page\'s own title');
     assert.strictEqual(r.launchers.chosen, null);
@@ -311,7 +311,7 @@ test('only a launcher kept can be chosen, and Home\'s page follows the choice', 
           assert.strictEqual(r3.launchers.chosen, null);
           assert.strictEqual(launcher.revision(), '');
           get('/assets/home.html', function (c4) {
-            assert.notStrictEqual(c4, 302, 'Glasshouse Home again');
+            assert.notStrictEqual(c4, 302, 'Debloat-TV Home again');
             post({ choose: 'own' }, function () { done(); });
           });
         });
@@ -340,9 +340,9 @@ test('a web address replaces the owner\'s own upload, escaped in the frame, and 
   });
 });
 
-test('Minimal comes with Glasshouse: chosen, it is served with the kit, and it cannot be removed', function (done) {
+test('Minimal comes with Debloat-TV: chosen, it is served with the kit, and it cannot be removed', function (done) {
   var mini = launcher.status().launchers[0];
-  assert.deepEqual([mini.id, mini.source, mini.title], ['minimal', 'builtin', 'Glasshouse Minimal']);
+  assert.deepEqual([mini.id, mini.source, mini.title], ['minimal', 'builtin', 'Debloat-TV Minimal']);
   var was = launcher.status().chosen;
   post({ choose: 'minimal' }, function (c1, r1) {
     assert.strictEqual(c1, 200);
@@ -352,7 +352,7 @@ test('Minimal comes with Glasshouse: chosen, it is served with the kit, and it c
       assert.strictEqual(c2, 200);
       assert.ok(/<head><script src="\/assets\/home-kit\.js\?v=1\.2\.3"><\/script>/.test(page), 'the kit first');
       assert.ok(page.indexOf('<title>Minimal</title>') !== -1);
-      assert.ok(page.indexOf('Glasshouse.onHome(') !== -1);
+      assert.ok(page.indexOf('Debloat-TV.onHome(') !== -1);
       get('/home/launcher/other.js', function (c3) {
         assert.strictEqual(c3, 404, 'it has no other files');
         post({ remove: 'minimal' }, function (c4, r4) {
@@ -366,8 +366,8 @@ test('Minimal comes with Glasshouse: chosen, it is served with the kit, and it c
 });
 
 // #1427: the TV clears the launcher page's own storage at power-on, so
-// Glasshouse keeps what it saves.
-test('the chosen launcher keeps values through Glasshouse.storage\'s routes, past a new upload of it', function (done) {
+// Debloat-TV keeps what it saves.
+test('the chosen launcher keeps values through Debloat-TV.storage\'s routes, past a new upload of it', function (done) {
   function put(body, cb) {
     request('POST', '/api/home/store', buf(JSON.stringify(body)), 'application/json', function (code, text) { cb(code, JSON.parse(text)); });
   }
@@ -407,7 +407,7 @@ test('the chosen launcher keeps values through Glasshouse.storage\'s routes, pas
   });
 });
 
-test('removing the chosen one gives Glasshouse Home its place', function (done) {
+test('removing the chosen one gives Debloat-TV Home its place', function (done) {
   post({ remove: 'own' }, function (code, r) {
     assert.strictEqual(code, 200);
     assert.strictEqual(r.launchers.chosen, null);

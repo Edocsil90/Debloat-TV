@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Glasshouse Home</title>
+<title>Debloat-TV Home</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;background:#000;color:#ece7df;overflow:hidden;font-family:sans-serif;cursor:none}
@@ -14,17 +14,17 @@ html,body{height:100%;background:#000;color:#ece7df;overflow:hidden;font-family:
 </head>
 <body>
 <div id="splash" class="on">
-  <!-- The Glasshouse mark, as in favicon.svg: a G whose top is a roof. -->
-  <svg viewBox="0 0 512 512"><path d="M358 214 L256 134 L154 214 V342 A34 34 0 0 0 188 376 H324 A34 34 0 0 0 358 342 V286 H272" fill="none" stroke="#ece7df" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <!-- The Debloat-TV mark, as in favicon.svg: a TV screen with a spark. -->
+  <svg viewBox="0 0 512 512"><rect x="118" y="128" width="276" height="196" rx="40" fill="none" stroke="#ece7df" stroke-width="36" stroke-linejoin="round"/><path d="M206 386 H306" fill="none" stroke="#ece7df" stroke-width="36" stroke-linecap="round"/><path d="M256 165 C262 208 274 220 317 226 C274 232 262 244 256 287 C250 244 238 232 195 226 C238 220 250 208 256 165 Z" fill="#ece7df"/></svg>
   <div id="status"></div>
 </div>
 <script>
 /*
- * Glasshouse Home's app, which the TV opens as its Home: mounted over LG's
+ * Debloat-TV Home's app, which the TV opens as its Home: mounted over LG's
  * Home under its id (lib/home-takeover.js). The view itself is served by the
- * Glasshouse server on this TV; this page opens it once the server answers.
+ * Debloat-TV server on this TV; this page opens it once the server answers.
  * After a cold start the boot hook mounts it about 25 s in and the server
- * answers some 10 s later (a G3, webOS 9.2), so the page shows the Glasshouse
+ * answers some 10 s later (a G3, webOS 9.2), so the page shows the Debloat-TV
  * mark on black in between, and fades it out before the view opens. Being LG's
  * Home's app, it cannot open LG's Home: a server that does not come back is the
  * watchdog's to undo (tvwebctl), which puts LG's Home back in its place.
@@ -56,7 +56,7 @@ html,body{height:100%;background:#000;color:#ece7df;overflow:hidden;font-family:
 
   function retry() {
     if (Date.now() - started >= SLOW_MS) {
-      document.getElementById('status').textContent = 'Glasshouse is not answering yet. LG\'s Home comes back if it stays silent.';
+      document.getElementById('status').textContent = 'Debloat-TV is not answering yet. LG\'s Home comes back if it stays silent.';
     }
     setTimeout(probe, 600);
   }

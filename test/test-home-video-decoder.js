@@ -1,5 +1,5 @@
 /**
- * test/test-home-video-decoder.js - Glasshouse Home's video wallpaper lets the
+ * test/test-home-video-decoder.js - Debloat-TV Home's video wallpaper lets the
  * preview's <video> have the TV's decoder
  *
  * Runs the handover from home.html: an Internet TV stream, channel or input

@@ -387,7 +387,7 @@ function helperStatus(identity, cb) {
     : !files.verified ? msg('srv.audio.override.unverified', 'The installed DTS helper does not match the pinned, checked package.') : null;
   var result = { available: matched && files.verified, installed: files.installed, verified: files.verified,
     enabled: enabled, running: null, active: null, busy: changing, reason: reason,
-    // Not tried through Glasshouse: shown only where it has been installed.
+    // Not tried through Debloat-TV: shown only where it has been installed.
     offered: files.installed || enabled,
     canDisable: enabled && files.verified, profile: PROFILE.model + ' / ' + PROFILE.firmware,
     input: PROFILE.input, transport: 'eARC', revision: PROFILE.revision };

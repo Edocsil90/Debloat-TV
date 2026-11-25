@@ -1,5 +1,5 @@
 /*
- * lib/home-search.js - films and series across the TV's apps, for Glasshouse
+ * lib/home-search.js - films and series across the TV's apps, for Debloat-TV
  * Home's search (lib/home)
  *
  * LG's own Search (com.webos.app.voice) asks com.webos.service.nlpmanager,
@@ -107,7 +107,7 @@ function blocked() {
 }
 
 function refusal() {
-  if (!enabledFn()) return { ok: false, error: msg('srv.home.searchOff', 'search is switched off in Glasshouse Home\'s settings') };
+  if (!enabledFn()) return { ok: false, error: msg('srv.home.searchOff', 'search is switched off in Debloat-TV Home\'s settings') };
   var b = blocked();
   if (b) return { ok: false, blocked: b, error: msg('srv.home.searchBlocked', 'the ad blocker blocks {host}, which LG\'s search needs', { host: b.host }) };
   return null;

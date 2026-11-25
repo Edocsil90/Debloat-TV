@@ -2,12 +2,12 @@
 #
 # scripts/tv.sh - look at a rooted TV over SSH, for contributors and agents
 #
-#   scripts/tv.sh <tv> version              webOS and Glasshouse versions
+#   scripts/tv.sh <tv> version              webOS and Debloat-TV versions
 #   scripts/tv.sh <tv> app                  the app in front (com.webos.app.hdmi2 for HDMI 2)
 #   scripts/tv.sh <tv> luna <uri> [json]    one luna call, as luna://<uri>, printed as JSON
-#   scripts/tv.sh <tv> log [pattern] [n]    the last n (50) lines of Glasshouse's log, or those matching
+#   scripts/tv.sh <tv> log [pattern] [n]    the last n (50) lines of Debloat-TV's log, or those matching
 #   scripts/tv.sh <tv> capture <out.jpg> [--hdmi]   what is on screen, saved here
-#   scripts/tv.sh <tv> frames [key ...]     Glasshouse Home's frame timing while the keys are pressed
+#   scripts/tv.sh <tv> frames [key ...]     Debloat-TV Home's frame timing while the keys are pressed
 #
 # <tv> is its address; SSH logs in as root unless TV_SSH_USER says otherwise.
 #
@@ -19,7 +19,7 @@
 # webOS 4 has com.webos.service.tv.capture in place of com.webos.service.capture,
 # and its picture includes the HDMI video.
 #
-# frames switches Glasshouse Home's frame trace on, presses the keys through
+# frames switches Debloat-TV Home's frame trace on, presses the keys through
 # the dashboard's remote (up down left right ok back home, or wait for a
 # second), 0.15 s apart, and prints what Home reported every 5 s: frames, those
 # over 33 and 100 ms, the worst gap, the browser's long tasks, and the time of
@@ -53,7 +53,7 @@ case "$cmd" in
       echo "glasshouse $(sed -n "s/^var TVWEB_VERSION = .\(.*\).;$/\1/p" /var/lib/tvweb/tvweb.js 2>/dev/null)"'
     ;;
   app)
-    # Empty while LG's Home or Glasshouse Home is in front (webOS 9.2.2, C2).
+    # Empty while LG's Home or Debloat-TV Home is in front (webOS 9.2.2, C2).
     app=$(foreground)
     echo "${app:-none (a Home screen, or nothing with an app id)}"
     ;;

@@ -45,8 +45,8 @@ function load(opts) {
 
 var HOME = '/assets/home.html', TV = '/assets/dashboard.html', WEB = '/';
 
-// German covers Glasshouse Home in full and nothing else.
-assert.strictEqual(load({ browser: 'de-DE', page: HOME }).lang(), 'de', 'Glasshouse Home, which German covers');
+// German covers Debloat-TV Home in full and nothing else.
+assert.strictEqual(load({ browser: 'de-DE', page: HOME }).lang(), 'de', 'Debloat-TV Home, which German covers');
 assert.strictEqual(load({ browser: 'de-DE', page: WEB }).lang(), 'en', 'not the dashboard, which it does not');
 assert.strictEqual(load({ browser: 'de-DE', page: TV }).lang(), 'en', 'nor the TV app');
 console.log('  ✓ a partial language is picked from the browser only on the pages it covers');

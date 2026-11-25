@@ -95,7 +95,7 @@ fi
 # on webOS 9.2 a visible:false overlay took effect in seconds and sam kept its
 # pid. webOS 4 has no such list, and there sam is restarted as before. Mirrors
 # lib/samrescan.js.
-SAM_NUDGE_ID=io.github.rorygallagher2024.lg-webos-dashboard.rescan
+SAM_NUDGE_ID=io.github.edocsil90.debloat-tv.rescan
 sam_nudge() {
   list=$(luna-send -n 1 luna://com.webos.service.config/getConfigs '{"configNames":["profile.blockedAppList"]}' 2>/dev/null |
     tr -d '\n' | sed -n 's/.*"profile\.blockedAppList": *\(\[[^]]*\]\).*/\1/p')
@@ -156,7 +156,7 @@ sam_reread_app() {
 
 # sam is restarted only for hidden tiles on webOS 3 to 6, which have neither
 # profile.blockedAppList nor blockSystemApp, so a restart is the one way their
-# sam reads a mounted manifest again: once per cold boot, as before. Glasshouse
+# sam reads a mounted manifest again: once per cold boot, as before. Debloat-TV
 # Home never restarts it, nor does anything on webOS 7 and later, where a
 # restart broke DRM/ESN and audio EDID or hung app launches until a power cut
 # (#366, #1315).
@@ -261,11 +261,11 @@ webos_major=$(sed -n 's/.*webOS[^0-9]*\([0-9][0-9]*\)\..*/\1/p' /etc/issue 2>/de
 [ -n "$webos_major" ] ||
   webos_major=$(sed -n 's/.*release[^0-9]*\([0-9][0-9]*\)\..*/\1/p' /etc/starfish-release 2>/dev/null | head -n 1)
 
-# Glasshouse Home in LG's Home's place (lib/home-takeover.js), first of the
+# Debloat-TV Home in LG's Home's place (lib/home-takeover.js), first of the
 # mounts, as anything that opens Home before it opens LG's. LG's Home may have
 # started by now, in the background, on the empty layout the server left it on
 # webOS 9, so anything opening Home before now showed black; once sam
-# reads the mounted manifest it is stopped, and the TV opens Glasshouse Home's
+# reads the mounted manifest it is stopped, and the TV opens Debloat-TV Home's
 # page as Home from then on. Where sam does not take it, LG's files go back
 # under it, and its own layout too. The server does the same at its start,
 # for a hook that did not run.
@@ -277,7 +277,7 @@ homeapp=/usr/palm/applications/com.webos.app.home
 homestage=/var/lib/tvweb/home-takeover
 home_os=0
 [ "${webos_major:-0}" -ge 7 ] 2>/dev/null && home_os=1
-# Only Glasshouse Home's own staged copy, told by device and inode as
+# Only Debloat-TV Home's own staged copy, told by device and inode as
 # lib/home-takeover.js does: another launcher, such as CleanYourTV, may be
 # mounted here by a hook that ran before this one.
 if [ "$home_os" -eq 0 ] && grep -q " $homeapp " /proc/mounts 2>/dev/null && [ -d "$homestage" ] &&
@@ -299,7 +299,7 @@ lg_home_pids() {
 }
 # The server switches LG's Home auto launch off, so the TV starts on its last
 # input rather than on LG's Home, and keeps the owner's value as lgAutoLaunch in
-# home.json (lib/home.js). Where it was on, Glasshouse Home opens instead, as
+# home.json (lib/home.js). Where it was on, Debloat-TV Home opens instead, as
 # LG's would have: after a power-on LG opens Home for, and only while the input
 # the TV started on is still in front, so an input or app chosen since stays.
 # bootd logs the app it put in front as "'<id>' is foreground" (a G5, webOS
@@ -322,19 +322,19 @@ home_open_at_boot() {
   [ -n "$reasons" ] || reasons='["aiKey","lastPowerOn","localKey","remoteKey","seniorHelp"]'
   case "$reasons" in
     *"\"$reason\""*) ;;
-    *) echo "$(date): Glasshouse Home not opened: power-on reason ${reason:-unknown}"; return 0 ;;
+    *) echo "$(date): Debloat-TV Home not opened: power-on reason ${reason:-unknown}"; return 0 ;;
   esac
   boot_app=$(sed -n "s/.*BootSequencer) '\([^']*\)' is foreground.*/\1/p" /var/log/bootd.log 2>/dev/null | head -n 1)
   front=$(luna-send -n 1 luna://com.webos.applicationManager/getForegroundAppInfo '{}' 2>/dev/null |
     sed -n 's/.*"appId": *"\([^"]*\)".*/\1/p')
   case "$boot_app" in
     com.webos.app.livetv|com.webos.app.hdmi[0-9]|com.webos.app.av[0-9]|com.webos.app.comp[0-9]) ;;
-    *) echo "$(date): Glasshouse Home not opened: the TV started on ${boot_app:-nothing logged}"; return 0 ;;
+    *) echo "$(date): Debloat-TV Home not opened: the TV started on ${boot_app:-nothing logged}"; return 0 ;;
   esac
   # On webOS 11.1 (50QNED72B6B) sam respawns com.webos.app.home once LG's Home
   # is killed above, and reports it in front although nothing is drawn.
   if [ "$front" != "$boot_app" ] && [ "$front" != com.webos.app.home ]; then
-    echo "$(date): Glasshouse Home not opened: ${front:-nothing} in front since the start on $boot_app"
+    echo "$(date): Debloat-TV Home not opened: ${front:-nothing} in front since the start on $boot_app"
     return 0
   fi
   target_home=com.webos.app.home
@@ -344,7 +344,7 @@ home_open_at_boot() {
   # The server watches for the view from its start and opens LG's Home if it
   # does not come (lib/home.js watchBootOpen).
   : > /tmp/glasshouse-home-opened-at-boot
-  echo "$(date): Glasshouse Home opened over $boot_app"
+  echo "$(date): Debloat-TV Home opened over $boot_app"
 }
 home_on=0
 grep -q '"enabled"[[:space:]]*:[[:space:]]*true' /var/lib/tvweb/home.json 2>/dev/null && home_on=1
@@ -358,14 +358,14 @@ if [ "$home_os" -eq 1 ] && [ -f "$homestage/appinfo.json" ] &&
   fi
   if home_reread && sam_reports com.webos.app.home '"type": *"web"'; then
     for pid in $(lg_home_pids); do kill "$pid" 2>/dev/null; done
-    echo "$(date): Glasshouse Home is in LG's Home's place"
+    echo "$(date): Debloat-TV Home is in LG's Home's place"
     home_open_at_boot
   else
     umount "$homeapp" 2>/dev/null
     home_reread
     /usr/bin/node /var/lib/tvweb/lib/home-takeover.js --release >/dev/null 2>&1
     for pid in $(lg_home_pids); do kill "$pid" 2>/dev/null; done
-    echo "$(date): sam did not take Glasshouse Home - LG's Home kept"
+    echo "$(date): sam did not take Debloat-TV Home - LG's Home kept"
   fi
 elif { [ "$webos_major" = "2" ] || [ "$webos_major" = "3" ] || [ "$webos_major" = "4" ] || [ "$webos_major" = "5" ] || [ "$webos_major" = "6" ]; } && grep -q '"enabled"[[:space:]]*:[[:space:]]*true' /var/lib/tvweb/home.json 2>/dev/null; then
   home_open_at_boot
@@ -413,7 +413,7 @@ if [ -f /var/lib/tvweb/screensaver/.tvweb-screensaver ]; then
   else
     # Aerial's own boot hook runs first and bind-mounts its assets folder over
     # the app in a shared peer group, so a mount on top of it also lands over
-    # Aerial's assets folder, and Glasshouse then finds no saver there (#1378).
+    # Aerial's assets folder, and Debloat-TV then finds no saver there (#1378).
     # Whatever is mounted there comes off first, as when one is chosen.
     umount -l "$ssapp/qml/main.qml" 2>/dev/null
     tries=0
@@ -550,7 +550,7 @@ fi
   # then start: the sooner it is up, the sooner Home Assistant has the TV's state
   # after a power-on (and the sooner the launcher, if it is the home, can load).
   # The server retries MQTT, so it is fine to start before the network settles.
-  # Not while Glasshouse Home is on: its page shows the Glasshouse mark until
+  # Not while Debloat-TV Home is on: its page shows the Debloat-TV mark until
   # the server answers, about 12 s after the open with the buffer (a G5,
   # webOS 10.3.1), and on webOS 4 the Home key opens it before this hook runs
   # (25 s and 41 s into a B8's boot).

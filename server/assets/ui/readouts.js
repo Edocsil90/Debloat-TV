@@ -315,7 +315,7 @@ async function tick() {
     // Only where the name is not already the model: a B8 (webOS 4.4) reports none.
     const footModel = model && deviceName.indexOf(model) === -1 ? 'LG ' + model : '';
     if (q('foot-tv')) q('foot-tv').textContent = footModel;
-    const want = model ? 'Glasshouse · ' + model : 'Glasshouse';
+    const want = model ? 'Debloat-TV · ' + model : 'Debloat-TV';
     if (document.title !== want) document.title = want;
     // Panel state first: without it, a blanked screen still reads as though
     // something were being displayed.

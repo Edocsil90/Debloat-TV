@@ -1,5 +1,5 @@
 /**
- * test/test-logs.js - System, Glasshouse, and Kernel log parsing and retrieval
+ * test/test-logs.js - System, Debloat-TV, and Kernel log parsing and retrieval
  *
  * Strict ES5 for Node 0.12.2 on webOS 4.
  */

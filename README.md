@@ -1,171 +1,110 @@
-<p align="center"><img src="docs/logo/glasshouse-512.png" width="128" alt="Glasshouse logo: a G whose top is a roof"></p>
+<p align="center"><img src="docs/logo/debloat-tv-512.png" width="128" alt="Debloat-TV logo: a TV screen with a spark"></p>
 
-# Glasshouse
+<h1 align="center">Debloat-TV</h1>
 
-> [!IMPORTANT]
->
-> **Debloat-TV is a hardened fork of
-> [Glasshouse](https://github.com/rorygallagher2024/glasshouse)** (MIT, by
-> its original author), taken at
-> [`8fcf08c`](https://github.com/rorygallagher2024/glasshouse/commit/8fcf08cf)
-> after a security review. What it changes:
->
-> - every API route checks the `Host` header, against DNS rebinding;
-> - installs, the sideload and web app debugger switches, updates, backup
->   restores and the service menu need the token from the network;
-> - the Home Assistant token and the MQTT password are never sent to a new
->   address unless typed again;
-> - MQTT commands are held to an allowlist;
-> - updates come only from this repository, and only releases signed with its
->   key.
->
-> Details: [Security, hardening in this fork](docs/SECURITY.md) and
-> [Updates for a fork](docs/FORK-UPDATES.md). Upstream links below (issues,
-> the documentation site, the companion app) still point at the original
-> project.
-
-**Own the glass.** A dashboard, privacy controls and Home Assistant bridge for rooted LG webOS TVs.
-
-> [!NOTE]
->
-> ## You bought the TV.
->
-> **It's your TV and you should control it. You own the glass.**
->
-> Designed for those who reject their network-connected home appliances being
-> used as a platform for advertising, telemetry and vendor-controlled
-> experiences, this project brings control, visibility and automation back to
-> the device.
->
-> It offers multiple ways to remove ads, withdraw from agreements and services
-> designed to monetize your data, and make the TV a simpler, more streamlined
-> experience — alongside a wide range of useful features, customisation and
-> local smart-home integration.
->
-> Glasshouse itself is local, transparent, and requires no cloud service.
-> No nonsense, no data collection, no ads, no dark patterns. I don't want your data.
-
-**Glasshouse** is a server that runs directly on a rooted LG webOS TV, providing both a live browser dashboard and a dashboard app.
-
-Use it for remote control, app installation and removal, OLED panel care, privacy controls, service menu access, and hardware telemetry. It also includes an MQTT bridge for integrating the TV with Home Assistant and other smart-home software.
-
-### Compatibility at a glance
-
-* **webOS**: 2.2 through 11 (LG's webOS 26) confirmed; tested across 2015–2026 models. Other versions likely work as well. LG names its versions two ways: [webOS version numbers](https://rorygallagher2024.github.io/glasshouse/tested-tvs/#webos-version-numbers) gives both
-* **Panels**: OLED (full panel wear telemetry and burn-in controls) and LCD (core dashboard, controls, and telemetry; OLED Care tab hides automatically)
-* **Access**: Rooted via [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). Telnet or SSH. No external dependencies or internet access needed on the TV
-* **Tested hardware**: 92 TVs across 58 series verified so far (LF632V, UF850T, UH600V, UH6030, UH610V, UH635V, B6, B7, SJ80, UJ63, UJ65, UJ75, B8, C8, LK61, UK63, LM57, UM71, UM73, C9, CX, GX, UN70, UN73, A1, C1, G1, NANO75, NANO85, UP80, UP81, A2, B2, C2, G2, QNED82, UQ80, LX3, SQ700S, CS, B3, C3, G3, UR80, QNED80, B4, C4, G4, QNED86, UT73, UT81, C5, G5, UA73, UA75, C6, NU80, QNED84). Other rooted models should work; [see full table](https://rorygallagher2024.github.io/glasshouse/tested-tvs/)
-
-**[Read the documentation](https://rorygallagher2024.github.io/glasshouse/)** for the features, installation, Home Assistant and security.
-
----
-
-## Quick start
-
-1. Root the TV and install the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
-2. Clone this repository on a computer on the same network as the TV.
-3. Run `./deploy.sh <tv-ip>` from the `server/` directory.
-4. Open `http://<tv-ip>:8080/` in a browser.
-
-That's it. The dashboard is ready to use.
-
-The [installation guide](https://rorygallagher2024.github.io/glasshouse/install/) has the details and troubleshooting.
-
----
-
-## What it's for
-
-https://github.com/user-attachments/assets/a1efd451-681d-4c3b-87d7-8358ff3d19f3
-
-This project is intended to give a rooted webOS TV a useful local control surface instead of requiring the owner to work around the TV's built-in menus, vendor services and cloud dependencies.
-
-1. **[A cleaner Home screen](https://rorygallagher2024.github.io/glasshouse/dashboard/home/).** A replacement Home app with full control over what displays, and no ads: your own pictures or videos as the background, the remote's battery after the date, and a row of Internet TV channels from your own IPTV playlist or satellite tuner. Or choose Glasshouse Minimal, Glasshouse Bar along the bottom of the picture, a launcher of your own, or a web page such as a Home Assistant dashboard. Reported working on webOS 3 to 7 and 9 to 11, and offered with a note on other versions.
-
-2. **[Controlling the TV without the cloud](https://rorygallagher2024.github.io/glasshouse/dashboard/control/).** A remote that comes up over any tab or sits on a phone's Home Screen, with a D-pad, touchpad and keyboard, plus volume, inputs, power, sleep timer, comprehensive picture and sound settings, Game Optimizer, and much more.
-
-3. **[Seeing what the TV is configured to collect, and switching it off](https://rorygallagher2024.github.io/glasshouse/dashboard/privacy/).** One button to turn ads and telemetry off, including LG's content-recognition engine. Every data agreement is recorded in the app, with most of them switchable from the dashboard.
-
-4. **[App management and debloating](https://rorygallagher2024.github.io/glasshouse/dashboard/apps/).** Install apps from the Homebrew Channel catalog, uninstall apps, disable unnecessary background system services to free up RAM and CPU cycles, stop LG keeping apps loaded in the background that are never used, and hide non-removable built-in LG system apps from LG's Home.
-
-5. **[Remapping the remote's buttons](https://rorygallagher2024.github.io/glasshouse/dashboard/remote/).** Point Netflix, Prime Video, Guide, the color keys and the TV's other shortcut buttons at any installed app, an HDMI input or Live TV, or turn them off, or have a key open [a strip of the HDMI inputs](https://rorygallagher2024.github.io/glasshouse/dashboard/inputs/#glasshouse-input-bar) or [Glasshouse Bar](https://rorygallagher2024.github.io/glasshouse/dashboard/home/#glasshouse-bar) over the picture.
-
-6. **[Replacing the screen saver](https://rorygallagher2024.github.io/glasshouse/dashboard/screen-savers/).** Over a dozen screensavers to choose from, and customisable brightness settings.
-
-7. **[Integrating the TV with a smart home](https://rorygallagher2024.github.io/glasshouse/HOME-ASSISTANT/).** The MQTT bridge exposes the TV as a single device with its controls and telemetry, with Home Assistant support through MQTT Discovery and the same underlying interface available to other MQTT clients. An optional media player card brings power, volume, sources, apps and Internet TV channels together, and button press events let your TV remote control your smart home.
-
-8. **[Seeing what the TV is actually doing](https://rorygallagher2024.github.io/glasshouse/dashboard/metrics/).** SoC temperature, CPU load, memory, Wi-Fi signal and throughput, storage health, watch time and much more.
-
-9. **[Observing OLED panel wear](https://rorygallagher2024.github.io/glasshouse/dashboard/oled-care/).** Track the lifetime use of your TV with cumulative panel hours, compensation cycle progress, Pixel Refresher countdown with scheduling, completed cycle counters and refresher failure alerts.
-
-10. **[Controlling the OLED burn-in protections](https://rorygallagher2024.github.io/glasshouse/dashboard/oled-care/).** Surfaces all the burn-in protections, explains what each one does and allows you to switch them off. This includes ASBL and Global Stress Reduction which is normally reachable only from a TV's service menu with a service remote and a PIN.
-
-11. **[Opening the service menu, and unlocking it where it is locked](https://rorygallagher2024.github.io/glasshouse/dashboard/service-menu/).** LG's own engineering menu, put on the TV screen from a browser which means no service remote is needed. Newer firmware shows a cut-down version of it until it is unlocked, which the dashboard can do as well.
-
-12. **[Reading all of it on the TV itself](https://rorygallagher2024.github.io/glasshouse/apps/tv-app/).** An optional app on the home screen puts the same readings and controls on the TV, driven by the remote, for when there is no phone or laptop to hand.
-
-13. **[Managing TVs from Android](https://rorygallagher2024.github.io/glasshouse/apps/android/).** A phone app that keeps a list of TVs, shows which are online, wakes them over Wake-on-LAN, and opens each one's dashboard or remote full screen, with the phone's volume keys stepping the TV's volume while the remote shows.
-
----
-
-## Screenshots
+<p align="center"><b>Debloat your LG TV.</b> Ads, telemetry and clutter out; control back in your hands.</p>
 
 <p align="center">
-  <a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="Metrics tab: SoC temperature, system readouts, storage and Magic Remote battery, dark theme, with the screen glow on (OLED42C24LA)" width="440"></a>
-  &nbsp;
-  <a href="docs/screenshots/dashboard-light.png"><img src="docs/screenshots/dashboard-light.png" alt="Control tab: panel, source, volume, playback, sleep timer and power, light theme, with the screen glow on (OLED42C24LA)" width="440"></a>
-  <br>
-  <sub>Metrics and Control tabs, shown in dark and light themes, with the <a href="https://rorygallagher2024.github.io/glasshouse/dashboard/#screen-glow">screen glow</a> taking its colours from the TV.</sub>
+  <a href="#english">English</a> · <a href="#português">Português</a>
 </p>
 
-[More screenshots](https://rorygallagher2024.github.io/glasshouse/#screenshots), including Home Assistant.
+---
+
+## English
+
+Debloat-TV runs on a **rooted LG webOS TV** and gives it a local control panel
+in the browser of any phone or computer on your network. Nothing goes through
+LG's cloud.
+
+### What it does
+
+- **Debloat:** uninstall or hide LG's preinstalled apps, and install others
+  from the Homebrew Channel catalog.
+- **Ads and telemetry:** block LG's ad and tracking servers, withdraw from the
+  viewing-data agreements, and see what the TV is set to collect.
+- **A cleaner Home screen:** an optional replacement Home app with your own
+  wallpapers, clock, weather and rows.
+- **Remote and control:** a remote in the browser, remappable buttons
+  (Netflix, Prime Video, colour keys), picture and sound settings.
+- **Screen savers:** a set of OLED-friendly screen savers in place of LG's.
+- **Live dashboard:** CPU, memory, temperature, network and, on OLED panels,
+  panel wear and burn-in protections.
+- **Home Assistant:** an MQTT bridge that brings the TV in as one device with
+  its controls, sensors and remote buttons.
+
+### Security first
+
+This project started from a security review, and these are on by design:
+
+- every dashboard request is checked against DNS rebinding;
+- installing apps, updates, backups and other sensitive switches need the
+  access token from the network;
+- the Home Assistant token and MQTT password are never sent to a new address
+  without being typed again;
+- Home Assistant/MQTT can only use an allowlist of commands;
+- updates come only from this repository, and only releases signed with its
+  key.
+
+Set a `token` in the TV's `config.json` and never expose port 8080 to the
+internet. See [Security](docs/SECURITY.md) and
+[Updates](docs/FORK-UPDATES.md).
+
+### Getting started
+
+1. Root the TV and install the
+   [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+   Switch on SSH and switch off telnet there.
+2. On a computer on the same network:
+
+    ```sh
+    git clone https://github.com/Edocsil90/Debloat-TV.git
+    cd Debloat-TV/server
+    ./deploy.sh <tv-ip>
+    ```
+
+3. Open `http://<tv-ip>:8080/` in a browser.
+
+The [installation guide](docs/install.md) has the details. The
+[documentation](docs/index.md) covers each tab, Home Assistant and what the
+server changes on the TV.
+
+> [!WARNING]
+> **Status: early.** Debloat-TV's own changes have not yet been tried on a
+> real TV. Rooting a TV voids support from LG and is at your own risk.
 
 ---
 
-## Android app
+## Português
 
-[Glasshouse for Android](https://github.com/rorygallagher2024/glasshouse-android) keeps a list of TVs, shows which are online and opens each one's dashboard full screen. A TV is added by scanning any QR code on its dashboard, which carries the token as well. See the [Android app documentation](https://rorygallagher2024.github.io/glasshouse/apps/android/) for more details.
+O Debloat-TV corre numa **TV LG webOS com root** e dá-lhe um painel de
+controlo local, aberto no browser de qualquer telemóvel ou computador da tua
+rede, sem passar pela cloud da LG.
 
-It is on [Google Play](https://play.google.com/store/apps/details?id=org.glasshouse.android), for Android 10 and later. Problems and suggestions go in the app's [issues](https://github.com/rorygallagher2024/glasshouse-android/issues).
+- **Debloat:** desinstalar ou esconder as apps da LG e instalar outras do
+  catálogo do Homebrew Channel.
+- **Anúncios e telemetria:** bloquear os servidores de publicidade e
+  rastreamento da LG e retirar os consentimentos de recolha de dados.
+- **Ecrã inicial mais limpo**, com os teus wallpapers, relógio e meteorologia.
+- **Comando no browser**, botões remapeáveis, imagem e som.
+- **Proteções de ecrã** pensadas para OLED.
+- **Painel ao vivo:** CPU, memória, temperatura, rede e desgaste do painel OLED.
+- **Home Assistant** por MQTT.
 
----
+Começa por fazer root à TV e instalar o
+[Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel),
+depois segue os passos de [Getting started](#getting-started). Define um
+`token` no `config.json` da TV e nunca abras a porta 8080 para a internet.
 
-## Documentation
-
-* [Installing](https://rorygallagher2024.github.io/glasshouse/install/) and [tested TVs](https://rorygallagher2024.github.io/glasshouse/tested-tvs/)
-* [The dashboard](https://rorygallagher2024.github.io/glasshouse/dashboard/), tab by tab
-* [Home Assistant](https://rorygallagher2024.github.io/glasshouse/HOME-ASSISTANT/), [entities](https://rorygallagher2024.github.io/glasshouse/HOME-ASSISTANT-ENTITIES/) and [remote button events](https://rorygallagher2024.github.io/glasshouse/HOME-ASSISTANT-REMOTE-BUTTONS/)
-* [Updating and uninstalling](https://rorygallagher2024.github.io/glasshouse/managing/)
-* [Security](https://rorygallagher2024.github.io/glasshouse/SECURITY/)
-* [What it changes on the TV](https://rorygallagher2024.github.io/glasshouse/TV-CHANGES/)
-* [Internals](https://rorygallagher2024.github.io/glasshouse/IMPLEMENTATION/)
-
-The pages are built from [docs/](docs/), so they can also be read there.
-
----
-
-## Security
-
-The dashboard has **no authentication by default**, for frictionless control from any phone or browser on a trusted local network. **Never expose port 8080 directly to the internet (do not port-forward).** [Security](https://rorygallagher2024.github.io/glasshouse/SECURITY/) covers the token, closing the port to the network, and MQTT.
-
----
-
-## Support the project
-
-Glasshouse is free, open-source, and maintained in spare time alongside community contributions. If it provides value to you, donations are much appreciated, helping to offset the personal cost of LLM tokens used for development and webOS research.
-
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Donate-yellow.svg)](https://buymeacoffee.com/rorygallagher2024)
+> [!WARNING]
+> **Estado: inicial.** As alterações próprias do Debloat-TV ainda não foram
+> testadas numa TV real. Fazer root à TV é por tua conta e risco.
 
 ---
 
-## Disclaimer
+## Credits and licence
 
-**Use this software at your own risk.**
+Debloat-TV is built on [Glasshouse](https://github.com/rorygallagher2024/glasshouse)
+by Rory Gallagher, used under the MIT licence. Debloat-TV adds its own security
+hardening, signed updates, branding and documentation.
 
-* **Root access and hardware.** This runs custom software with `root` privileges on an embedded TV OS. It is designed to be lightweight and to leave the read-only rootfs untouched, but the author accepts **no responsibility** for damage, bootloops, bricked devices, voided warranties, data loss or panel issues.
-* **Power and control commands.** Reboot, power off, screen blanking and Pixel Refresher scheduling issue low-level `luna-send` calls. Understand what each does before using it.
-* **Trademarks.** An independent, unofficial community project, not affiliated with or endorsed by LG Electronics. webOS is a trademark of LG Electronics.
-* **Fonts.** Bundles [Outfit](https://github.com/Outfitio/Outfit-Fonts) and [Manrope](https://github.com/sharanda/manrope) under the [SIL Open Font License 1.1](https://openfontlicense.org/); licence texts ship in `server/assets/fonts/`.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+Released under the [MIT licence](LICENSE).

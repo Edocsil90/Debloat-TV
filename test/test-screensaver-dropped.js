@@ -191,7 +191,7 @@ test('a saver started by tvpower is left to tvpower', function (done) {
 
 // #1364: tvpower ends these screen savers on a key, but not on the pointer
 // moving, nor on a click on webOS 11; LG's own ends itself on the pointer.
-test('the pointer ends a Glasshouse screen saver tvpower started, and not LG\'s own', function (done) {
+test('the pointer ends a Debloat-TV screen saver tvpower started, and not LG\'s own', function (done) {
   var MARKER = '/usr/palm/applications/com.webos.app.screensaver/.tvweb-screensaver';
   env.files[MARKER] = 'starfield';
   var state = tv();

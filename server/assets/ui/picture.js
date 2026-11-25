@@ -82,7 +82,7 @@ async function downloadPicture() {
     // The input and mode tell apart several exports from one day.
     const part = v => String(v || '').replace(/^com\.webos\.app\./, '').replace(/[^A-Za-z0-9_-]+/g, '');
     const dim = data.dimension || {};
-    a.download = ['glasshouse-picture', part(dim.input), part(dim.pictureMode), data.created.slice(0, 10)].filter(Boolean).join('-') + '.json';
+    a.download = ['debloat-tv-picture', part(dim.input), part(dim.pictureMode), data.created.slice(0, 10)].filter(Boolean).join('-') + '.json';
     document.body.appendChild(a);
     a.click();
     a.remove();

@@ -16,7 +16,7 @@ It also checks each screen saver folder, as the server reads them
 (docs/development/SCREENSAVER-DESIGN.md has the format): its saver.json
 parses, is format 1 and has a name, a description and a version;
 its main file is there; and every placeholder its QML uses is one it asks for
-in uses. Web runtime savers use web/index.html as their main file. Glasshouse's
+in uses. Web runtime savers use web/index.html as their main file. Debloat-TV's
 own, in server/assets/screensavers, also need Spanish and
 the MIT license. The ones in server/screensavers are installed into the TV's
 folder for added screen savers, as an example of one, so they are checked as
@@ -132,10 +132,10 @@ def check_folder(d, own):
     if not isinstance(m.get('version'), str) or not m.get('version'):
         bad.append('saver.json: version missing')
     if own and m.get('license') != 'MIT':
-        bad.append('saver.json: Glasshouse\'s own screen savers are MIT')
+        bad.append('saver.json: Debloat-TV\'s own screen savers are MIT')
     for use in ('stats', 'audio', 'art', 'news'):
         if not own and use in m.get('uses', []):
-            bad.append('saver.json: only Glasshouse\'s own screen savers are given ' + use)
+            bad.append('saver.json: only Debloat-TV\'s own screen savers are given ' + use)
     entities = m.get('entities')
     if entities is not None:
         if not isinstance(entities, dict) or not entities or len(entities) > 24:

@@ -20,30 +20,30 @@
  */
 var msg = require('./say').msg;
 
-var REPO = 'https://github.com/rorygallagher2024/glasshouse';
+var REPO = 'https://github.com/Edocsil90/Debloat-TV';
 
 var FEATURES = {
-  // Glasshouse Home, and the launchers that take its place: Glasshouse
+  // Debloat-TV Home, and the launchers that take its place: Debloat-TV
   // Minimal and a custom launcher. No version is known not to run it.
   home: {
-    title: 'Glasshouse Home',
+    title: 'Debloat-TV Home',
     tried: [3, 4, 5, 6, 7, 9, 10, 11]
   },
-  // The input bar and Glasshouse Bar: overlay apps opened by the remote key
+  // The input bar and Debloat-TV Bar: overlay apps opened by the remote key
   // filter, which webOS 3 does not have and which, from webOS 11, cannot hand
-  // a key to an app of Glasshouse's own. One entry, as both open the same way;
+  // a key to an app of Debloat-TV's own. One entry, as both open the same way;
   // a report names the one it came from.
   inputBar: {
-    title: 'Glasshouse Bar and the input bar',
-    parts: ['The input bar', 'Glasshouse Bar'],
+    title: 'Debloat-TV Bar and the input bar',
+    parts: ['The input bar', 'Debloat-TV Bar'],
     tried: [4, 5, 6, 7, 9, 10],
     from: 4,
     upTo: 10,
     tooOld: function () {
-      return msg('srv.compat.bar.old', 'webOS 3 has no remote key filters, which open the input bar and Glasshouse Bar.');
+      return msg('srv.compat.bar.old', 'webOS 3 has no remote key filters, which open the input bar and Debloat-TV Bar.');
     },
     tooNew: function () {
-      return msg('srv.compat.bar.new', 'From webOS 11 the remote\'s keys are LG\'s own, and cannot open an app of Glasshouse\'s.');
+      return msg('srv.compat.bar.new', 'From webOS 11 the remote\'s keys are LG\'s own, and cannot open an app of Debloat-TV\'s.');
     }
   }
 };
@@ -64,7 +64,7 @@ function standing(id, version) {
 
 /*
  * A new GitHub issue with what the person sees filled in: the feature, the
- * webOS version, the model and firmware, and Glasshouse's version. Nothing is
+ * webOS version, the model and firmware, and Debloat-TV's version. Nothing is
  * sent unless they submit it. `part` names which of a feature's parts the
  * report is about (one of its `parts`), where it has several.
  */
@@ -89,7 +89,7 @@ function details(id, tv, part) {
     'webOS: ' + (tv.webos || '?'),
     'Model: ' + (tv.model || '?'),
     'Firmware: ' + (tv.firmware || '?'),
-    'Glasshouse: ' + (tv.glasshouse || '?')
+    'Debloat-TV: ' + (tv.glasshouse || '?')
   ].join('\n');
 }
 

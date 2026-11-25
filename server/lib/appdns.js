@@ -33,7 +33,7 @@ var msg = require('./say').msg;
 // glibc reads at most three nameserver lines.
 var MAX_SERVERS = 3;
 var RECHECK_MS = 30000;
-var MARK = '# Set by Glasshouse for this app';
+var MARK = '# Set by Debloat-TV for this app';
 var SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 var DOH_NET = '127.0.53.';
 var DOH_MAX = 250;

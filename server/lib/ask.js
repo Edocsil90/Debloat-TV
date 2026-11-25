@@ -16,8 +16,8 @@
  * elsewhere. The page asks every second whether its question still stands,
  * and closes when it does not.
  *
- * The app opens assets/ask.html from the server, as Glasshouse Home's app
- * opens home.html, so the card has Glasshouse's font and answers with a POST
+ * The app opens assets/ask.html from the server, as Debloat-TV Home's app
+ * opens home.html, so the card has Debloat-TV's font and answers with a POST
  * behind the CSRF guard. Each question has a random token, handed to the app
  * in its launch parameters: reading the question and answering it need it, so
  * nothing else on the TV, such as a page counting through seq, can answer.

@@ -1,5 +1,5 @@
 /**
- * test/test-home-video-idle.js - Glasshouse Home's video wallpaper lets the
+ * test/test-home-video-idle.js - Debloat-TV Home's video wallpaper lets the
  * TV's screen saver come
  *
  * LG's screen saver never starts over a playing video, so after two minutes

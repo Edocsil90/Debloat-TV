@@ -31,7 +31,7 @@ var updateKey = require('./updatekey');
  *     signs them with the UPDATE_SIGNING_KEY secret. With no public key, or a
  *     signature that does not check out, nothing is installed;
  *   - an in-place update installs the release's own server tarball
- *     (glasshouse-server-v<version>.tar.gz, listed in SHA256SUMS), not the
+ *     (debloat-tv-server-v<version>.tar.gz, listed in SHA256SUMS), not the
  *     tarball GitHub generates for the tag, so what is installed is exactly
  *     what was signed.
  *
@@ -41,9 +41,8 @@ var DEFAULT_UPDATE_REPO = 'Edocsil90/Debloat-TV';
 var REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
 var WHATS_NEW_MAX = 5;
 // The Homebrew Channel package each release carries, and the manifest naming
-// its file and sha256 (.github/workflows/homebrew-channel.yml). The app id
-// stays as it is: the TV knows the installed app by it.
-var PACKAGE_ID = 'io.github.rorygallagher2024.lg-webos-dashboard';
+// its file and sha256 (.github/workflows/homebrew-channel.yml).
+var PACKAGE_ID = 'io.github.edocsil90.debloat-tv';
 var SUMS_FILE = 'SHA256SUMS';
 var SIG_FILE = 'SHA256SUMS.sig';
 var BOOT_HOOK = '/var/lib/webosbrew/init.d/50-tvweb';
@@ -103,7 +102,7 @@ function updateRepo() {
 
 function releasesApi(repo) { return 'https://api.github.com/repos/' + repo + '/releases?per_page=10'; }
 function releaseDownload(repo, ver) { return 'https://github.com/' + repo + '/releases/download/v' + ver + '/'; }
-function serverTarball(ver) { return 'glasshouse-server-v' + ver + '.tar.gz'; }
+function serverTarball(ver) { return 'debloat-tv-server-v' + ver + '.tar.gz'; }
 
 function noSource() {
   return msg('srv.update.noSource', 'no update source: set "update": {"repo": "owner/name"} in config.json');
@@ -279,7 +278,7 @@ function checkForUpdate(force, cb) {
 }
 
 /*
- * A release's notes open with a short summary for people using Glasshouse,
+ * A release's notes open with a short summary for people using Debloat-TV,
  * above a "## Details" heading with the full notes. The summary, as plain
  * text, or null for a release without one (those before 0.91).
  */
@@ -424,7 +423,7 @@ function installBusy(cb) {
 /*
  * A Homebrew Channel install updates by the release's package, as the Homebrew
  * Channel itself would: the TV's app installer puts it in place, then the
- * app's installer moves the server over and restarts it. Glasshouse is not in
+ * app's installer moves the server over and restarts it. Debloat-TV is not in
  * the Homebrew Channel's catalog, so nothing else would offer the update.
  */
 function installReleasePackage(repo, ver, sums, done) {

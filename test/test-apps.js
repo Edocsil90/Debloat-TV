@@ -198,7 +198,7 @@ test('getApps segregates removable apps and built-in system tiles', function (do
     },
     {
       id: 'com.tvweb.dashboard',
-      title: 'Glasshouse',
+      title: 'Debloat-TV',
       removable: true,
       systemApp: false,
       folderPath: '/media/developer/apps/usr/palm/applications/com.tvweb.dashboard'

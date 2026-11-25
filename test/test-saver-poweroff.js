@@ -113,7 +113,7 @@ function setup(minutes, state, launched) {
 })();
 
 (function testLaunchedDirectly() {
-  // The TV ended the video screen saver it started, and Glasshouse launched it
+  // The TV ended the video screen saver it started, and Debloat-TV launched it
   // again itself: tvpower reads Active while it shows (G3, webOS 10.3).
   var launched = { showing: false, running: true };
   var t = setup(60, 'Screen Saver', launched);
@@ -134,7 +134,7 @@ function setup(minutes, state, launched) {
   launched.showing = false;
   saverPowerOff.launchedChanged();
   assert.strictEqual(t.live().length, 0, 'its closing ends the wait');
-  console.log('  ✓ a screen saver Glasshouse launched itself counts too');
+  console.log('  ✓ a screen saver Debloat-TV launched itself counts too');
 })();
 
 console.log('test-saver-poweroff.js passed');

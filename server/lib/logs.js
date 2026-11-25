@@ -146,7 +146,7 @@ function parseSystemLogs(raw, bootTimeMs) {
 var TVWEB_RE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)(?:\s+\[([0-9.]+)\])?(?:\s+\[(INFO|WARN|WARNING|ERR|ERROR|DBG|DEBUG)\])?(?:\s+(.*))?$/i;
 
 /**
- * Parse Glasshouse server log lines.
+ * Parse Debloat-TV server log lines.
  * @param {string} raw
  * @param {number} bootTimeMs
  * @param {number} defaultMono

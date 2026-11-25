@@ -94,7 +94,7 @@ function format(entry, opts) {
   console.log('  ✓ a line of each source is formatted with its priority, time and names');
 })();
 
-// 1c. An unstamped Glasshouse line at the start of a read is dated at the read
+// 1c. An unstamped Debloat-TV line at the start of a read is dated at the read
 (function testUnstamped() {
   var now = Date.UTC(2026, 9, 8, 15, 33, 8);
   var text = "node: ../deps/uv/src/unix/core.c:117: uv_close: Assertion `!uv__is_closing(handle)' failed.\n" +
@@ -140,7 +140,7 @@ function format(entry, opts) {
   assert.deepEqual(syslog.readSettings({ syslog: { server: 'logs.lan', port: '1514', hostname: ' bedroom-tv ', sources: ['kernel', 'nonsense', 'system'], redact: false } }),
     { server: 'logs.lan', port: 1514, hostname: 'bedroom-tv', sources: ['system', 'kernel'], redact: false });
   assert.strictEqual(syslog.readSettings({ syslog: { server: 'logs.lan', port: 70000 } }).port, 514);
-  console.log('  ✓ settings default to port 514, the system and Glasshouse logs, and redaction');
+  console.log('  ✓ settings default to port 514, the system and Debloat-TV logs, and redaction');
 })();
 
 // 5. Where a start begins
@@ -152,7 +152,7 @@ function format(entry, opts) {
     fs.writeFileSync(paths.glasshouse, 'five\n');
     var boot = syslog.startCursors(true, paths);
     assert.strictEqual(boot.system.end, 0, 'the first start since boot sends the system log from its beginning');
-    assert.strictEqual(boot.glasshouse.end, 5, 'the Glasshouse log is always from its end');
+    assert.strictEqual(boot.glasshouse.end, 5, 'the Debloat-TV log is always from its end');
     assert.strictEqual(boot.kernel, -1, 'and the kernel log from its beginning');
     var later = syslog.startCursors(false, paths);
     assert.strictEqual(later.system.end, 12, 'any other start from the end');

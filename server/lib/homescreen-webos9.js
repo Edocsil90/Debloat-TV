@@ -94,7 +94,7 @@ function supported() {
 }
 
 /*
- * Glasshouse Home gives LG's Home an empty layout to start with while it has
+ * Debloat-TV Home gives LG's Home an empty layout to start with while it has
  * its place, and puts the files here back after (lib/home-takeover.js).
  */
 function glasshouseHomeOn() {
@@ -171,7 +171,7 @@ function removeOurs() {
  * error }) once the home app has been restarted.
  */
 function setPart(id, shown, cb) {
-  if (glasshouseHomeOn()) return cb({ ok: false, error: msg('srv.home.glasshouseHomeOn', 'Glasshouse Home is in LG\'s Home\'s place. Switch it off on the Home tab to change LG\'s Home screen.') });
+  if (glasshouseHomeOn()) return cb({ ok: false, error: msg('srv.home.glasshouseHomeOn', 'Debloat-TV Home is in LG\'s Home\'s place. Switch it off on the Home tab to change LG\'s Home screen.') });
   if (!supported()) return cb({ ok: false, error: msg('srv.home.unsupported', 'This TV\'s Home screen cannot be changed from here') });
   if (!PARTS.some(function (p) { return p.id === id; })) return cb({ ok: false, error: msg('srv.home.unknownPart', 'There is no such part of the Home screen') });
   var next = readParts();

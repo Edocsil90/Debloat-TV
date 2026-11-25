@@ -185,7 +185,7 @@ function realtek(raw) {
 /*
  * The link's error counters cover a short interval and start again, so one
  * reading says little. Every 5 seconds each receiver with a lock adds its
- * counts here, from when Glasshouse first saw that cable connected; a new
+ * counts here, from when Debloat-TV first saw that cable connected; a new
  * connection, or losing the lock, starts again.
  */
 var TALLY_MS = 5000;

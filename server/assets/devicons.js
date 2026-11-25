@@ -1,6 +1,6 @@
 /*
  * Line icons for HDMI input tiles, chosen from the CEC or input name, for
- * Glasshouse Home and the input bar. Strict ES5: the TV's own browser runs it.
+ * Debloat-TV Home and the input bar. Strict ES5: the TV's own browser runs it.
  */
 (function (root) {
   var ICONS = {

@@ -74,7 +74,7 @@ console.log('Running test-screensavers.js ...');
   env.files[path.join(SCREENSAVER_APP_DIR, '.tvweb-screensaver')] = 'clock';
   env.files[path.join(SCREENSAVER_APP_DIR, '.tvweb-brightness')] = null;
 
-  // Glasshouse's own, and the test folders as ones added on the TV
+  // Debloat-TV's own, and the test folders as ones added on the TV
   screensavers.init({
     luna: env.mockLuna,
     saverRoots: [
@@ -131,7 +131,7 @@ console.log('Running test-screensavers.js ...');
   console.log('  ✓ screensaverList reports writable=false without allowControl');
 })();
 
-// 7. The catalog has Glasshouse's own, each read from its folder
+// 7. The catalog has Debloat-TV's own, each read from its folder
 (function testCatalog() {
   screensavers.init({ luna: env.mockLuna, saverRoots: [
     { dir: path.join(__dirname, '..', 'server', 'assets', 'screensavers'), builtin: true }
@@ -160,13 +160,13 @@ console.log('Running test-screensavers.js ...');
   assert.ok(video.problem, 'Video needs a configured playlist');
   assert.ok(ids.indexOf('ha-display') !== -1, 'ha-display must be in catalog');
 
-  // Each of Glasshouse's own reads cleanly from its folder
+  // Each of Debloat-TV's own reads cleanly from its folder
   for (var i = 0; i < all.length; i++) {
     if (all[i].id !== 'video') assert.ok(!all[i].problem, all[i].id + ': ' + all[i].problem);
     assert.strictEqual(all[i].builtin, true);
   }
 
-  console.log('  ✓ the catalog has Glasshouse\'s screen savers and LG\'s, each read from its folder');
+  console.log('  ✓ the catalog has Debloat-TV\'s screen savers and LG\'s, each read from its folder');
 })();
 
 // 8. trigger returns error when luna is not available

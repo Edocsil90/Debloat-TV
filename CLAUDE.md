@@ -48,7 +48,7 @@ use modern JavaScript.
   `devtools` (closing the web app debugger to the network),
   `oled` (panel care, service menu), `homescreen` and `homescreen-webos9`
   (LG's Home screen layout and input tiles, one module per home app), `home`
-  (Glasshouse Home, a home screen in place of LG's), `home-launcher` (a launcher of
+  (Debloat-TV Home, a home screen in place of LG's), `home-launcher` (a launcher of
   the owner's own in its place), `lgsettings` (LG's own settings as
   rows), `game`, `apps` (tiles, uninstall, saved pages), `installer` and
   `repo` (installing .ipk packages, the Homebrew Channel catalog),
@@ -63,7 +63,7 @@ use modern JavaScript.
   are in `server/assets/ui/`, one script per tab or concern.
 - `server/assets/dashboard.html`, `setup.html`, `setup-phone.html` - the pages
   the TV app shows. `server/assets/dashboard-app/` is the TV app itself.
-  `server/assets/home.html` and `server/assets/home-app/` are Glasshouse
+  `server/assets/home.html` and `server/assets/home-app/` are Debloat-TV
   Home's view and its app.
 - `server/assets/i18n/` - translations. `server/assets/screensavers/` - the
   screen savers, a folder each with a `saver.json`. `server/screensavers/` is
@@ -96,7 +96,7 @@ look at a rooted TV over SSH; run it with no arguments for its usage.
 
 - `luna-send` prints nothing over SSH without a terminal: use `ssh -tt`,
   as tv.sh does, and strip the carriage returns.
-- Glasshouse lives in `/var/lib/tvweb`: its log is `tvweb.log` there and its
+- Debloat-TV lives in `/var/lib/tvweb`: its log is `tvweb.log` there and its
   settings `config.json`. `server/deploy.sh <address>` installs a branch.
 - A TV whose `config.json` sets `host` to `127.0.0.1` answers only on the TV:
   reach its dashboard through `ssh -L 18080:127.0.0.1:8080 root@<address>`.
@@ -131,7 +131,7 @@ one-line fix gets one line.
 
 A PR description must be readable at a glance by someone who has not seen
 the code. Open with a plain-language summary of what changes for the people
-using Glasshouse: short sentences or a few bullets, no file names, function
+using Debloat-TV: short sentences or a few bullets, no file names, function
 names or PR numbers. Put the technical detail - the code changes, related PRs,
 config keys, what was left out - under a `## Technical details` heading after
 it.
@@ -143,7 +143,7 @@ A small change can skip the heading: one or two plain sentences are enough.
 Release notes are parsed by `server/lib/updater.js` (`releaseSummary`), which
 reads only the text above an exact `## Details` heading (up to 600 characters,
 shown on the Server tab, the TV app and Home Assistant's update entity). Open
-with 1–3 plain sentences for people using Glasshouse (no headings or bullet
+with 1–3 plain sentences for people using Debloat-TV (no headings or bullet
 lists above `## Details`), then put `## Details` on its own line with the full
 bullets, PR numbers and any `###` subheadings below it. Keep internal
 refactors and doc changes out of the opening summary.
@@ -159,7 +159,7 @@ for: the TV and webOS version the change was tried on, what was done and seen,
 and what wasn't tested. State them as facts, briefly, not as a story.
 
 Where the change shows on a screen, put a screenshot of it in the Testing
-section: the dashboard, the TV app, Glasshouse Home or the TV's own screen.
+section: the dashboard, the TV app, Debloat-TV Home or the TV's own screen.
 `scripts/tv.sh <tv> capture <out.jpg>` takes one from the TV; on webOS 4 it
 includes the HDMI picture, which webOS 5 and later capture black.
 

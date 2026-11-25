@@ -103,7 +103,7 @@ function refresherStatus(s, state) {
 var FAMILIES = [
   {
     name: 'glasshouse_info', type: 'gauge',
-    help: 'Always 1, labelled with the TV model, its firmware and webOS versions, and the Glasshouse version.',
+    help: 'Always 1, labelled with the TV model, its firmware and webOS versions, and the Debloat-TV version.',
     samples: function (s, version) {
       return [[{
         model: path(s, ['device', 'model']),
@@ -629,7 +629,7 @@ function labelSet(labels) {
   return parts.length ? '{' + parts.join(',') + '}' : '';
 }
 
-// stats is telemetry's collectStats result; version is Glasshouse's own;
+// stats is telemetry's collectStats result; version is Debloat-TV's own;
 // syslog is the syslog module's counters, null while forwarding is off; ntp is
 // the NTP client's status, null while it is off; watch is seconds per app
 // from the watch-time history, null while that is off.

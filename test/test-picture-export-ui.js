@@ -59,7 +59,7 @@ first.then(function () {
   assert.strictEqual(requests[0].options.method, undefined, 'the browser uses GET');
   assert.strictEqual(files[0].type, 'application/json');
   assert.deepEqual(JSON.parse(files[0].parts[0]), data, 'downloaded JSON keeps the values as read');
-  assert.deepEqual(clicks, ['glasshouse-picture-hdmi4-cinema-2026-10-30.json'], 'the file names the input and mode');
+  assert.deepEqual(clicks, ['debloat-tv-picture-hdmi4-cinema-2026-10-30.json'], 'the file names the input and mode');
   assert.strictEqual(removed.length, 1);
   assert.strictEqual(button.disabled, false);
   assert.strictEqual(error.hidden, true);

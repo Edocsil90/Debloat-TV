@@ -86,7 +86,7 @@ var homebar = require('./lib/homebar');
 var clockFormat = require('./lib/clock');
 var homeScreen = require('./lib/homescreen');
 /*
- * Glasshouse Home is loaded apart from the rest: one of its files missing from
+ * Debloat-TV Home is loaded apart from the rest: one of its files missing from
  * /var/lib/tvweb stopped the whole server starting, the dashboard and MQTT
  * with it (#865). Without it the server runs with LG's Home.
  */
@@ -96,7 +96,7 @@ var glasshouseHome = null;
 var homePicture = null;
 /** @type {typeof import('./lib/home-launcher')} */
 var homeLauncher = null;
-// Internet TV on Glasshouse Home (lib/iptv): where Home runs, and nowhere else.
+// Internet TV on Debloat-TV Home (lib/iptv): where Home runs, and nowhere else.
 /** @type {typeof import('./lib/iptv')} */
 var iptv = null;
 var iptvLineupChanged = function () {};   // set once MQTT is up
@@ -111,7 +111,7 @@ try {
   homePicture = null;
   homeLauncher = null;
   iptv = null;
-  console.error('home: Glasshouse Home could not be loaded, running without it: ' + e.message);
+  console.error('home: Debloat-TV Home could not be loaded, running without it: ' + e.message);
 }
 var telemetry = require('./lib/telemetry');
 var controls = require('./lib/controls');
@@ -639,9 +639,9 @@ doh.init({});
 appDns.init({ luna: luna, stateDir: __dirname, doh: doh });
 quickAccess.init({ luna: luna, inputNames: telemetry.inputNameMap });
 remoteKeys.init({ luna: luna, subscription: lunaTransport.Subscription, services: servicesModule, inputNames: telemetry.inputNameMap, stateDir: __dirname,
-  // The Guide key can open Glasshouse Home's Internet TV guide.
+  // The Guide key can open Debloat-TV Home's Internet TV guide.
   homeGuide: function () { return !!(glasshouseHome && iptv && glasshouseHome.enabled() && iptv.hasPlaylists()); },
-  // The compositor restarts for a change to LG's key handler: Glasshouse Home's view is opened afresh.
+  // The compositor restarts for a change to LG's key handler: Debloat-TV Home's view is opened afresh.
   compositorRestarted: function () { if (glasshouseHome) glasshouseHome.reopenAfterCompositor(); },
   homeAssistant: function () { return !!(CONFIG.mqtt && CONFIG.mqtt.enabled && CONFIG.mqtt.host); },
   // The input bar: offered where lib/inputbar.js allows it, its app installed
@@ -649,7 +649,7 @@ remoteKeys.init({ luna: luna, subscription: lunaTransport.Subscription, services
   inputBarAllowed: function () { return inputBar.allowed(); },
   inputBarApp: function (action, cb) { tvApp(action, cb, 'inputbar-app'); },
   onInputBarKey: function () { inputBar.poke(); },
-  // Glasshouse Bar on a key beside Glasshouse Home (#1499): offered where the
+  // Debloat-TV Bar on a key beside Debloat-TV Home (#1499): offered where the
   // Bar is, its app installed for the key unless the Bar is the launcher.
   homeBarAllowed: function () { return inputBar.allowed(); },
   homeBarApp: function (action, cb) { tvApp(action, cb, 'homebar-app'); },
@@ -686,10 +686,10 @@ homebar.init({
   nativeOn: remoteKeys.nativeHomeBarOn,
   applyKeys: remoteKeys.ensure,
   standing: function () { return inputBar.standing(); },
-  compat: function () { return compat.info('inputBar', compatTv(), 'Glasshouse Bar'); },
+  compat: function () { return compat.info('inputBar', compatTv(), 'Debloat-TV Bar'); },
   on: function () { return !liveState || (liveState.state.snapshot().power || {}).systemOn !== false; },
   byKey: remoteKeys.opensHomeBar,
-  // Glasshouse Home, or a launcher in its place, off first: LG's Home keeps its place.
+  // Debloat-TV Home, or a launcher in its place, off first: LG's Home keeps its place.
   homeOff: function (cb) {
     if (!glasshouseHome || !glasshouseHome.enabled()) return cb({ ok: true });
     glasshouseHome.disable(cb);
@@ -698,7 +698,7 @@ homebar.init({
 homeScreen.init({ luna: luna, config: CONFIG, inputNames: telemetry.inputNameMap, stateDir: __dirname, webosVersion: telemetry.detectWebosVersion() });
 // webOS 10's layout is an overlay mount, gone after a restart of the TV.
 homeScreen.reapply();
-// The TV's own 12 or 24 hour setting, for every clock Glasshouse draws. A
+// The TV's own 12 or 24 hour setting, for every clock Debloat-TV draws. A
 // change restages a clock screen saver, which has it written into its file.
 clockFormat.init({ luna: luna, onChange: function () { screensavers.restageScreensaver(); } });
 // The reads a screen saver's own values come from: the token stays here, in
@@ -942,7 +942,7 @@ function fromHomebrewChannel() {
  * into the app, so after an uninstall nothing starts at boot even if this
  * never gets to run.
  */
-var HBC_APP_DEFAULT = '/media/developer/apps/usr/palm/applications/io.github.rorygallagher2024.lg-webos-dashboard';
+var HBC_APP_DEFAULT = '/media/developer/apps/usr/palm/applications/io.github.edocsil90.debloat-tv';
 var HBC_CHECK_MS = 5 * 60000;
 var hbcMissing = 0, hbcTried = null;
 
@@ -992,11 +992,11 @@ function checkHomebrewChannelApp() {
     // naming a filter file deleted here.
     var rule = devtools.RULE.join(' ');
     // Unloaded, it cannot say whether it holds LG's Home's place, so the server is kept.
-    if (!glasshouseHome) return console.error('uninstall: Glasshouse Home is not loaded; server kept for retry');
+    if (!glasshouseHome) return console.error('uninstall: Debloat-TV Home is not loaded; server kept for retry');
     glasshouseHome.uninstall(function (restored) {
       if (!restored.ok) return console.error('uninstall: Home restore failed: ' + restored.error);
       // Quick Access keys as LG had them; one LG will not take is logged, as
-      // it leaves nothing of Glasshouse's behind.
+      // it leaves nothing of Debloat-TV's behind.
       quickAccess.restore(function (qaOk) {
       if (!qaOk) console.error('uninstall: a Quick Access key could not be put back');
       // The live owner stops the guard and verifies recovery before any file disappears.
@@ -1021,7 +1021,7 @@ function checkHomebrewChannelApp() {
   });
 }
 
-// appDir: another app the same script installs, Glasshouse Home's.
+// appDir: another app the same script installs, Debloat-TV Home's.
 function tvApp(action, cb, appDir) {
   if (installer.isWorking()) {
     return cb({ ok: false, error: msg('srv.install.busy.tvApp', 'an install is in progress; try again when it has finished') });
@@ -1220,7 +1220,7 @@ backup.init({
   about: function () { return { model: CONFIG.device && CONFIG.device.model, version: TVWEB_DISPLAY_VERSION }; },
   luna: luna,
   repo: repo,
-  // The Homebrew Channel and Glasshouse's own apps are on any TV restoring one.
+  // The Homebrew Channel and Debloat-TV's own apps are on any TV restoring one.
   keepApp: function (id) {
     return installer.SELF_UPDATING.indexOf(id) === -1 && !appsModule.PROTECTED_APP_IDS[id];
   }
@@ -1305,7 +1305,7 @@ if (CLI_MODE) {
       });
     }
     // The input bar's app carries its page, so it is brought up to this
-    // release however Glasshouse was updated. One that is not installed is
+    // release however Debloat-TV was updated. One that is not installed is
     // left alone: it is installed when a key is set to it.
     tvApp('refresh', function (r) {
       if (r && r.refreshed && r.ok) console.log('inputbar: app refreshed to current release');
@@ -2094,12 +2094,12 @@ function setupHomeAssistant() {
     }
 
     if (action === 'weather') {
-      // Cached for Glasshouse Home to poll; nothing on the TV to control.
+      // Cached for Debloat-TV Home to poll; nothing on the TV to control.
       if (glasshouseHome) glasshouseHome.setWeather(val);
       return;
     }
 
-    // Lines under Glasshouse Home's clock, kept like the weather.
+    // Lines under Debloat-TV Home's clock, kept like the weather.
     if (action === 'homeInfo') {
       if (glasshouseHome) glasshouseHome.setHomeInfo(val);
       return;
@@ -2267,7 +2267,7 @@ function heartbeat() {
 }
 
 /*
- * Where Glasshouse Home did not load, the boot hook may already have put it in
+ * Where Debloat-TV Home did not load, the boot hook may already have put it in
  * LG's Home's place, and Home would open a page this server no longer serves.
  * LG's Home is put back as the boot hook does when sam refuses the takeover.
  * Nothing can be done where home-takeover.js is the file missing.
@@ -2282,7 +2282,7 @@ function releaseUnloadedHome() {
   });
 }
 
-// Glasshouse Home started, where its files loaded.
+// Debloat-TV Home started, where its files loaded.
 function startGlasshouseHome() {
   homePicture.init({ telemetry: telemetry, oled: oled, luna: luna, Subscription: lunaTransport.Subscription });
   homePicture.want('tv', (liveState.state.snapshot().power || {}).systemOn !== false);
@@ -2308,7 +2308,7 @@ function startGlasshouseHome() {
   // A feed is stopped at its size limit as it downloads, not after (lib/fetch).
   news.init({ fetchFile: function (url, file, cb) { return fetchLib.fetchLimited(url, file, news.FEED_MAX_BYTES, cb); } });
   glasshouseHome.init({
-    // webOS 11 with the Home key changed: LG's Home stays drawn under Glasshouse Bar unless it is closed.
+    // webOS 11 with the Home key changed: LG's Home stays drawn under Debloat-TV Bar unless it is closed.
     lgHomeUnderBar: remoteKeys.nativeHomeBarOn,
     screensavers: screensavers,
     weather: weather,

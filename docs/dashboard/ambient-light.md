@@ -5,7 +5,7 @@ The TV app places this top-level menu between **Audio** and **Screen Saver**.
 Available integrations have separate
 categories, **Hue Sync** first and **PicCap** second. Categories and Control
 shortcuts are hidden when an integration is unavailable, as with other optional
-Glasshouse controls. The Ambient Light tab is hidden when neither integration
+Debloat-TV controls. The Ambient Light tab is hidden when neither integration
 is available, including when an unavailable tab is opened from a saved link.
 
 * **[Hue Sync Enabled](../huesync.md):** Starts or stops streaming screen colour

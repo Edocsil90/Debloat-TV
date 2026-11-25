@@ -215,7 +215,7 @@ function setup(limits, historyOn) {
 })();
 
 (function testSwitchedBackOn() {
-  var again = 'Today\'s screen time is used up. The screen goes off now, and the TV switches off in 5 minutes unless the limit is changed in Glasshouse.';
+  var again = 'Today\'s screen time is used up. The screen goes off now, and the TV switches off in 5 minutes unless the limit is changed in Debloat-TV.';
   var tv = setup({ dailyMinutes: 30, action: 'off' });
   tv.on('netflix');
   tv.advance(31 * 60000);
@@ -241,7 +241,7 @@ function setup(limits, historyOn) {
   assert.deepEqual(tv.calls, ['powerOff', 'screenOff', 'screenOff', 'powerOff']);
   tv.off();
 
-  // Raised from Glasshouse within the 5 minutes.
+  // Raised from Debloat-TV within the 5 minutes.
   tv.on('netflix');
   tv.elapse(10000);
   screentime.apply({ dailyMinutes: 120 });
@@ -265,7 +265,7 @@ function setup(limits, historyOn) {
   assert.deepEqual(tv.calls, ['powerOff', 'screenOff']);
   tv.elapse(3000);
 
-  // Switched off in Glasshouse: forgotten, though the limit is still reached.
+  // Switched off in Debloat-TV: forgotten, though the limit is still reached.
   screentime.apply({ enabled: false });
   assert.strictEqual(fs.existsSync(path.join(root, 'screentime.json')), false);
   tv.done();

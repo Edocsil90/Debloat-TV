@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Glasshouse Bar</title>
+<title>Debloat-TV Bar</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* The window is an overlay: whatever is on screen shows through above the bar. */
@@ -29,7 +29,7 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden;font
  * which on a C2 (webOS 9.2.2) made each step visibly slower.
  */
 /*
- * The row glides as Glasshouse Home's rows do: this curve follows Home's spring
+ * The row glides as Debloat-TV Home's rows do: this curve follows Home's spring
  * (SPRING in home.html) to within 2%, 90% of the way in 195 ms. At .12s, Smooth
  * scrolling on looked no different from off (#1558). A key pressed again
  * mid-glide starts the next from where the row is.
@@ -79,8 +79,8 @@ img.ico{background:none;object-fit:contain}
 <div id="bar"><div id="row"></div></div>
 <script>
 /*
- * Glasshouse Bar: a launcher as a row along the bottom of the screen, over
- * whatever is playing, opened by the remote's Home key. It shows Glasshouse
+ * Debloat-TV Bar: a launcher as a row along the bottom of the screen, over
+ * whatever is playing, opened by the remote's Home key. It shows Debloat-TV
  * Home's apps, in the order and with the hiding set on the Home tab, LG's
  * Home, and the inputs. Left and Right move, OK opens, Back or Home closes.
  * Strict ES5: the TV's own browser runs it.
@@ -125,7 +125,7 @@ img.ico{background:none;object-fit:contain}
     call('luna://com.webos.applicationManager/launch', { id: id, params: params || {} }, cb);
   }
 
-  // What a tile opens, as Glasshouse Home's tile opens it (lib/home.js open).
+  // What a tile opens, as Debloat-TV Home's tile opens it (lib/home.js open).
   function open(e, cb) {
     if (e.kind === 'lg') return launch(LG_HOME, null, cb);
     if (e.kind === 'airplay') {
@@ -161,7 +161,7 @@ img.ico{background:none;object-fit:contain}
   }
 
   /*
-   * The row: the apps of Glasshouse Home's Apps row, less those hidden or in
+   * The row: the apps of Debloat-TV Home's Apps row, less those hidden or in
    * its More apps folder, with LG's Home where that row has its tile, then
    * the inputs as its Inputs row has them, Live TV among them.
    */
@@ -174,8 +174,8 @@ img.ico{background:none;object-fit:contain}
     order.forEach(function (id) {
       if (hiddenApps.indexOf(id) !== -1 || folder.indexOf(id) !== -1) return;
       if (id === LG_HOME_TILE) {
-        // Beside Glasshouse Home (opened by a remote key, #1499), Home opens it
-        // and a held Home LG's, and launching LG's Home would open Glasshouse Home.
+        // Beside Debloat-TV Home (opened by a remote key, #1499), Home opens it
+        // and a held Home LG's, and launching LG's Home would open Debloat-TV Home.
         if (cat.enabled) return;
         var lgName = (layout.appNames && layout.appNames[id]) || 'LG Home';
         return out.push({ kind: 'lg', id: id, name: lgName, letter: lgName.slice(0, 2).toUpperCase() || 'LG' });
@@ -241,7 +241,7 @@ img.ico{background:none;object-fit:contain}
   var ROOM = 1920 - 96 * 2;
   var shift = 0;
   /*
-   * Glasshouse Home's Smooth scrolling (Home tab, Motion): off, the row jumps
+   * Debloat-TV Home's Smooth scrolling (Home tab, Motion): off, the row jumps
    * to where a key, the wheel or the pointer sends it rather than gliding.
    */
   function applySmooth(layout) {
@@ -261,7 +261,7 @@ img.ico{background:none;object-fit:contain}
   }
 
   /*
-   * The Magic Remote, as on Glasshouse Home: a notch of the wheel moves the
+   * The Magic Remote, as on Debloat-TV Home: a notch of the wheel moves the
    * row a tile, and the pointer resting near either end of it steps it along
    * while there is more that way (#1500, #1531). The focus stays where the
    * pointer puts it.
@@ -540,7 +540,7 @@ img.ico{background:none;object-fit:contain}
   }
 
   /*
-   * Whether Glasshouse Home is on, so a remote key pressed over it does
+   * Whether Debloat-TV Home is on, so a remote key pressed over it does
    * nothing (#1499). Kept, as a press is answered before the catalogue is
    * read. The server says whether it is in front: this app may not ask the
    * TV's app manager (getForegroundAppInfo is denied it on a B8, webOS 4.4.3).
@@ -553,7 +553,7 @@ img.ico{background:none;object-fit:contain}
   function keptHome() {
     try { return window.localStorage.getItem(HOME_KEPT) === '1'; } catch (e) { return false; }
   }
-  // cb(true) where Glasshouse Home is in front.
+  // cb(true) where Debloat-TV Home is in front.
   function overHome(cb) {
     if (!keptHome()) return cb(false);
     var answered = false;
@@ -562,7 +562,7 @@ img.ico{background:none;object-fit:contain}
     setTimeout(function () { done(false); }, 500);
     getJson(BASE + '/api/home/now', function (j) { done(!!(j && j.homeInFront === true)); });
   }
-  // A press: the Bar opened, unless Glasshouse Home is in front, where it closes unseen.
+  // A press: the Bar opened, unless Debloat-TV Home is in front, where it closes unseen.
   function pressed() {
     overHome(function (yes) {
       if (!yes) return start();
@@ -647,7 +647,7 @@ img.ico{background:none;object-fit:contain}
   }
 
   /*
-   * Preloaded: the Glasshouse server starts the app hidden ({"preload":
+   * Preloaded: the Debloat-TV server starts the app hidden ({"preload":
    * "full"}) at boot, at switch-on and after a pause following each close, so
    * a press finds the page loaded. A preloaded page draws nothing until that
    * press, which reaches it as a relaunch; a press of Home while it is up

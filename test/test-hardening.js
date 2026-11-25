@@ -207,10 +207,10 @@ function expect(code, msgText) {
   var pub = pair.publicKey.export({ type: 'spki', format: 'pem' });
   var other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ type: 'spki', format: 'pem' });
   var A = new Array(65).join('a'), B = new Array(65).join('b');
-  var sums = A + '  glasshouse-server-v1.1.0.tar.gz\n' + B + '  io.x_1.1.0_all.ipk\n';
+  var sums = A + '  debloat-tv-server-v1.1.0.tar.gz\n' + B + '  io.x_1.1.0_all.ipk\n';
   var sig = crypto.createSign('RSA-SHA256').update(sums).sign(pair.privateKey, 'base64');
   var got = updater.verifySums(sums, sig, pub);
-  assert.deepEqual(got, { 'glasshouse-server-v1.1.0.tar.gz': A, 'io.x_1.1.0_all.ipk': B });
+  assert.deepEqual(got, { 'debloat-tv-server-v1.1.0.tar.gz': A, 'io.x_1.1.0_all.ipk': B });
   assert.deepEqual(updater.verifySums(sums.replace(/\n/g, '\r\n') + '  \n', sig + '\n', pub), got, 'line endings do not matter');
   assert.strictEqual(updater.verifySums(sums.replace(A, B), sig, pub), null, 'a changed hash');
   assert.strictEqual(updater.verifySums(sums, sig, other), null, 'another key');

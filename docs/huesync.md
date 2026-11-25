@@ -1,30 +1,30 @@
 # Hue Sync
 
-Philips' Hue Sync TV app syncs Philips Hue lights in the selected entertainment area to what is on the TV's screen. Where the app is installed on the TV, it registers a background service (`com.lighting.huesync.service`); Glasshouse toggles its streaming through that service, so the light can be switched on and off from the web dashboard or Home Assistant without opening the app on the TV or reaching for the Magic Remote.
+Philips' Hue Sync TV app syncs Philips Hue lights in the selected entertainment area to what is on the TV's screen. Where the app is installed on the TV, it registers a background service (`com.lighting.huesync.service`); Debloat-TV toggles its streaming through that service, so the light can be switched on and off from the web dashboard or Home Assistant without opening the app on the TV or reaching for the Magic Remote.
 
 ---
 
-## How Glasshouse supports Hue Sync
+## How Debloat-TV supports Hue Sync
 
 ### Zero-overhead detection
 
-Hue Sync is optional. Glasshouse inspects the TV filesystem for the app's service bundle (`/media/cryptofs/apps/usr/palm/services/com.lighting.huesync.service`, the retail install from LG's store):
+Hue Sync is optional. Debloat-TV inspects the TV filesystem for the app's service bundle (`/media/cryptofs/apps/usr/palm/services/com.lighting.huesync.service`, the retail install from LG's store):
 
-* **If Hue Sync is not installed:** Glasshouse never queries its Luna service, opens no Luna subscription and sends no network requests. Nothing about it appears anywhere.
-* **If Hue Sync is installed:** Glasshouse queries its service (`com.lighting.huesync.service/get`) to check whether streaming is active.
+* **If Hue Sync is not installed:** Debloat-TV never queries its Luna service, opens no Luna subscription and sends no network requests. Nothing about it appears anywhere.
+* **If Hue Sync is installed:** Debloat-TV queries its service (`com.lighting.huesync.service/get`) to check whether streaming is active.
 
 ### The Ambient Light page
 
 When Hue Sync is installed, the **Ambient Light** page (`/?tab=ambient`), below Home in the sidebar, shows a **Hue Sync** category before PicCap, with a **Hue Sync Enabled** toggle. The **Control** page also has a quick toggle below Playback:
 
-* **On:** Instructs Hue Sync's service to start streaming (`com.lighting.huesync.service/set` with `{"key":"streaming","data":true}`). The selected entertainment area starts following the screen for ambient light. The app often does not start on an enable without saying so, so Glasshouse sends the enable, waits 3 seconds and asks the app's own state; if it still is not streaming, it sends the enable again, up to three tries in all: one click is enough.
+* **On:** Instructs Hue Sync's service to start streaming (`com.lighting.huesync.service/set` with `{"key":"streaming","data":true}`). The selected entertainment area starts following the screen for ambient light. The app often does not start on an enable without saying so, so Debloat-TV sends the enable, waits 3 seconds and asks the app's own state; if it still is not streaming, it sends the enable again, up to three tries in all: one click is enough.
 * **Off:** Instructs the service to stop (`data: false`). The app stops streaming colour data to the selected entertainment area.
 
 While Hue Sync is streaming, the dashboard's [screen glow](dashboard/index.md#screen-glow) waits, so its own captures never run beside Hue Sync's.
 
 ### Home Assistant integration
 
-When Hue Sync is answering on the TV, Glasshouse discovers a **Hue Sync** switch in Home Assistant (`switch.<tv_name>_huesync`) under the **Controls & Media** category:
+When Hue Sync is answering on the TV, Debloat-TV discovers a **Hue Sync** switch in Home Assistant (`switch.<tv_name>_huesync`) under the **Controls & Media** category:
 
 * **State topic:** `<topicPrefix>/state/huesync/power` publishes `ON` or `OFF` (retained).
 * **Command topic:** `<topicPrefix>/command/huesync/power` accepts `ON` or `OFF` (requires `allowControl: true`).
@@ -60,15 +60,15 @@ action:
 ## Setting up Hue Sync
 
 1. Get the Hue Sync app onto the TV and pair it with your Philips Hue lights, following the app's own setup.
-2. Once the app has registered its service on the TV, Glasshouse notices it on the next check and offers the toggle; nothing is asked of TVs that do not have it.
+2. Once the app has registered its service on the TV, Debloat-TV notices it on the next check and offers the toggle; nothing is asked of TVs that do not have it.
 
 ---
 
-## Using Hue Sync with Glasshouse
+## Using Hue Sync with Debloat-TV
 
 ### In the Web Dashboard
 
-1. Open the Glasshouse dashboard in any browser.
+1. Open the Debloat-TV dashboard in any browser.
 2. Go to **Ambient Light** (`/?tab=ambient`), below Home in the sidebar.
 3. Click **Hue Sync Enabled** to start or stop syncing, or use the quick toggle below Playback on **Control**.
 
@@ -103,7 +103,7 @@ In `config.json`, the following settings govern Hue Sync:
 
 | Key | Default | Description |
 | :--- | :--- | :--- |
-| `huesync.pollIntervalMs` | `30000` | How often (in milliseconds) Glasshouse queries the Hue Sync service for Home Assistant state updates while MQTT is connected (minimum `1000`, maximum `600000`). |
+| `huesync.pollIntervalMs` | `30000` | How often (in milliseconds) Debloat-TV queries the Hue Sync service for Home Assistant state updates while MQTT is connected (minimum `1000`, maximum `600000`). |
 | `mqtt.entities.disabled` | `[]` | Add `"huesync"` to this list to permanently disable the Home Assistant entity and stop all background polling for Hue Sync. |
 
 ## Sync settings
@@ -136,10 +136,10 @@ confirmed by a retained last-known reading.
 
 A fuller retail-app capture confirms boolean setters for both background-light
 settings, automatic start, and automatic-start notifications. The capture
-establishes their protocol; Glasshouse still needs testing on a real TV.
+establishes their protocol; Debloat-TV still needs testing on a real TV.
 Nothing is deployed by the automated tests.
 
-Glasshouse uses the app's `/sub` event stream while MQTT needs Hue Sync or a
+Debloat-TV uses the app's `/sub` event stream while MQTT needs Hue Sync or a
 dashboard is active. It hydrates state on reconnect and retains the configured
 poll interval as reconciliation/fallback. A dashboard consumer expires after
 one minute without requests, and no subscription is opened where the app is
@@ -156,7 +156,7 @@ show a brief error. Busy and readiness checks stay internal and disable controls
 when needed; Home Assistant exposes only the controls.
 
 Pairing, resets, claim certificates, analytics and logging uploads remain owned
-by the retail app. Glasshouse does not invoke those setup or telemetry actions.
+by the retail app. Debloat-TV does not invoke those setup or telemetry actions.
 
 ![Hue Sync settings in the web dashboard](screenshots/huesync-settings.png)
 

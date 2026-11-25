@@ -44,7 +44,7 @@ The top of every tab shows what the TV is doing: its state (On, Screen off, Scre
 
     ---
 
-    Glasshouse Home, a clean home screen in place of LG's, and Home customisation: Open Home at power-on, LG's Home screen layout and hidden system apps.
+    Debloat-TV Home, a clean home screen in place of LG's, and Home customisation: Open Home at power-on, LG's Home screen layout and hidden system apps.
 
 -   **[Ambient Light](ambient-light.md)**
 
@@ -110,11 +110,11 @@ The top of every tab shows what the TV is doing: its state (On, Screen off, Scre
 
     ---
 
-    Live webOS system logs, Glasshouse activity and kernel ring buffer diagnostics.
+    Live webOS system logs, Debloat-TV activity and kernel ring buffer diagnostics.
 
 </div>
 
-For companion applications, see [Glasshouse apps](../apps/tv-app.md), including [The TV app](../apps/tv-app.md) on the TV's home screen, [Glasshouse for Android](../apps/android.md), [Pane for macOS](../apps/pane.md), and [Pane for iPhone and iPad](../apps/pane-ios.md).
+For the app on the TV's own home screen, see [The TV app](../apps/tv-app.md).
 
 The page works with no internet access, and has a dark/light mode toggle (via the UI or `/?theme=light`).
 
@@ -124,7 +124,7 @@ The dashboard can take its light from the TV. The top of the page, the sidebar i
 
 While the glow is on and the page shows, the TV captures a 64 by 36 pixel copy of its screen every 3 seconds, works out its colours and deletes the copy, so only the colours leave the TV. The glow pauses while the screen is off, while the source says a game is playing, and while PicCap or Hue Sync is capturing the screen, and protected video, such as Netflix's, gives none. **Screen glow** on the [Server](server.md) tab switches it off for every browser. A TV whose software has no screen capture service doesn't offer the glow at all: its switches are hidden, and the Server tab says why.
 
-The footer names the TV, by its DNS name where the home network's DNS has one or else by its address, beside the Glasshouse version, and gives its model where the TV's name does not already include it.
+The footer names the TV, by its DNS name where the home network's DNS has one or else by its address, beside the Debloat-TV version, and gives its model where the TV's name does not already include it.
 
 Use the search button at the top of the sidebar (or press `/` or `Ctrl`/`Cmd` + `K`)
 to find sections, settings, controls, and installed apps. Useful destinations can be pinned

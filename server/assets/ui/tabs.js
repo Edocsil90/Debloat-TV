@@ -25,7 +25,7 @@ const TABS = {
   tools:       'toolspane'
 };
 // Each tab's page on the docs site, for Help.
-const DOCS = 'https://rorygallagher2024.github.io/glasshouse/';
+const DOCS = 'https://edocsil90.github.io/Debloat-TV/';
 const TAB_DOCS = {
   control: 'dashboard/control/', metrics: 'dashboard/metrics/', apps: 'dashboard/apps/', home: 'dashboard/home/',
   inputs: 'dashboard/inputs/', remote: 'dashboard/remote/',
@@ -146,7 +146,7 @@ if (tabsNav) {
     if (!navIsDrawer()) showTab(tabs[nextIdx].dataset.tab);
   });
 }
-// Reveals the Game tab on TVs with LG's Game Optimizer, and Home where Glasshouse Home is offered.
+// Reveals the Game tab on TVs with LG's Game Optimizer, and Home where Debloat-TV Home is offered.
 loadGame();
 checkPictureTab();
 loadHomeAvailable();

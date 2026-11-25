@@ -165,16 +165,16 @@ hs.getHomeScreen(checked(function (none) {
             assert.ok(ourLayout().indexOf('type="AppList"') !== -1);
             console.log('  ✓ the last part showing cannot be hidden');
 
-            // Glasshouse Home's empty starting layout in its place (lib/home-takeover.js).
+            // Debloat-TV Home's empty starting layout in its place (lib/home-takeover.js).
             var mine = ourLayout();
             var starting = '<home>' + require('../server/lib/home-takeover').BLANK_MARK + '</home>';
             fs.writeFileSync(path.join(layoutDir, 'home_layoutShelfView.xml'), starting);
             hs.setPart('banner', true, checked(function (held) {
               assert.strictEqual(held.ok, false);
-              assert.ok(/Glasshouse Home/.test(held.error));
+              assert.ok(/Debloat-TV Home/.test(held.error));
               assert.strictEqual(ourLayout(), starting, 'its layout is left in place');
               fs.writeFileSync(path.join(layoutDir, 'home_layoutShelfView.xml'), mine);
-              console.log('  ✓ while Glasshouse Home has LG\'s Home\'s place, its layout is not changed');
+              console.log('  ✓ while Debloat-TV Home has LG\'s Home\'s place, its layout is not changed');
 
             hs.setInput('hdmi2', true, checked(function (a) {
               assert.strictEqual(a.ok, true);

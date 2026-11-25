@@ -26,14 +26,14 @@
   var NAMES = { en: 'English', es: 'Español', de: 'Deutsch', ru: 'Русский', hu: 'Magyar', it: 'Italiano', ar: 'العربية', pt: 'Português', 'pt-br': 'Português (Brasil)', pl: 'Polski', fr: 'Français', sv: 'Svenska', vi: 'Tiếng Việt' };
   /*
    * Languages translated only in part, with the pages they cover in full:
-   * 'web' (the dashboard), 'tv' (the TV app) and 'home' (Glasshouse Home).
+   * 'web' (the dashboard), 'tv' (the TV app) and 'home' (Debloat-TV Home).
    * Following the browser's language, one is used only on those pages, so no
    * page mixes it with English; elsewhere it is used only once chosen.
    */
   var PARTIAL = { de: ['home'] };
   /*
    * Languages written right to left. The page is laid out that way only where
-   * it is used with a pointer: on the TV app, Glasshouse Home and the TV's setup
+   * it is used with a pointer: on the TV app, Debloat-TV Home and the TV's setup
    * page the remote's Left and Right still move as laid out left to right, so
    * those keep that layout, with the text in its language.
    */
@@ -160,7 +160,7 @@
     if (lang === 'en') return;
     var send = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.send = function () {
-      try { this.setRequestHeader('X-Glasshouse-Lang', lang); } catch (e) {}
+      try { this.setRequestHeader('X-Debloat-TV-Lang', lang); } catch (e) {}
       return send.apply(this, arguments);
     };
     if (root.fetch && root.Headers) {
@@ -168,7 +168,7 @@
       root.fetch = function (input, init) {
         init = init || {};
         var headers = new root.Headers(init.headers || (input && input.headers) || {});
-        headers.set('X-Glasshouse-Lang', lang);
+        headers.set('X-Debloat-TV-Lang', lang);
         init.headers = headers;
         return fetch.call(this, input, init);
       };

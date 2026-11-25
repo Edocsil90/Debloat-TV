@@ -1,5 +1,5 @@
 /*
- * lib/clock.js - whether the clocks Glasshouse draws use 12-hour time
+ * lib/clock.js - whether the clocks Debloat-TV draws use 12-hour time
  *
  * Reads and sets systemservice's timeFormat preference, HH12 or HH24 (seeded
  * as HH12 in /etc/palm/defaultPreferences.txt on webOS 4 and 9, with no switch

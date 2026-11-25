@@ -25,7 +25,7 @@ var tv;
 function freshTv() {
   tv = { settings: {}, calls: [] };
   for (var n = 1; n <= 9; n++) tv.settings['magicNum' + n] = lgDefault('magicNum' + n);
-  // The owner's own choice on 1, made on LG's screen before Glasshouse.
+  // The owner's own choice on 1, made on LG's screen before Debloat-TV.
   tv.settings.magicNum1 = { override: false, id: 'netflix', params: {} };
 }
 function luna(uri, p, cb) {

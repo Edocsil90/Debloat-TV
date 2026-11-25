@@ -143,7 +143,7 @@ advance(10000);
 refusal(saver);
 assert.strictEqual(calls.length, 0);
 
-// Glasshouse Home's video wallpaper is a background, not watched content: its
+// Debloat-TV Home's video wallpaper is a background, not watched content: its
 // configured screen saver can take over at idle while actual app playback stays protected.
 saver = start();
 homeVideo = true;

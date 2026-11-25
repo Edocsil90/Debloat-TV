@@ -40,7 +40,7 @@ it before exposing it more widely.
   the token in the URL; the browser remembers it and the page takes it out of
   the address bar, so it stays out of history and shared links. This gates the HTTP API only &mdash; **MQTT and the Home
   Assistant integration are unaffected**, since they use a separate channel.
-- **The Tools tab shows the TV's logs** - its system log, Glasshouse's own and,
+- **The Tools tab shows the TV's logs** - its system log, Debloat-TV's own and,
   if asked, the kernel's - to whoever can reach the dashboard, as `/api/logs`.
   They name the apps in use, the network and the broker the TV talks to. A
   token gates them with the rest of the API.
@@ -113,7 +113,7 @@ it before exposing it more widely.
   runs in the app that holds LG's Home's place, which can call the TV's own
   services, so uploading one is held to the rule for installing a package from
   a file (`apps.sideload`, a token, or the TV itself) and to the Host check
-  above. A launcher given as a web address is shown in a frame of Glasshouse's
+  above. A launcher given as a web address is shown in a frame of Debloat-TV's
   page and runs as its own site, without that access. Where a token is set,
   the launcher's files are served only to the TV itself or with the token.
 - **`apps.repos` adds trust.** Each extra catalog listed there can offer
@@ -172,7 +172,7 @@ files 600), and they stay there:
 - The dashboard and the TV app are given each playlist's name, host, channel
   count and account details, never its link, user name or password. A
   password is write-only: an edit that leaves it blank keeps the one saved.
-- The play link is given only to a request from the TV itself, Glasshouse
+- The play link is given only to a request from the TV itself, Debloat-TV
   Home's page, which plays it; the same request from the network gets 403.
 - Failures are reported as codes (the provider refused the login, answered
   503, could not be reached), never in curl's or the provider's own words,
@@ -269,7 +269,7 @@ at startup, but that is mitigation, not a fix.
 The Home Assistant API token, set on the **HA & MQTT** tab for the Home
 Assistant screen savers, is kept there too, as plain text, like the broker
 password. Encrypting it would not help: the server has to use it, so the key
-would sit on the same TV. It never leaves the TV through Glasshouse: the
+would sit on the same TV. It never leaves the TV through Debloat-TV: the
 dashboard only reports whether one is set, backups leave it out, the screen
 savers' QML files never contain it, and it is sent only to the saved Home
 Assistant address. A long-lived token can do whatever its Home Assistant user

@@ -1,7 +1,7 @@
 // The release check, in-place upgrade and rollback, and the app on the TV's home screen.
 
 // Releases are cut on the upstream repo, so the tag link points there.
-const REPO = 'https://github.com/rorygallagher2024/glasshouse';
+const REPO = 'https://github.com/Edocsil90/Debloat-TV';
 
 // A git build's version carries its commit as build metadata, 0.80.1+55e51e5 or
 // 0.80.1+55e51e5.dirty; releases and the updater know only the part before it.
@@ -440,7 +440,7 @@ async function checkNow() {
 function installUpdate() {
   const v = q('upd-install').dataset.v;
   const prompt = updViaHomebrewChannel
-    ? t('server.install.confirm.package', 'Install v{version}?\n\nThe Glasshouse app closes while its package is replaced, then the server restarts. No rollback copy is kept.', { version: v })
+    ? t('server.install.confirm.package', 'Install v{version}?\n\nThe Debloat-TV app closes while its package is replaced, then the server restarts. No rollback copy is kept.', { version: v })
     : t('server.install.confirm', 'Install v{version}?\n\nThe server is replaced and restarted, and the previous version stays on the TV so it can be rolled back.', { version: v });
   if (!confirm(prompt)) return;
   return runInstall(v, updInstalled, updProg, q('upd-msg'));
@@ -545,7 +545,7 @@ function showUpdatePopup(d) {
   q('updpop-desc').textContent = !d.writable
     ? t('server.popup.desc.noControls', 'Controls are turned off in the config, so it cannot be installed from here.')
     : d.viaHomebrewChannel
-    ? t('server.popup.desc.package', 'Installing it closes the Glasshouse app, replaces its package and restarts the server. No rollback copy is kept.')
+    ? t('server.popup.desc.package', 'Installing it closes the Debloat-TV app, replaces its package and restarts the server. No rollback copy is kept.')
     : t('server.popup.desc', 'Installing it replaces the server and restarts it. The previous version stays on the TV for rollback.');
   q('updpop-from').textContent = 'v' + d.installed;
   q('updpop-to').textContent = 'v' + d.latest;
@@ -635,7 +635,7 @@ function renderNtp(n, cfg, writable) {
   status.hidden = false;
   if (n.notTakenS !== null && n.notTakenS !== undefined) {
     status.classList.add('row-err');
-    status.textContent = t('server.ntp.notTaken', 'The TV is not taking the time from the server, so its clock is still {out} out. Glasshouse tries again every hour.',
+    status.textContent = t('server.ntp.notTaken', 'The TV is not taking the time from the server, so its clock is still {out} out. Debloat-TV tries again every hour.',
       { out: ntpOut(Math.abs(n.notTakenS)) });
   } else if (n.error) {
     status.classList.add('row-err');
@@ -788,7 +788,7 @@ function downloadBackupFile(b) {
   const model = String((b.from && b.from.model) || 'tv').replace(/[^A-Za-z0-9_-]+/g, '-');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }));
-  a.download = `glasshouse-backup-${model}-${b.created.slice(0, 10)}.json`;
+  a.download = `debloat-tv-backup-${model}-${b.created.slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -801,7 +801,7 @@ async function saveBackup() {
     const b = await r.json();
     if (!r.ok || b.format !== 'glasshouse-backup') throw new Error(b.error || r.status);
     downloadBackupFile(b);
-    backupMessage(t('server.backup.saved', 'Saved {count} LG settings and Glasshouse’s own.', { count: Object.keys(b.lg || {}).length }));
+    backupMessage(t('server.backup.saved', 'Saved {count} LG settings and Debloat-TV’s own.', { count: Object.keys(b.lg || {}).length }));
   } catch (e) {
     backupMessage(t('server.backup.saveFailed', 'Could not make a backup — {error}', { error: e.message }));
   }
@@ -818,7 +818,7 @@ async function restoreBackup(input) {
 
 async function restoreBackupData(b) {
   if (!b || b.format !== 'glasshouse-backup') {
-    return backupMessage(t('server.backup.notBackup', 'That file is not a Glasshouse backup'));
+    return backupMessage(t('server.backup.notBackup', 'That file is not a Debloat-TV backup'));
   }
   const from = (b.from && b.from.model) || t('server.backup.unknownTv', 'an unknown TV');
   const when = b.created ? new Date(b.created).toLocaleString() : '?';
@@ -841,7 +841,7 @@ async function restoreBackupData(b) {
     const apps = d.apps || {};
     if ((apps.toInstall || []).length) text += ' ' + t('server.backup.appsToInstall', '{count} apps from the backup can be installed from the Apps tab.', { count: apps.toInstall.length });
     if ((apps.manual || []).length) text += ' ' + t('server.backup.appsManual', 'Not in the Homebrew Channel catalog, to install by hand: {names}.', { names: apps.manual.map(a => a.title).join(', ') });
-    if (d.restart) text += ' ' + t('server.backup.restarting', 'Glasshouse restarts to apply its own settings.');
+    if (d.restart) text += ' ' + t('server.backup.restarting', 'Debloat-TV restarts to apply its own settings.');
     backupMessage(text);
   } catch (e) {
     backupMessage(t('server.backup.restoreFailed', 'Could not restore — {error}', { error: e.message }));

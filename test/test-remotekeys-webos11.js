@@ -145,7 +145,7 @@ function luna(uri, params, cb) {
       power.wakeOnRelease = false;
       setTimeout(function () {
         power.state = 'Active';
-        // Still finishing the wake when Glasshouse looks again.
+        // Still finishing the wake when Debloat-TV looks again.
         power.processing = 'Screen On';
         setTimeout(function () { power.processing = ''; }, 700);
       }, 30);
@@ -421,12 +421,12 @@ function fakeLibrary(homeOn) {
   opts.profilePollMs = 5;
   opts.guideMounts = function (file) { return stackOf(file).length; };
   opts.homeGuide = function () { return lab.homeOn; };
-  // Glasshouse Bar chosen as the launcher (lib/homebar).
+  // Debloat-TV Bar chosen as the launcher (lib/homebar).
   opts.homeBarLauncher = function () { return lab.launcher; };
   // The bar's app, put on the TV when a key is set to it and taken off with the last key.
   opts.inputBarApp = function (action, cb) { lab.barApp.push(action); cb({ ok: true }); };
   opts.onInputBarKey = function () { lab.barKeys++; };
-  // Told at each restart of the compositor, so Glasshouse Home's view is opened afresh.
+  // Told at each restart of the compositor, so Debloat-TV Home's view is opened afresh.
   opts.compositorRestarted = function () { lab.restarts++; };
   opts.guideExec = function (file, args, o, cb) {
     lab.execs.push(file);
@@ -458,12 +458,12 @@ function fakeLibrary(homeOn) {
   return lab;
 }
 
-// The copies of LG's library Glasshouse has written, by name.
+// The copies of LG's library Debloat-TV has written, by name.
 function copies() {
   return fs.readdirSync(stateDir).filter(function (f) { return f.indexOf('libguidepatch-') === 0; });
 }
 
-step('Guide opens Glasshouse Home\'s guide where LG\'s key handler can be changed, and goes back to LG\'s', function (next) {
+step('Guide opens Debloat-TV Home\'s guide where LG\'s key handler can be changed, and goes back to LG\'s', function (next) {
   var lab = fakeLibrary();
   rk.getRemoteKeys(function (r) {
     var guide = r.keys.filter(function (k) { return k.key === 'guide'; })[0];
@@ -474,7 +474,7 @@ step('Guide opens Glasshouse Home\'s guide where LG\'s key handler can be change
       assert.deepEqual(tv.configs['com.webos.keyaction.tvGuide'],
         { action: 'launch', id: 'com.webos.app.home', fgAppIdsForByPass: TV_GUIDE.fgAppIdsForByPass });
       assert.deepEqual(lab.execs, ['mount', 'systemctl'], 'the library mounted and the compositor restarted once');
-      assert.strictEqual(lab.restarts, 1, 'and Glasshouse Home told');
+      assert.strictEqual(lab.restarts, 1, 'and Debloat-TV Home told');
       assert.ok(lab.sameBytes(fs.readFileSync(lab.lib), lab.make(true, '')));
       set('guide', 'lg', '', function () {
         assert.deepEqual(tv.configs['com.webos.keyaction.tvGuide'], TV_GUIDE);
@@ -484,7 +484,7 @@ step('Guide opens Glasshouse Home\'s guide where LG\'s key handler can be change
         set('guide', 'open', 'action:homeGuide', function () {
           assert.deepEqual(lab.execs, ['mount', 'systemctl', 'umount', 'systemctl', 'mount', 'systemctl']);
           assert.strictEqual(copies().length, 1, 'one copy, the others deleted');
-          // Without a guide of Glasshouse Home's own, the key is LG's.
+          // Without a guide of Debloat-TV Home's own, the key is LG's.
           lab.homeOn = false;
           rk.getRemoteKeys(function (r2) {
             assert.strictEqual(r2.keys.filter(function (k) { return k.key === 'guide'; })[0].homeGuide, undefined);
@@ -571,7 +571,7 @@ step('the channel keys are taken by LG\'s first key filter where its library can
     assert.strictEqual(up.noScreenOff, undefined, 'with the actions answered from the log');
     set('channelup', 'open', 'action:brightnessUp', function () {
       assert.deepEqual(lab.execs, ['mount', 'systemctl'], 'the filter\'s library mounted and the compositor restarted once');
-      assert.ok(lab.sameBytes(fs.readFileSync(lab.preLib), lab.makePre(true)), 'the filter reads Glasshouse\'s list');
+      assert.ok(lab.sameBytes(fs.readFileSync(lab.preLib), lab.makePre(true)), 'the filter reads Debloat-TV\'s list');
       assert.deepEqual(overrideFile(), { tvwebBlocks: [402] });
       assert.deepEqual(tv.profile.tvwebBlocks, [402], 'and the profile holds it before the restart');
       set('channeldown', 'open', 'action:brightnessDown', function () {
@@ -635,7 +635,7 @@ step('a compositor that does not restart on the changed handler is restarted on 
   });
 });
 
-step('Glasshouse Bar as the launcher changes the Home key\'s library, and a restart of the server makes the change again', function (next) {
+step('Debloat-TV Bar as the launcher changes the Home key\'s library, and a restart of the server makes the change again', function (next) {
   var lab = fakeLibrary();
   lab.launcher = true;
   rk.ensure(function () {
@@ -1151,7 +1151,7 @@ step('where the TV will not block Alexa\'s app, the write stands, the starting n
   set('alexa', 'nothing', '', function () {
     assert.ok(!tv.blocked['amazon.alexa.view']);
     var calls = tv.blockCalls;
-    rk.setStarting('Glasshouse Home is starting.', function (s) {
+    rk.setStarting('Debloat-TV Home is starting.', function (s) {
       assert.ok(s && s.ok, 'the starting notice goes through');
       assert.strictEqual(tv.blockCalls, calls, 'the refused block is not asked again');
       rk.getRemoteKeys(function (r) {
@@ -1165,7 +1165,7 @@ step('where the TV will not block Alexa\'s app, the write stands, the starting n
   });
 });
 
-step('restore puts back every key LG had, and deletes Glasshouse\'s files', function (next) {
+step('restore puts back every key LG had, and deletes Debloat-TV\'s files', function (next) {
   freshTv();
   set('disneyplus', 'open', 'youtube.leanback.v4', function () {
     set('guide', 'nothing', '', function () {

@@ -1,8 +1,8 @@
 /*
- * lib/home.js - Glasshouse Home: a home screen of Glasshouse's own in place
+ * lib/home.js - Debloat-TV Home: a home screen of Debloat-TV's own in place
  * of LG's, and the way back to LG's
  *
- * Switched on, Glasshouse Home's app runs under LG's Home's id
+ * Switched on, Debloat-TV Home's app runs under LG's Home's id
  * (lib/home-takeover), so everything the TV opens as Home opens it. Everything
  * it shows comes from here: the TV's launch points for the Apps row, EIM's
  * CEC devices for the Inputs row, and the tuner's channel list for the
@@ -11,7 +11,7 @@
  *
  * Three ways lead back to LG's Home without switching anything off: the view's
  * LG Home tile, holding the remote's Home button, and the view not answering.
- * Each puts LG's app back in its place and opens it; Glasshouse Home takes
+ * Each puts LG's app back in its place and opens it; Debloat-TV Home takes
  * the place again once something else is in front, or on a short press of
  * Home.
  *
@@ -139,7 +139,7 @@ var MAX_CHANNELS = 40;
 var FULL_HOME_REASONS = ['aiKey', 'lastPowerOn', 'localKey', 'remoteKey', 'seniorHelp'];
 /*
  * After a wake, how long the TV is given to put the last input in front before
- * Glasshouse Home is opened over it. A CX (webOS 5.6.2) woken by the remote key
+ * Debloat-TV Home is opened over it. A CX (webOS 5.6.2) woken by the remote key
  * had eim launch the input again 2.9 s in; Home opened at 1.4 s showed for about
  * 2 s and was then covered, so it is opened after that.
  */
@@ -160,7 +160,7 @@ var COMPOSITOR_UP_MS = 8000;
 var ESCAPE_REOPEN_MS = 8000;
 var escapeReopen = null;
 /*
- * Colours for Glasshouse Home's text and accent, chosen by both dashboards.
+ * Colours for Debloat-TV Home's text and accent, chosen by both dashboards.
  * The one marked own is the view's built-in look, saved as none chosen. Every
  * pair keeps light text on black. The accent marks what was last on and
  * arranging and, once colours are chosen, frames the focused tile.
@@ -213,8 +213,8 @@ var HOLD_MS = 1200;
 var holdMs = HOLD_MS;
 /*
  * webOS 5 and 6: how long LG's Home, opened by the TV, stays in front before
- * Glasshouse Home covers it, where the close of the app before it was missed
- * (appLifeEvent) or Glasshouse Home itself closed. While it starts, LG's Home takes the screen back
+ * Debloat-TV Home covers it, where the close of the app before it was missed
+ * (appLifeEvent) or Debloat-TV Home itself closed. While it starts, LG's Home takes the screen back
  * about 0.5 s after it is covered; on a C1 (webOS 6.5.3) covering it at once
  * drew up to seven swaps after one app closed, and 0.6 s drew none in 12
  * (#1454).
@@ -290,13 +290,13 @@ var historyModule = null;
 var stateDir = '/var/lib/tvweb';
 var webosVersion = null;
 /*
- * LG's Flutter Home (webOS 11) kept from coming back while Glasshouse
+ * LG's Flutter Home (webOS 11) kept from coming back while Debloat-TV
  * Home has its place. On a G3 (webOS 11.2.0, #1042) the preload manager started
  * a new flutter-client for com.webos.app.home a minute or two after the
  * takeover stopped LG's, with sam already reading the web app: Home presses
  * then began launches that never drew. While the place is held, the preload
  * manager is told not to keep LG's Home loaded (its setPreloadPolicy, not
- * configd, so a TV restarted without Glasshouse Home has LG's as it was), and
+ * configd, so a TV restarted without Debloat-TV Home has LG's as it was), and
  * an LG Home that starts anyway is stopped. Both are undone with the place.
  * The policy is also needed on webOS 10, see preloadHeld().
  */
@@ -339,7 +339,7 @@ var setHomeKeyFn = function (id, cb) { cb({ ok: true, none: true }); };
 // Whether the remote's keys can be read (lib/remotebuttons), for webOS 3's Home button.
 var readsHomeKeyFn = function () { return false; };
 /*
- * The toast the remote key filter shows for Home until Glasshouse Home is in
+ * The toast the remote key filter shows for Home until Debloat-TV Home is in
  * place after a cold start (lib/remotekeys setStarting), or '' while it is off.
  * @type {function(string, function(Object): void): void}
  */
@@ -589,7 +589,7 @@ function defaults() {
     // The card icon chosen for an app, by name, keyed by app id: in place of
     // the one matched by its title.
     appIcons: {},
-    // Transparent tiles on the Glasshouse Input bar: off by default so stepping
+    // Transparent tiles on the Debloat-TV Input bar: off by default so stepping
     // through inputs does not repaint translucent tiles over the picture.
     inputBarTransparent: false,
     // Stepping through the input bar only picks an input, and OK switches to
@@ -605,11 +605,11 @@ function defaults() {
     tileHighlight: null,
     // null until chosen: the first start keeps an empty layout an earlier build left.
     hideLgHomeAtStart: null,
-    // LG's Home auto launch as it was before Glasshouse Home switched it off,
+    // LG's Home auto launch as it was before Debloat-TV Home switched it off,
     // null while it has not, and LG's mark of whether the owner chose it.
     lgAutoLaunch: null,
     lgAutoLaunchCheck: null,
-    // defaultApps.home as it was before Glasshouse Home held it at LG's Home, null while it has not.
+    // defaultApps.home as it was before Debloat-TV Home held it at LG's Home, null while it has not.
     lgDefaultHome: null,
     snapshot: null
   };
@@ -865,7 +865,7 @@ function perRow(sent, kept) {
 }
 
 // Apps added to the Apps row's hidden ones: those tile hiding hid, as it is
-// handed to Glasshouse Home (handOverToHome in lib/apps.js).
+// handed to Debloat-TV Home (handOverToHome in lib/apps.js).
 function hideApps(ids) {
   var c = readConfig(), have = c.hidden.app, kept = c.folder || [];
   // An app put in More apps was chosen to stay reachable.
@@ -1138,7 +1138,7 @@ function cardIconFor(appId, titles, chosen) {
 }
 
 /*
- * The sound as focus moves: Glasshouse's click or rollover (assets/sounds,
+ * The sound as focus moves: Debloat-TV's click or rollover (assets/sounds,
  * Kenney's CC0 UI Audio), or the owner's own, nav.ogg, nav.wav or nav.mp3 in
  * the home-sounds folder. null for off, or an own sound not there.
  */
@@ -1834,7 +1834,7 @@ function lastOpenedFirst(row, ids) {
   return sorted;
 }
 
-// Recorded only for a row set to Last opened, and only while Glasshouse Home is on.
+// Recorded only for a row set to Last opened, and only while Debloat-TV Home is on.
 function noteOpened(row, id) {
   var c = readConfig();
   if (c.enabled && c.sort[row] === 'recent') recent.stamp(row, id);
@@ -2380,9 +2380,9 @@ function openAirPlay(cb) {
  */
 function playChannel(pl, key, cb) {
   if (!/^[0-9A-Za-z_-]{1,40}$/.test(String(pl)) || !/^[a-z][0-9a-z]{1,24}$/.test(String(key))) {
-    return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+    return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
   }
-  if (!readConfig().enabled) return cb({ ok: false, error: msg('srv.home.notInUse', 'Glasshouse Home is not in use') });
+  if (!readConfig().enabled) return cb({ ok: false, error: msg('srv.home.notInUse', 'Debloat-TV Home is not in use') });
   launch(LG_HOME, { glasshouse: 'play', pl: pl, key: key }, cb);
 }
 
@@ -2392,7 +2392,7 @@ function playChannel(pl, key, cb) {
  * Guide key does (lib/remotekeys).
  */
 function openInternetTv(cb) {
-  if (!readConfig().enabled) return cb({ ok: false, error: msg('srv.home.notInUse', 'Glasshouse Home is not in use') });
+  if (!readConfig().enabled) return cb({ ok: false, error: msg('srv.home.notInUse', 'Debloat-TV Home is not in use') });
   launch(LG_HOME, { glasshouse: 'guide' }, cb);
 }
 
@@ -2422,7 +2422,7 @@ function open(body, cb) {
       /** @type {any} */
       var hit = null;
       (apps || []).forEach(function (a) { if (a.id === id) hit = a; });
-      if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+      if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
       // A saved page opens as LG's tile opens it: the browser, at its address.
       if (hit.page) return launch(BROWSER_APP, { target: hit.page }, opened('app', id, cb));
       if (id === AIRPLAY_APP) return openAirPlay(opened('app', id, cb));
@@ -2431,7 +2431,7 @@ function open(body, cb) {
   }
   if (kind === 'dev' && id === TUNER_TILE) {
     return channelList(function (chans) {
-      if (!chans || !chans.length) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+      if (!chans || !chans.length) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
       launch(LIVE_TV, null, opened('dev', TUNER_TILE, cb));
     });
   }
@@ -2441,7 +2441,7 @@ function open(body, cb) {
       var hit = null;
       (devs || []).forEach(function (d) { if (d.id === id) hit = d; });
       if (!hit) hit = samePort(devs, id);
-      if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+      if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
       if (hit.kind === 'airplay') return openAirPlay(opened('dev', hit.id, cb));
       if (hit.appId) return launch(hit.appId, hit.params || (hit.deviceId ? { requestDevice: hit.deviceId } : null), opened('dev', hit.id, cb));
       var input = { app: names.inputAppId(hit.input), at: nowMs() };
@@ -2463,7 +2463,7 @@ function open(body, cb) {
       /** @type {any} */
       var hit = null;
       (chans || []).forEach(function (c) { if (c.id === id) hit = c; });
-      if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+      if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
       // Live TV's launch parameters do not change the channel while it is
       // open; openChannel tunes, and brings Live TV to the front.
       luna('com.webos.service.apiadapter/tv/openChannel', { channelId: hit.id }, function (r) {
@@ -2474,12 +2474,12 @@ function open(body, cb) {
   if (kind === 'iptv') {
     // The view plays the channel itself; opening it here only records it.
     var known = iptvModule && iptvModule.lineup().channels.some(function (t) { return t.id === id; });
-    if (!known) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+    if (!known) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
     noteOpened('iptv', id);
     return cb({ ok: true });
   }
   if (kind === 'rec') {
-    if (!readConfig().recommended) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+    if (!readConfig().recommended) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
     // A card opens its app, which counts as opening the app's tile.
     return recommended.open(id, function (r) {
       if (r.ok) noteOpened('app', r.app);
@@ -2502,7 +2502,7 @@ function opened(row, id, cb) {
 
 /*
  * LG's Home, by the LG Home tile, holding Home, or a view that is not
- * answering. Glasshouse Home takes its place again once something else is in
+ * answering. Debloat-TV Home takes its place again once something else is in
  * front, or on a short press of Home.
  */
 function toLgHome(why, cb) {
@@ -2537,7 +2537,7 @@ function toLgHome(why, cb) {
   }
   if (!readConfig().enabled) return launch(LG_HOME, null, cb);
   /*
-   * Where the Home key opened com.webos.app.fullhome before Glasshouse Home
+   * Where the Home key opened com.webos.app.fullhome before Debloat-TV Home
    * held it (a CX), that is LG's Home and runs beside the view: opened as it is,
    * with no release, which on webOS 5 restarts sam and has the TV's last input
    * handler put the input back over LG's Home a second later.
@@ -2573,7 +2573,7 @@ function switchTo(on, cb) {
     function finish(r) {
       if (r.ok) holdLgHome(want);
       if (r.ok) {
-        console.log('home: ' + (want ? 'Glasshouse Home is in LG\'s Home\'s place' : 'LG\'s Home is in its place'));
+        console.log('home: ' + (want ? 'Debloat-TV Home is in LG\'s Home\'s place' : 'LG\'s Home is in its place'));
         if (want && viewInFront() && powerActive) watchBeat(firstBeatGraceMs);
       }
       batch.forEach(function (f) { f(r); });
@@ -2584,7 +2584,7 @@ function switchTo(on, cb) {
       if (want) {
         if (homeKeyRead() && !readsHomeKeyFn()) return finish({ ok: false, error: 'the remote\'s Home button cannot be read on this TV' });
         return ensureApp(function (ok) {
-          if (!ok) return finish({ ok: false, error: 'could not install Glasshouse Home app' });
+          if (!ok) return finish({ ok: false, error: 'could not install Debloat-TV Home app' });
           setHomeKey(HOME_APP, function (k) {
             if (!k || !k.ok) {
               return removeStandaloneApp(function () {
@@ -2606,7 +2606,7 @@ function switchTo(on, cb) {
     }
     (want ? takeover.take : takeover.release)(function (r) {
       if (!r.ok || (want && !readConfig().enabled)) return finish(r);
-      // The notice only says Glasshouse Home is on its way, so one the TV would
+      // The notice only says Debloat-TV Home is on its way, so one the TV would
       // not take is logged (startingNotice) and the switch stands (#1498).
       startingNotice(want && readConfig().enabled, function () {
         finish(r);
@@ -2625,7 +2625,7 @@ function flutterHome() {
  * Where the preload manager is told not to keep LG's Home loaded. On a B4
  * (webOS 10.3.2) it launched com.webos.app.home three times in 90 s while an
  * app played a 4K stream with under 200 MB free, and the third brought
- * Glasshouse Home in front of the app, which was closed for memory minutes
+ * Debloat-TV Home in front of the app, which was closed for memory minutes
  * later (#1372). With the policy off it launched no Home in nine minutes.
  */
 function preloadHeld() {
@@ -2643,7 +2643,7 @@ function preloadLgHome(enabled) {
   });
 }
 
-// LG's Home kept from coming back while Glasshouse Home has its place, or let back.
+// LG's Home kept from coming back while Debloat-TV Home has its place, or let back.
 function holdLgHome(on) {
   if (!preloadHeld()) return;
   if (on === lgHomeHeld) {
@@ -2662,7 +2662,7 @@ function holdLgHome(on) {
 function watchLgHome() {
   // Not while a switch runs: giving LG's Home its place back opens it.
   if (switchBusy || !switchWant || !takeover.mounted()) return;
-  if (flutterHome() && takeover.stopLgHome()) console.log('home: LG\'s Home was started again behind Glasshouse Home; stopped it');
+  if (flutterHome() && takeover.stopLgHome()) console.log('home: LG\'s Home was started again behind Debloat-TV Home; stopped it');
   if (++lgHomeTicks % LG_PRELOAD_EVERY === 0) preloadLgHome(false);
 }
 
@@ -2702,7 +2702,7 @@ function nextSettingsWrite() {
 
 // Switching and layout saves can outlive another request from a dashboard.
 function change(action, cb) {
-  if (changing) return cb({ ok: false, error: msg('srv.home.busy', 'Glasshouse Home is being changed; try again when it has finished') });
+  if (changing) return cb({ ok: false, error: msg('srv.home.busy', 'Debloat-TV Home is being changed; try again when it has finished') });
   changing = true;
   action(function (r) {
     changing = false;
@@ -2712,7 +2712,7 @@ function change(action, cb) {
 
 function copy(o) { return JSON.parse(JSON.stringify(o)); }
 
-// webOS 2-6 run Glasshouse Home as a standalone app (com.tvweb.home) with the
+// webOS 2-6 run Debloat-TV Home as a standalone app (com.tvweb.home) with the
 // Home key directed to it by the remote key filter, avoiding the sam restarts
 // of takeover that break Widevine DRM, ESN, and HDMI EDID audio on webOS 5 and 6.
 function isStandalone() {
@@ -2780,10 +2780,10 @@ function enable(cb) {
   var sup = supported();
   if (!sup.ok) return cb({ ok: false, error: sup.reason });
   var c = readConfig();
-  if (c.restorePending) return cb({ ok: false, error: msg('srv.home.restoreFirst', 'LG\'s Home is not fully back yet; switch Glasshouse Home off again first') });
+  if (c.restorePending) return cb({ ok: false, error: msg('srv.home.restoreFirst', 'LG\'s Home is not fully back yet; switch Debloat-TV Home off again first') });
   escaped = false;
   switchTo(true, function (r) {
-    if (!r.ok) return cb({ ok: false, error: msg('srv.home.setFailed', 'the TV would not make Glasshouse Home its Home') + ' (' + r.error + ')' });
+    if (!r.ok) return cb({ ok: false, error: msg('srv.home.setFailed', 'the TV would not make Debloat-TV Home its Home') + ' (' + r.error + ')' });
     c = readConfig();
     c.enabled = true;
     if (!saveConfig()) {
@@ -2796,7 +2796,7 @@ function enable(cb) {
     syncDefaultHome();
     syncWakeHome();
     if (viewInFront() && powerActive) watchBeat(firstBeatGraceMs);
-    console.log('home: Glasshouse Home switched on');
+    console.log('home: Debloat-TV Home switched on');
     cb({ ok: true });
   });
 }
@@ -2831,7 +2831,7 @@ function disable(cb) {
           c = readConfig();
           c.restorePending = false;
           if (!saveConfig()) return cb({ ok: false, error: msg('srv.home.saveFailed', 'could not save the layout') });
-          console.log('home: Glasshouse Home switched off');
+          console.log('home: Debloat-TV Home switched off');
           cb({ ok: true });
         });
       });
@@ -2840,8 +2840,8 @@ function disable(cb) {
 }
 
 /*
- * Whether LG's Home starts on an empty layout, until Glasshouse Home takes its
- * place about 25 s into a cold start. Applied at once where Glasshouse Home
+ * Whether LG's Home starts on an empty layout, until Debloat-TV Home takes its
+ * place about 25 s into a cold start. Applied at once where Debloat-TV Home
  * has the place, and otherwise the next time it takes it.
  */
 function setHideLgHomeAtStart(body, cb) {
@@ -2868,17 +2868,17 @@ function setHideLgHomeAtStart(body, cb) {
 }
 
 /*
- * LG's Home auto launch off while Glasshouse Home is on and Quick Start+ is
+ * LG's Home auto launch off while Debloat-TV Home is on and Quick Start+ is
  * off. Then every power-on is a cold start: with it on, bootd opens LG's Home
  * about 14 s in, and it is in front until the boot hook takes its place some
  * 25 s later; with it off, bootd opens the last input and LG's Home never comes
  * to the front (a G5, webOS 10.3.1). The owner's value is kept, and where it
- * was on the boot hook opens Glasshouse Home once in place. Switched back on in
+ * was on the boot hook opens Debloat-TV Home once in place. Switched back on in
  * LG's settings since, it is kept as on and off again. Writing it turns
  * checkHomeAutoLaunchValue from "default" to "user" (a G5, webOS 10.3.1), so
  * that is kept and put back too.
  *
- * With Quick Start+ on, a power-on resumes the TV with Glasshouse Home still in
+ * With Quick Start+ on, a power-on resumes the TV with Debloat-TV Home still in
  * place, and bootd opens it as Home only while auto launch is on (a G3, webOS
  * 9.2.2, and a G5, webOS 10.3.1), so there the owner's value is put back. Not
  * every TV does: a C4 (webOS 10.3.1) kept its last input in front with auto
@@ -2940,7 +2940,7 @@ function holdLgAutoLaunch(cb) {
   });
 }
 
-// LG's Home auto launch as the owner had it, once Glasshouse Home is off.
+// LG's Home auto launch as the owner had it, once Debloat-TV Home is off.
 function restoreLgAutoLaunch(cb) {
   var c = readConfig();
   var value = c.lgAutoLaunch;
@@ -2964,9 +2964,9 @@ function restoreLgAutoLaunch(cb) {
 /*
  * A CX (webOS 5.6.2) has defaultApps.home at com.webos.app.fullhome, LG's
  * full-screen Home, which the Home key opens (surfacemanager launches it as a
- * HOME window) rather than com.webos.app.home, whose place Glasshouse Home
+ * HOME window) rather than com.webos.app.home, whose place Debloat-TV Home
  * takes: the first press showed LG's Home and only the second the view. While
- * Glasshouse Home has the place on webOS 5 and 6, the setting names
+ * Debloat-TV Home has the place on webOS 5 and 6, the setting names
  * com.webos.app.home; the owner's value is kept as lgDefaultHome and put back
  * when it is off. A value that is anything else is left alone, and so is the
  * setting on other versions, where the Home key already reaches the view.
@@ -3048,10 +3048,10 @@ function autoLaunchHeld() {
 }
 
 /*
- * Changes the owner's Open Home at power-on choice. While Glasshouse Home is in
+ * Changes the owner's Open Home at power-on choice. While Debloat-TV Home is in
  * place with Quick Start+ off, LG's setting stays held at off and the choice is
  * kept in lgAutoLaunch for the boot hook, wake from Active Standby, and
- * restoration when Glasshouse Home is switched off.
+ * restoration when Debloat-TV Home is switched off.
  */
 function setAutoLaunch(on, cb) {
   cb = cb || function () {};
@@ -3098,14 +3098,14 @@ function setAutoLaunch(on, cb) {
 }
 
 /*
- * Not on webOS 4: the filter waits for LG's Home's id to be Glasshouse Home's
+ * Not on webOS 4: the filter waits for LG's Home's id to be Debloat-TV Home's
  * web app, which it never is there, so on a B8 (4.4.3) Home only said it was
  * starting for 90 s after a boot. The standalone app opens as soon as it is set.
  */
 function startingNotice(on, cb) {
   if (homeKeyRead()) return cb ? cb({ ok: true, none: true }) : undefined;
   if (isStandalone()) on = false;
-  var text = on ? msg('srv.home.startingToast', 'Glasshouse Home is starting. It opens in a few seconds.') : '';
+  var text = on ? msg('srv.home.startingToast', 'Debloat-TV Home is starting. It opens in a few seconds.') : '';
   setStartingFn(text, function (r) {
     if (!r || !r.ok) console.error('home: could not ' + (on ? 'set' : 'clear') + ' the Home key\'s starting notice');
     if (cb) cb(r);
@@ -3145,14 +3145,14 @@ function ensureApp(cb) {
 /*
  * After a switch-on that could not give the Home key to the app: left
  * installed, its tile only opened a page that closed itself at once, as
- * Glasshouse Home was off (a 60UJ6519 on webOS 3.9.3, #1222). The next switch
+ * Debloat-TV Home was off (a 60UJ6519 on webOS 3.9.3, #1222). The next switch
  * on installs it again.
  */
 function removeStandaloneApp(cb) {
   if (!installFn) return cb();
   installFn('remove', function () {
     appInstalled(function (now) {
-      if (now === false) console.log('home: Glasshouse Home\'s app removed, as it could not be the TV\'s Home');
+      if (now === false) console.log('home: Debloat-TV Home\'s app removed, as it could not be the TV\'s Home');
       cb();
     });
   });
@@ -3220,7 +3220,7 @@ function finishLegacy(c, cb) {
   if (homeKeyAppFn() !== HOME_APP) return done();
   setHomeKey('', function (k) {
     if (!k || !k.ok) {
-      console.error('home: the Home key still opens the old Glasshouse Home app');
+      console.error('home: the Home key still opens the old Debloat-TV Home app');
       return cb(false);
     }
     done();
@@ -3304,7 +3304,7 @@ function removeLegacyApp(cb) {
       appInstalled(function (now) {
         if (now === false) {
           legacyAppPending = false;
-          console.log('home: the old Glasshouse Home app removed');
+          console.log('home: the old Debloat-TV Home app removed');
         }
         cb();
       });
@@ -3350,7 +3350,7 @@ function watchBeat(ms) {
       return watchBeat(firstBeatGraceMs);
     }
     function hung() {
-      console.error('home: the Glasshouse Home view is not answering');
+      console.error('home: the Debloat-TV Home view is not answering');
       recoverView('view not answering', false);
     }
     if (webAppMgrRunning() !== true) return hung();
@@ -3511,7 +3511,7 @@ function remoteBatteryAvailable() {
 }
 
 /*
- * Glasshouse Bar opened over LG's Home on webOS 11: the compositor keeps LG's
+ * Debloat-TV Bar opened over LG's Home on webOS 11: the compositor keeps LG's
  * Home drawn under the bar's transparent window, where webOS 5 sends it behind.
  * Closing it does not hold, sam opens it again within a second, so the bar
  * draws a black backdrop over it.
@@ -3554,15 +3554,15 @@ function foregroundChanged(id) {
   }
   stopBeatWatch();
   // LG's Home opened by the TV itself, not by one of the ways back to it,
-  // which set escaped: Glasshouse Home is opened over it, as Home would.
+  // which set escaped: Debloat-TV Home is opened over it, as Home would.
   if (isStandalone() && lgHomeOpensOnClose() && !escaped && powerActive && isLgHome(id)) {
     clearTimeout(coverTimer);
     coverTimer = setTimeout(function () {
       coverTimer = null;
       if (!isLgHome(foreground) || escaped || !powerActive || !readConfig().enabled) return;
-      console.log('home: LG\'s Home opened on its own (from ' + (was || 'nothing') + '); opening Glasshouse Home');
+      console.log('home: LG\'s Home opened on its own (from ' + (was || 'nothing') + '); opening Debloat-TV Home');
       launch(HOME_APP, null, function (r) {
-        if (!r || !r.ok) console.error('home: could not open Glasshouse Home over LG\'s Home');
+        if (!r || !r.ok) console.error('home: could not open Debloat-TV Home over LG\'s Home');
       });
     }, lgHomeSettleMs);
     return;
@@ -3570,7 +3570,7 @@ function foregroundChanged(id) {
   // sam names nothing in front for a moment between apps.
   if (!id || !escaped) return;
   // webOS 4: LG's ribbon opens over the view, so anything opened from it
-  // comes after the view; Glasshouse Home has the Home key again.
+  // comes after the view; Debloat-TV Home has the Home key again.
   if (isStandalone()) {
     // webOS 5 and 6: LG's Home itself in front is the trip there, not an app after it.
     if (lgHomeOpensOnClose() && (id === LG_HOME || id === LG_FULLHOME)) return;
@@ -3622,9 +3622,9 @@ function homeKey(down) {
         switchTo(true, function () {});
       }
     } else if (shortPress && !escaped && homeKeyRead()) {
-      console.log('home: the Home button was pressed; opening Glasshouse Home');
+      console.log('home: the Home button was pressed; opening Debloat-TV Home');
       launch(HOME_APP, null, function (r) {
-        if (!r || !r.ok) console.error('home: could not open Glasshouse Home from the Home button');
+        if (!r || !r.ok) console.error('home: could not open Debloat-TV Home from the Home button');
       });
     } else if (shortPress && !escaped && isHomeInPlace()) {
       /*
@@ -3664,9 +3664,9 @@ function reopenAfterWake(was, id) {
   wakeReopen = null;
   var current = readConfig();
   if (!current.enabled || escaped || !powerActive || !isHomeInPlace()) return;
-  console.log('home: opening Glasshouse Home again, ' + id + ' took the screen back after the wake');
+  console.log('home: opening Debloat-TV Home again, ' + id + ' took the screen back after the wake');
   launch(homeId, null, function (res) {
-    if (!res.ok) console.error('home: could not open Glasshouse Home again after the wake');
+    if (!res.ok) console.error('home: could not open Debloat-TV Home again after the wake');
   });
 }
 
@@ -3689,7 +3689,7 @@ function watchOpen(retried, ms) {
       if (otherOpenedAt > since && foreground !== homeId) return;
       var left = slowOpenMs - (nowMs() - since);
       if (!retried && left > 0 && webAppMgrRunning() !== false) return check(left);
-      recoverView('Glasshouse Home did not open', retried);
+      recoverView('Debloat-TV Home did not open', retried);
     }, wait);
   }
   check(ms);
@@ -3792,7 +3792,7 @@ function homeAtPowerOn(cb) {
 }
 
 /*
- * Wake-on-LAN opens Home, as the remote's power key does, while Glasshouse Home
+ * Wake-on-LAN opens Home, as the remote's power key does, while Debloat-TV Home
  * is on in LG's Home's place and the owner has Home open at power-on
  * (lib/bootwake); otherwise bootd has LG's config. From the next boot.
  */
@@ -3814,7 +3814,7 @@ function syncWakeHome(cb) {
  * without a boot, so the boot hook does not run, and with auto launch held off
  * bootd opens the last input (a G3, webOS 9.2.2, off and on 6 s apart), as it
  * does with auto launch on and Quick Start+ on (a C4, webOS 10.3.1). Where the
- * owner has auto launch on, Glasshouse Home is opened over that input, as
+ * owner has auto launch on, Debloat-TV Home is opened over that input, as
  * bootd would have opened it. Where bootd opens Home itself, Home coming to
  * the front cancels this, and an open that still goes out finds it there.
  */
@@ -3854,11 +3854,11 @@ function powerStateChanged(raw) {
         var homeId = isStandalone() ? HOME_APP : LG_HOME;
         var over = request.input;
         cancelWake();
-        console.log('home: opening Glasshouse Home over ' + foreground + ' after a wake by ' + reason);
+        console.log('home: opening Debloat-TV Home over ' + foreground + ' after a wake by ' + reason);
         // Set after cancelWake, which drops a close still in flight.
         var mine = wakeOpen = { over: over };
         function opened(res) {
-          if (!res.ok) return console.error('home: could not open Glasshouse Home after the wake');
+          if (!res.ok) return console.error('home: could not open Debloat-TV Home after the wake');
           wakeReopen = { input: over, until: nowMs() + WAKE_REOPEN_MS };
           watchStart('after the wake', beats, nowMs());
         }
@@ -3901,7 +3901,7 @@ function describeViewFocus() {
 }
 
 /*
- * On a C5 (webOS 11.2.0), after every wake from standby, Glasshouse Home was
+ * On a C5 (webOS 11.2.0), after every wake from standby, Debloat-TV Home was
  * drawn and in front, and surface-manager gave its window the focus, but the
  * page got no keys or pointer while it went on beating. Closing it and
  * opening it again brought them back (#1122). Done once after a wake, while
@@ -3914,12 +3914,12 @@ function reopenAfterWake11() {
     wake11Timer = null;
     if (!powerActive || escaped || switchBusy || recovering || !readConfig().enabled || !takeover.mounted()) return;
     if (foreground !== LG_HOME || otherOpenedAt > since) return;
-    console.log('home: opening Glasshouse Home again after the wake, as webOS 11 leaves it without the remote; ' +
+    console.log('home: opening Debloat-TV Home again after the wake, as webOS 11 leaves it without the remote; ' +
                 'the view last said ' + describeViewFocus());
     luna('com.webos.applicationManager/closeByAppId', { id: LG_HOME }, function () {
       setTimeout(function () {
         launch(LG_HOME, null, function (res) {
-          if (!res.ok) console.error('home: could not open Glasshouse Home again after the wake');
+          if (!res.ok) console.error('home: could not open Debloat-TV Home again after the wake');
         });
       }, WAKE11_CLOSED_MS);
     });
@@ -3934,7 +3934,7 @@ function reopenAfterWake11() {
  * as after a wake.
  */
 function reopenAfterCompositor() {
-  // LG's Home is the launcher (Glasshouse Home off, or Glasshouse Bar chosen): the restart left no app, so it is opened.
+  // LG's Home is the launcher (Debloat-TV Home off, or Debloat-TV Bar chosen): the restart left no app, so it is opened.
   if (!readConfig().enabled || !takeover.mounted()) {
     return setTimeout(function () {
       if (readConfig().enabled && takeover.mounted()) return;
@@ -3950,7 +3950,7 @@ function reopenAfterCompositor() {
     luna('com.webos.applicationManager/closeByAppId', { id: isStandalone() ? HOME_APP : LG_HOME }, function () {
       setTimeout(function () {
         launch(isStandalone() ? HOME_APP : LG_HOME, null, function (res) {
-          if (!res.ok) return console.error('home: could not open Glasshouse Home again after the compositor restarted');
+          if (!res.ok) return console.error('home: could not open Debloat-TV Home again after the compositor restarted');
           stopBeatWatch();
           watchOpen(true, FIRST_BEAT_GRACE_MS);
         });
@@ -4173,7 +4173,7 @@ function init(opts) {
 
 /*
  * webOS 5 and 6: the app in front closing. sam opens LG's Home about 1 s
- * later, unless another app is starting by then, so Glasshouse Home is opened
+ * later, unless another app is starting by then, so Debloat-TV Home is opened
  * at once and LG's Home is not started at all. Left to sam: an app sent to
  * the background or closed behind another, a close while another app starts
  * (an app opening another and exiting), the screen saver ending, and the TV
@@ -4191,9 +4191,9 @@ function appLifeEvent(r) {
   if (id === HOME_APP || isLgHome(id) || id === SAVER_APP) return;
   if (r.reason === 'powerOff' || switchingOff() || powerState === 'Screen Saver') return;
   if (escaped || !powerActive || otherStarting() || !readConfig().enabled) return;
-  console.log('home: ' + id + ' closed (' + (r.reason || 'no reason') + '); opening Glasshouse Home before LG\'s Home');
+  console.log('home: ' + id + ' closed (' + (r.reason || 'no reason') + '); opening Debloat-TV Home before LG\'s Home');
   launch(HOME_APP, null, function (res) {
-    if (!res || !res.ok) console.error('home: could not open Glasshouse Home after ' + id + ' closed');
+    if (!res || !res.ok) console.error('home: could not open Debloat-TV Home after ' + id + ' closed');
   });
 }
 
@@ -4239,7 +4239,7 @@ function restoreLegacyScreenSaver(cb) {
 
 /*
  * At start: what earlier builds left undone, a switch-off cut short finished,
- * and the place taken where Glasshouse Home is on. The boot hook has usually
+ * and the place taken where Debloat-TV Home is on. The boot hook has usually
  * taken it already; taking it again restages the app's files for this release
  * and stops an LG Home that started before the hook.
  */
@@ -4287,7 +4287,7 @@ function start(done) {
       if (!c.enabled) return syncDefaultHome(function () { syncWakeHome(); done(); });
       wasEnabled = true;
       switchTo(true, function (r) {
-        if (!r.ok) console.error('home: could not ' + (isStandalone() ? 'enable Glasshouse Home' : 'take LG\'s Home\'s place') + ': ' + r.error);
+        if (!r.ok) console.error('home: could not ' + (isStandalone() ? 'enable Debloat-TV Home' : 'take LG\'s Home\'s place') + ': ' + r.error);
         var left = 3;
         function synced() { if (--left === 0) done(); }
         syncLgAutoLaunch(synced);
@@ -4330,13 +4330,13 @@ function watchStart(when, beatsBefore, signSince) {
       if (escaped || !powerActive || !readConfig().enabled) return;
       if (foreground && foreground !== homeId && foreground !== over && !(over === '' && isInputApp(foreground))) return;
       if (waited < (alive ? pageLoadMs : pageSignMs)) return check();
-      recoverView(alive ? 'Glasshouse Home loaded but did not answer ' + when : 'Glasshouse Home did not run ' + when, false);
+      recoverView(alive ? 'Debloat-TV Home loaded but did not answer ' + when : 'Debloat-TV Home did not run ' + when, false);
     }, 1000);
   }
   check();
 }
 
-// The page Glasshouse Home opens as asking whether the server is up.
+// The page Debloat-TV Home opens as asking whether the server is up.
 function pageAlive() { pageSeenAt = nowMs(); }
 
 function stop() {

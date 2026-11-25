@@ -99,7 +99,7 @@ function testLauncherSync() {
   var root = path.join(os.tmpdir(), 'launcher-' + process.pid + '-' + Date.now());
   fs.mkdirSync(root);
   var page = "<script>\n  var PORT = 8080;                // tvweb:port\n  var BASE = 'http://localhost:' + PORT;\n</script>\n";
-  var ids = ['com.tvweb.dashboard', 'io.github.rorygallagher2024.lg-webos-dashboard'];
+  var ids = ['com.tvweb.dashboard', 'io.github.edocsil90.debloat-tv'];
   ids.forEach(function (id) {
     fs.mkdirSync(path.join(root, id));
     fs.writeFileSync(path.join(root, id, 'index.html'), page);
@@ -135,17 +135,17 @@ function testLauncherSync() {
 function testLauncherAppinfoSync() {
   var root = path.join(os.tmpdir(), 'launcher-appinfo-' + process.pid + '-' + Date.now());
   fs.mkdirSync(root);
-  var ids = ['com.tvweb.dashboard', 'io.github.rorygallagher2024.lg-webos-dashboard'];
+  var ids = ['com.tvweb.dashboard', 'io.github.edocsil90.debloat-tv'];
   ids.forEach(function (id) {
     fs.mkdirSync(path.join(root, id));
-    fs.writeFileSync(path.join(root, id, 'appinfo.json'), JSON.stringify({ id: id, title: 'Glasshouse' }));
+    fs.writeFileSync(path.join(root, id, 'appinfo.json'), JSON.stringify({ id: id, title: 'Debloat-TV' }));
   });
 
   assert.deepEqual(apps.syncLauncherAppinfo(root), ids);
   ids.forEach(function (id) {
     var info = JSON.parse(fs.readFileSync(path.join(root, id, 'appinfo.json'), 'utf8'));
     assert.strictEqual(info.resolution, '1920x1080', id + ' has resolution 1920x1080');
-    assert.strictEqual(info.title, 'Glasshouse', 'other fields preserved');
+    assert.strictEqual(info.title, 'Debloat-TV', 'other fields preserved');
   });
 
   assert.deepEqual(apps.syncLauncherAppinfo(root), [], 'idempotent');
@@ -184,7 +184,7 @@ function testShippedAppinfoResolutions() {
     assert.strictEqual(info.splashBackground, 'assets/splash.png', dir + ' appinfo declares splashBackground');
     assert.strictEqual(info.spinnerOnLaunch, false, dir + ' appinfo disables LG spinner');
   });
-  console.log('  ✓ shipped appinfo.json files declare 1920x1080 and share the black Glasshouse splash');
+  console.log('  ✓ shipped appinfo.json files declare 1920x1080 and share the black Debloat-TV splash');
 }
 
 testLauncherSync();

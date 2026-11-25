@@ -158,7 +158,7 @@ function validateUrl(url) {
  */
 function fetchArgs(bin, url, outFile, mode, ipFlag, withCa, maxBytes) {
   // Named, with where to read about it, as Wikimedia's and others' API rules ask.
-  var ua = 'tvweb/' + currentVersion + ' (+https://github.com/rorygallagher2024/glasshouse)';
+  var ua = 'tvweb/' + currentVersion + ' (+https://github.com/Edocsil90/Debloat-TV)';
   mode = mode || (outFile ? 'file' : 'text');
   var wget = isWget(bin);
   var ip = !wget && ipFlag ? [ipFlag] : [];
@@ -221,7 +221,7 @@ function run(url, outFile, mode, opts, cb) {
   var host = hostOf(url);
   var github = isGithub(url);
   var i = 0, last = '', seen = {}, child = null, cancelled = false, finished = false;
-  // Whether this request has gone on to Glasshouse's own root certificates.
+  // Whether this request has gone on to Debloat-TV's own root certificates.
   var withCa = false;
   var timer = null;
 
@@ -318,7 +318,7 @@ function run(url, outFile, mode, opts, cb) {
           return finish(off);
         }
         if (certFailure(bin, err, stderr) && !withCa && !isWget(bin) && caFile && fs.existsSync(caFile)) {
-          console.log('fetch: ' + host + ' failed the TV\'s certificate check; trying Glasshouse\'s own root certificates');
+          console.log('fetch: ' + host + ' failed the TV\'s certificate check; trying Debloat-TV\'s own root certificates');
           withCa = true;
           return attempt(bin, tries, t);
         }

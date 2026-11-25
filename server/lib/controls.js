@@ -539,7 +539,7 @@ function doControl(action, value, cb) {
        * the TV, as it is typed. value is a string to insert, or { text,
        * replace } with the characters to delete first. Those go through LG's
        * input method on the urgent path, as keyboardText does: typing queued
-       * behind other calls stalled in Glasshouse Home's search, and a
+       * behind other calls stalled in Debloat-TV Home's search, and a
        * backspace sent as a key on the remote's device closed LG's keyboard
        * there instead (a C2, webOS 9.2.2). With full as well, the whole box,
        * the dashboard is asking for the route that suits the app in front: see
@@ -886,7 +886,7 @@ function doControl(action, value, cb) {
      * Only on firmware that has it: a C2 on webOS 9.2 does, a B8 on 4.4 does not.
      */
     /*
-     * Glasshouse's own, beside LG's Auto device detection: the service that
+     * Debloat-TV's own, beside LG's Auto device detection: the service that
      * looks up every address on the network, held down where off (lib/services),
      * which LG's setting does not do on webOS 11 (#1260).
      */
@@ -1013,7 +1013,7 @@ function doControl(action, value, cb) {
 
     /*
      * systemservice's timeFormat preference (HH12 or HH24), which sets the hour
-     * cycle for every clock Glasshouse draws and persists in systemprefs.db.
+     * cycle for every clock Debloat-TV draws and persists in systemprefs.db.
      */
     case 'clockHour12':
       return clock.set(value, cb, luna);
@@ -1060,7 +1060,7 @@ function doControl(action, value, cb) {
       var rcuAt = monotonicMs();
       if (rcuName === 'home' && homeBarModule && homeBarModule.enabled()) {
         /*
-         * With Glasshouse Bar chosen, Home opens or closes the Bar, as the
+         * With Debloat-TV Bar chosen, Home opens or closes the Bar, as the
          * remote's does: LG's Home app launched directly does not pass the key
          * filter that gives Home to the Bar (#1537). The press needs an id of
          * its own, as the filter's do, for the Bar to tell it from a repeat.
@@ -1214,7 +1214,7 @@ function doControl(action, value, cb) {
     case 'tileHiding':
       if (isFromHbc()) return cb({ ok: false, error: tileHidingOffMsg });
       if (value && homeModule && homeModule.enabled()) {
-        return cb({ ok: false, error: msg('srv.apps.tilesGlasshouseHome', 'Glasshouse Home hides apps itself: arrange them there') });
+        return cb({ ok: false, error: msg('srv.apps.tilesGlasshouseHome', 'Debloat-TV Home hides apps itself: arrange them there') });
       }
       return appsModule.setTileHidingEnabled(!!value, function (r) {
         telemetry.clearCache();
@@ -1481,7 +1481,7 @@ function doControl(action, value, cb) {
       return saveNtp({ enabled: value === true || value === 'on' || value === 'true' }, cb);
 
     /*
-     * The TV's name, under Glasshouse in the dashboards and as the device in
+     * The TV's name, under Debloat-TV in the dashboards and as the device in
      * Home Assistant. Empty puts back the one made at start from the model.
      */
     case 'setDeviceName':

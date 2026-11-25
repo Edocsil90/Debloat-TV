@@ -170,7 +170,7 @@ reply(privacy.setTvUpdatesBlocked, false);
 assert.strictEqual(jail(), BASE, 'unmounting clears the blocks in the jail');
 console.log('  ok - update-only blocking and unmounting reach app copies');
 
-fs.writeFileSync(jailFile, BASE + '# LG Ad & Telemetry Blackhole (lg-webos-dashboard)\n0.0.0.0 stale.example\n');
+fs.writeFileSync(jailFile, BASE + '# LG Ad & Telemetry Blackhole (debloat-tv)\n0.0.0.0 stale.example\n');
 privacy.checkBootAdBlock();
 assert.strictEqual(jail(), BASE, 'startup with no blocking clears stale copies');
 console.log('  ok - startup with the blocker off restores marked stale copies');

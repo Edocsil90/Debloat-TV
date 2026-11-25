@@ -607,7 +607,7 @@ test('checkIds still refuses a real system app, with or without an appinfo.json'
 
 test('checkIds refuses the Homebrew Channel and the dashboard\'s HBC package', function (done) {
   setup();
-  ['org.webosbrew.hbchannel', 'io.github.rorygallagher2024.lg-webos-dashboard'].forEach(function (p) {
+  ['org.webosbrew.hbchannel', 'io.github.edocsil90.debloat-tv'].forEach(function (p) {
     var err = installer.checkIds({ package: p, apps: [{ id: p }], services: [p + '.service'] });
     assert.ok(/updates itself/.test(err), p + ': ' + err);
   });
@@ -1424,7 +1424,7 @@ test('a vetted catalog package with root services auto-elevates and installs wit
   });
 });
 
-// Its screen saver is listed with Glasshouse's, so it no longer stops a one-click install.
+// Its screen saver is listed with Debloat-TV's, so it no longer stops a one-click install.
 test('a screensaver package marks isScreensaver in preview and installs with auto=true', function (done) {
   var ctx = setup();
   ctx.script([{ out: DONE }]);

@@ -382,7 +382,7 @@ let adblockReconnectTimer = null;
 
 /*
  * Custom ad blocking: the owner's hosts list, kept on the TV. It can be
- * switched off without deleting it, and is used added to Glasshouse's list or
+ * switched off without deleting it, and is used added to Debloat-TV's list or
  * in place of it. Each action says how it went in the row itself, as the
  * page's error bar is out of sight this far down.
  */
@@ -405,8 +405,8 @@ function customHostsStatus(cu, mode) {
   if (mode === 'off') return t('pv.adblock.custom.offNote', 'Nothing is blocked while the blocker is off.');
   const vars = { n: cu.count, own: cu.ownCount, shared: cu.shared };
   let text = cu.mode === 'add'
-    ? t('pv.adblock.custom.addDetail', 'The file’s {n} names are blocked as well as Glasshouse’s {own} for this tier. In both: {shared}.', vars)
-    : t('pv.adblock.custom.replaceDetail', 'Only the file’s {n} names are blocked, not Glasshouse’s {own} for this tier. In both: {shared}.', vars);
+    ? t('pv.adblock.custom.addDetail', 'The file’s {n} names are blocked as well as Debloat-TV’s {own} for this tier. In both: {shared}.', vars)
+    : t('pv.adblock.custom.replaceDetail', 'Only the file’s {n} names are blocked, not Debloat-TV’s {own} for this tier. In both: {shared}.', vars);
   // The ad blocker's own count: blocked software updates are a separate setting.
   return text + ' ' + t('pv.adblock.custom.total', 'The ad blocker blocks {n} names.', { n: cu.blocked });
 }
@@ -426,7 +426,7 @@ function renderCustomHosts(cu, mode) {
   if (cu && cu.enabled && cu.mode === 'replace' && mode !== 'off') {
     q('adblock-detail').hidden = false;
     q('adblock-detail').textContent = t('pv.adblock.custom.replacing',
-      'Blocks the names in your hosts file and none of Glasshouse’s, on either tier.');
+      'Blocks the names in your hosts file and none of Debloat-TV’s, on either tier.');
   } else if (q('adblock-detail')) {
     q('adblock-detail').hidden = true;
   }

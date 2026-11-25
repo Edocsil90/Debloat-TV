@@ -1696,9 +1696,9 @@ footer{margin-top:38px;font-size:13px;letter-spacing:.08em;text-transform:upperc
 .home-weather-results{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .home-weather-results:empty{display:none}
 .home-weather-credit{opacity:.7;margin-top:6px}
-/* At a glance: the lines beside Glasshouse Home's clock, added one by one,
+/* At a glance: the lines beside Debloat-TV Home's clock, added one by one,
    in the screen saver entity list's layout. */
-/* Home Assistant values at a glance: the lines beside Glasshouse Home's
+/* Home Assistant values at a glance: the lines beside Debloat-TV Home's
    clock, added one by one. Each field has its label above and its help under
    it, so nothing has to fit inside the box. */
 .home-info-panel{padding:4px 0 16px;border-bottom:1px solid var(--w06);grid-column:1/-1}
@@ -2224,12 +2224,12 @@ button.tools-jump:active{background:var(--w80)}
 #home-exp>summary:hover{color:var(--w100)}
 #home-exp[open]>summary{margin-bottom:6px}
 /* One section for whichever Home is the TV's. Its heading's rule is the only
-   divider under the switch; Glasshouse Home's rows leave with it. */
+   divider under the switch; Debloat-TV Home's rows leave with it. */
 #home-hero+#home-custom{margin-top:clamp(34px,4.5vw,48px)}
 #home-hero+#home-launcher{margin-top:clamp(34px,4.5vw,48px)}
 #home-launcher+#home-custom{margin-top:clamp(34px,4.5vw,48px)}
 #home-launchers .prot-status{display:flex;gap:8px}
-/* With a custom launcher or Glasshouse Bar in Glasshouse Home's place, only its apps stay here. */
+/* With a custom launcher or Debloat-TV Bar in Debloat-TV Home's place, only its apps stay here. */
 #home-more.for-launcher > :not(.home-arrange), #home-more.for-launcher .home-gh-only,
 #home-more:not(.for-launcher) .home-launcher-only{display:none}
 #home-more:not(.for-bar) .home-bar-only, #home-more.for-bar .home-launcher-only{display:none}
@@ -2312,7 +2312,7 @@ button.hm-card.warn .hm-name{color:var(--cand)}
 .hm-lg-apps .a5{background:#4f586b}
 .hm-lg-apps .a6{background:#a65923}
 
-/* Glasshouse Home */
+/* Debloat-TV Home */
 .hm-s-gh{justify-content:space-between;background:radial-gradient(circle at 18% 18%,color-mix(in srgb,var(--look-accent,#e9ad55) 14%,transparent),transparent 62%),#000}
 .hm-gh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:18px}
 .hm-gh-clock{font-family:'Outfit','Onest',sans-serif;font-weight:200;font-size:17px;line-height:1;letter-spacing:-.02em;color:var(--look-text,#ece7df)}
@@ -2335,7 +2335,7 @@ button.hm-card.warn .hm-name{color:var(--cand)}
 .hm-gh-tile.inp{height:10px;opacity:.7}
 .hm-gh-tile.inp i{width:9px;height:2px;border-radius:1px;background:var(--look-text,#ece7df);opacity:.55}
 
-/* Glasshouse Minimal */
+/* Debloat-TV Minimal */
 .hm-s-minimal{background:#000;justify-content:flex-start;padding:10px 12px;gap:5px}
 .hm-min-clock{font-family:'Manrope',sans-serif;font-weight:400;font-size:11px;line-height:1;color:rgba(255,255,255,.92);letter-spacing:-.01em}
 .hm-min-tabs{display:flex;gap:10px;font-size:6px;line-height:1;color:rgba(255,255,255,.45);margin-top:2px}
@@ -2347,7 +2347,7 @@ button.hm-card.warn .hm-name{color:var(--cand)}
 .hm-min-list i:nth-child(3){width:76%}
 .hm-min-list i:nth-child(4){width:52%}
 
-/* Glasshouse Bar */
+/* Debloat-TV Bar */
 .hm-s-bar{padding:0;background:#0d1118}
 .hm-bar-scene{position:absolute;inset:0;
   background:radial-gradient(circle at 72% 28%,rgba(255,188,110,.5),transparent 42%),
@@ -2481,7 +2481,7 @@ span.pill.home-fixed-pill{min-width:116px;padding:0 12px;justify-content:center;
 .home-ch-list{max-height:420px;overflow:auto}
 /* Wallpaper: the day as a strip, each part filled with its picture at its
    share of the 24 hours, a needle at the time now; then each time of day as
-   a small Glasshouse Home, its clock in the chosen text colour. The screens
+   a small Debloat-TV Home, its clock in the chosen text colour. The screens
    are the TV's, so they stay dark in the light theme too. */
 .wall-day{margin:38px 0 30px}
 .wall-day-bar{position:relative;display:flex;height:58px}

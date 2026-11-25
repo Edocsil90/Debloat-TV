@@ -46,7 +46,7 @@ function stat(file) {
 }
 
 function managed(text) {
-  return /# LG Ad & Telemetry Blackhole \(lg-webos-(dashboard|mqtt)\)/.test(text || '');
+  return /# LG Ad & Telemetry Blackhole \((?:debloat-tv|lg-webos-(?:dashboard|mqtt))\)/.test(text || '');
 }
 
 function close(watcher) {

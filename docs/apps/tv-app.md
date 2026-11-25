@@ -4,7 +4,7 @@ The dashboard can also run directly on the TV's home screen, driven by the remot
 
 It is drawn on true black for OLED panels in 1080p, with high-contrast text and a layout designed for remote control: Left and Right flip between sections, Up and Down move within rows, Channel Up and Channel Down page through long lists, and OK acts on the selected item.
 
-![The Glasshouse TV app showing live hardware metrics, temperatures, and storage health on true black](../screenshots/tv-app.png)
+![The Debloat-TV TV app showing live hardware metrics, temperatures, and storage health on true black](../screenshots/tv-app.png)
 
 *The TV app's Metrics view, showing SoC temperature, CPU load, memory, swap, eMMC storage wear, and TV model.*
 
@@ -44,12 +44,12 @@ Opening the TV app on a fresh install starts an on-screen setup wizard to config
 
 1. **Web dashboard access**: Choose between opening the web dashboard to devices across your home network or keeping it private to this TV only (`127.0.0.1`).
 2. **Home Assistant integration**: Connect your TV to Home Assistant via MQTT. The TV displays a QR code to scan with your phone, allowing you to enter MQTT broker details easily without typing credentials on the remote.
-3. **Active Standby (Always-on)**: On TVs with Always Ready support (such as LG C2 or G2), choose whether Glasshouse and Home Assistant remain connected with the screen off so the TV can be controlled and turned back on over the network.
+3. **Active Standby (Always-on)**: On TVs with Always Ready support (such as LG C2 or G2), choose whether Debloat-TV and Home Assistant remain connected with the screen off so the TV can be controlled and turned back on over the network.
 4. **Summary**: Review your setup and open the dashboard with a single click.
 
 All choices made during setup can be changed at any time from the TV app's **Settings** tab or the web dashboard.
 
-![Welcome screen of the Glasshouse TV app setup wizard](../screenshots/tv-app-setup-welcome.png)
+![Welcome screen of the Debloat-TV TV app setup wizard](../screenshots/tv-app-setup-welcome.png)
 
 *The setup wizard welcome screen.*
 
@@ -86,9 +86,9 @@ The **Apps** tab can install packages directly from the Homebrew Channel catalog
 
 *The Apps view, showing Homebrew Channel catalog browsing and system app hiding.*
 
-### Glasshouse Home
+### Debloat-TV Home
 
-The **Home** section sets up [Glasshouse Home](../dashboard/home.md) from the TV, as the browser dashboard's Home tab does, and is left out on a TV with neither Glasshouse Home nor LG's Home's options. Its rows follow the browser dashboard's [Home customisation](../dashboard/home.md#home-customisation): Open Home at power-on wherever the TV has it, system app hiding, which hides built-in LG apps (such as Always Ready, Alexa, or Camera) from whichever Home screen is in use, and LG's Home's layout while LG's Home is the TV's Home. A TV without Glasshouse Home, such as a B8, has these alone. It has the on/off switch (a second press confirms), a way to open Glasshouse Home while it is on, the order of its rows, then a section for each row in that order: each row's Order (Your order or Last opened), apps and inputs each shown or hidden, and the channels added, each removed with OK, with **Add channels** listing the TV's channels not yet on Home. Then whether wallpapers are uploaded (they are uploaded from the browser dashboard), and **Reset the layout**. Moving tiles within a row is done on Glasshouse Home itself, by holding OK.
+The **Home** section sets up [Debloat-TV Home](../dashboard/home.md) from the TV, as the browser dashboard's Home tab does, and is left out on a TV with neither Debloat-TV Home nor LG's Home's options. Its rows follow the browser dashboard's [Home customisation](../dashboard/home.md#home-customisation): Open Home at power-on wherever the TV has it, system app hiding, which hides built-in LG apps (such as Always Ready, Alexa, or Camera) from whichever Home screen is in use, and LG's Home's layout while LG's Home is the TV's Home. A TV without Debloat-TV Home, such as a B8, has these alone. It has the on/off switch (a second press confirms), a way to open Debloat-TV Home while it is on, the order of its rows, then a section for each row in that order: each row's Order (Your order or Last opened), apps and inputs each shown or hidden, and the channels added, each removed with OK, with **Add channels** listing the TV's channels not yet on Home. Then whether wallpapers are uploaded (they are uploaded from the browser dashboard), and **Reset the layout**. Moving tiles within a row is done on Debloat-TV Home itself, by holding OK.
 
 ### Sleep timer and power
 
@@ -96,7 +96,7 @@ The **System** tab has the sleep timer under **Timers**: each press of OK moves 
 
 ### Adding and removing the app
 
-A first install of Glasshouse adds the app to the TV's home screen; updating an existing install leaves the home screen alone.
+A first install of Debloat-TV adds the app to the TV's home screen; updating an existing install leaves the home screen alone.
 
 The app can be added or removed at any time:
 

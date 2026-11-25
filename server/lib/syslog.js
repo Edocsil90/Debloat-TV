@@ -259,7 +259,7 @@ function sendEntries(entries, bootTimeMs) {
 }
 
 /*
- * Glasshouse lines without a time of their own, such as libuv's assertion from
+ * Debloat-TV lines without a time of their own, such as libuv's assertion from
  * a child process, take the time of the stamped line before them. The parser
  * dates those at the start of a read at boot, which Loki rejects as more than
  * an hour behind the stream; they were written since the last poll, so they

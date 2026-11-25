@@ -126,10 +126,10 @@ function sysinfoHtml(d, f) {
   const sw = sysSection(t('metrics.sys.software', 'Software'), [
     val('webOS', osVer, t('metrics.webos.desc', 'Operating system release version')),
     val(t('metrics.firmware', 'Firmware'), fwVer, t('metrics.firmware.desc', 'TV software build version')),
-    val('Glasshouse', d.tvwebVersion && d.tvwebVersion !== '0.0.0' ? d.tvwebVersion : null),
+    val('Debloat-TV', d.tvwebVersion && d.tvwebVersion !== '0.0.0' ? d.tvwebVersion : null),
     val(t('metrics.sys.hbchannel', 'Homebrew Channel'), f.hbchannel),
     val(t('metrics.sys.kernel', 'Linux kernel'), f.kernel),
-    val('Node.js', f.node ? f.node.replace(/^v/, '') : null, t('metrics.sys.node.desc', 'The JavaScript runtime Glasshouse runs on'))
+    val('Node.js', f.node ? f.node.replace(/^v/, '') : null, t('metrics.sys.node.desc', 'The JavaScript runtime Debloat-TV runs on'))
   ]);
 
   // Hardware
@@ -176,7 +176,7 @@ function sysinfoHtml(d, f) {
       t('metrics.sys.wol.desc', 'Turns on from a packet on the network')) : ''
   ]);
 
-  // Switched on by: counted by Glasshouse, from when it was installed.
+  // Switched on by: counted by Debloat-TV, from when it was installed.
   const po = f.powerOns;
   let onBy = '';
   if (po && po.total) {

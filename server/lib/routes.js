@@ -665,7 +665,7 @@ function missingAssetsPage() {
     '<!doctype html>',
     '<html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    '<title>Glasshouse &middot; dashboard assets missing</title>',
+    '<title>Debloat-TV &middot; dashboard assets missing</title>',
     '<style>',
     'body{background:#000;color:rgba(255,255,255,.8);margin:0;padding:8vw 6vw;',
     '  font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
@@ -782,7 +782,7 @@ function loadUI() {
 }
 
 // ---------------------------------------------------------------- server
-// The TV's own software updates sit beside Glasshouse's in both dashboards,
+// The TV's own software updates sit beside Debloat-TV's in both dashboards,
 // with whether the web app debugger is closed to the network.
 function updateSummary() {
   var s = updaterModule.updateSummary();
@@ -1363,7 +1363,7 @@ function lgHomeOptions(glasshouseHome, cb) {
       cb(lg);
     });
   }
-  // Glasshouse Home hides apps itself, and takes over what tile hiding hid.
+  // Debloat-TV Home hides apps itself, and takes over what tile hiding hid.
   if (glasshouseHome) lg.tileHidingAvailable = false;
   if (!lg.tileHidingAvailable) return withLayout();
   appsModule.getApps(function (d) {
@@ -1376,7 +1376,7 @@ function lgHomeOptions(glasshouseHome, cb) {
 }
 
 /*
- * Glasshouse Home (lib/home.js). Its view runs on the TV and changes nothing
+ * Debloat-TV Home (lib/home.js). Its view runs on the TV and changes nothing
  * but the layout and what is open, so it needs no allowControl; anything from
  * the network does.
  */
@@ -1395,7 +1395,7 @@ function handleHomeRoute(req, res, u, pathname) {
         // What the Home pane draws its colour previews' clock as.
         st.clockHour12 = clockHour12();
         // The Home tab also holds LG's Home's layout and hidden system apps, so
-        // it is there wherever either is, Glasshouse Home or not (a B8).
+        // it is there wherever either is, Debloat-TV Home or not (a B8).
         st.lgHomeAvailable = lgHomeLayoutAvailable() || tileHidingAvailable();
         // Open Home at power-on is on the Home tab too, wherever LG has it.
         if (st.lgHomeAvailable || st.homeAutoLaunch !== undefined) st.available = true;
@@ -1439,17 +1439,17 @@ function handleHomeRoute(req, res, u, pathname) {
     if (pathname === '/api/home/channels') {
       return homeModule.channelList(function (list) { reply({ ok: true, channels: list, tuner: !!list }); });
     }
-    // A custom launcher's own saved values (Glasshouse.storage).
+    // A custom launcher's own saved values (Debloat-TV.storage).
     if (pathname === '/api/home/store' && homeLauncherModule) return homeLauncherModule.store(reply);
     if (pathname === '/api/home/guide') return homeModule.guide(function (g) { reply({ ok: true, guide: g }); });
     if (pathname === '/api/home/now') {
-      // homeInFront: Glasshouse Bar, opened by a remote key, does nothing over Glasshouse Home (#1499).
+      // homeInFront: Debloat-TV Bar, opened by a remote key, does nothing over Debloat-TV Home (#1499).
       return homeModule.now(function (r) {
         if (r && typeof r === 'object' && typeof homeModule.viewInFront === 'function') r.homeInFront = homeModule.viewInFront();
         reply(r);
       });
     }
-    // Glasshouse Bar's page, as it opens: whether LG's Home is drawn under it, to be covered.
+    // Debloat-TV Bar's page, as it opens: whether LG's Home is drawn under it, to be covered.
     if (pathname === '/api/home/bar-open') return reply({ ok: true, lgHomeUnder: homeModule.barOpened() });
     if (pathname === '/api/home/weather') return homeModule.weather(reply);
     if (pathname === '/api/home/info') return homeModule.info(reply);
@@ -1565,7 +1565,7 @@ function handleHomeRoute(req, res, u, pathname) {
     return readJsonBody(req, res, function (body) {
       if (pathname === '/api/home/layout') return homeModule.setLayout(body, reply);
       if (pathname === '/api/home/start-layout') return homeModule.setHideLgHomeAtStart(body, reply);
-      // Glasshouse Bar leaves LG's Home its place, so it is switched off first.
+      // Debloat-TV Bar leaves LG's Home its place, so it is switched off first.
       if (pathname === '/api/home/enable') {
         if (!homebarModule || !homebarModule.enabled()) return homeModule.enable(reply);
         return homebarModule.disable(function (r) { if (!r.ok) return reply(r); homeModule.enable(reply); });
@@ -1774,7 +1774,7 @@ function handleRequest(req, res) {
 
   /*
    * webOS 4's Home app is installed once and opens this page, as the copy in
-   * LG's Home's place does, so a custom launcher in Glasshouse Home's place
+   * LG's Home's place does, so a custom launcher in Debloat-TV Home's place
    * is chosen here.
    */
   if (pathname === '/assets/home.html' && homeLauncherModule && homeLauncherModule.chosen() &&
@@ -1874,7 +1874,7 @@ function handleRequest(req, res) {
   }
 
   if (pathname === '/api/caps') {
-    // Glasshouse Home's page waiting for the server (lib/home.js watchStart).
+    // Debloat-TV Home's page waiting for the server (lib/home.js watchStart).
     if (u.query && u.query.from === 'home' && fromTV(req) && homeModule) homeModule.pageAlive();
     var caps = {
       ok: true, allowControl: config.allowControl, allowPower: config.allowPower,
@@ -2699,7 +2699,7 @@ function handleRequest(req, res) {
   if (pathname === '/api/apps/tile-hiding' && req.method === 'POST') {
     return readJsonBody(req, res, function (body) {
       if (body && body.enabled && homeModule && homeModule.enabled()) {
-        return send(res, 400, JSON.stringify({ ok: false, error: msg('srv.apps.tilesGlasshouseHome', 'Glasshouse Home hides apps itself: arrange them there') }));
+        return send(res, 400, JSON.stringify({ ok: false, error: msg('srv.apps.tilesGlasshouseHome', 'Debloat-TV Home hides apps itself: arrange them there') }));
       }
       appsModule.setTileHidingEnabled(body && body.enabled, function (r) {
         send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
@@ -2887,7 +2887,7 @@ function handleRequest(req, res) {
       piccapStatusFn(function (pc) {
         huesyncStatusFn(function (hs) {
           var keyboardUp = keyboardUpFn();
-          // Network device scans, Glasshouse's beside LG's Auto device detection: on unless held down.
+          // Network device scans, Debloat-TV's beside LG's Auto device detection: on unless held down.
           var scans = servicesModule && servicesModule.available('iconnectivity') ? !servicesModule.isDisabled('iconnectivity') : undefined;
           if (!pc && !hs && !clockModule && keyboardUp === null && scans === undefined && u.query.with !== 'settings') return send(res, 200, JSON.stringify(s));
           // Copied, since s is telemetry's cache.

@@ -10,7 +10,7 @@ The **System** tab, `/?tab=advanced` (called Advanced before 0.133), surfaces sy
 
 Switched off, an LG TV sleeps within a couple of minutes, and the dashboard and Home Assistant bridge sleep with it. On TVs that have LG's Always-on setting, **Stay connected when off** keeps the TV on the network with the screen dark instead: the dashboard keeps answering, Home Assistant keeps its readings and controls, and either can switch the TV back on.
 
-The cost is power. On an OLED42C24LA it draws about 12 W while off (11.9 to 12.5 W measured), against almost nothing in normal standby. Glasshouse running makes effectively no difference: with it stopped, the draw was the same.
+The cost is power. On an OLED42C24LA it draws about 12 W while off (11.9 to 12.5 W measured), against almost nothing in normal standby. Debloat-TV running makes effectively no difference: with it stopped, the draw was the same.
 
 LG added this low-power awake state with its 2022 TVs (webOS 7). Older TVs can only stay awake in the state they pass through while switching off, which drew about 37 W on an OLED65B8SLC (webOS 4), so they are not offered the switch.
 
@@ -22,7 +22,7 @@ The switch is under **System &rarr; Power** in the web dashboard and **System &r
 
 On webOS 7 and later, LG's power management service (`tvpowerd`) automatically reboots the TV two minutes after switch-off once uptime passes 24 hours (`rebootByOnRegular`). When this reboot occurs outside the nightly power-down window, the TV starts up directly into Active Standby and arms a four-hour forced shutdown timer before the Always-on setting has loaded from disk. Because the setting arriving does not cancel the timer, the TV cuts power completely four hours later (at 14,411 seconds of uptime), dropping into cold standby.
 
-When **Nightly refresh reboot** is enabled, Glasshouse adjusts the TV's in-memory refresh threshold (`com.webos.service.qbd/setResetTime`) on boot and around power transitions so that the maintenance reboot only fires inside your scheduled Nightly power-down window. When the reboot occurs inside the window, the TV enters deep sleep (Suspend) two minutes later, which properly clears the four-hour countdown timer and avoids daytime cold power-offs. Off by default; offered only on TVs supporting `qbd/getResetTime` with Stay connected on.
+When **Nightly refresh reboot** is enabled, Debloat-TV adjusts the TV's in-memory refresh threshold (`com.webos.service.qbd/setResetTime`) on boot and around power transitions so that the maintenance reboot only fires inside your scheduled Nightly power-down window. When the reboot occurs inside the window, the TV enters deep sleep (Suspend) two minutes later, which properly clears the four-hour countdown timer and avoids daytime cold power-offs. Off by default; offered only on TVs supporting `qbd/getResetTime` with Stay connected on.
 
 ### Quick Boot
 
@@ -56,7 +56,7 @@ Limits on how long the screen is on each day, under **System &rarr; Screen time*
 * **Bedtime:** two times between which the TV is kept off. A window that ends earlier than it starts runs past midnight.
 * **App and input limits:** minutes a day for one app or input, picked from those watched in the last 30 days.
 
-The TV shows a toast five minutes before a limit and another when it is reached. A minute later it does what is chosen for that limit: for the daily limit and bedtime, switch the TV off, turn the screen off or only warn; for an app or input, go to Home, switch the TV off, turn the screen off or only warn. webOS 3 to 5 have no Home screen of their own, only LG's ribbon over what is playing, so there an app's limit switches the TV off instead of going to Home. A TV switched back on after its limit, or during bedtime, gets the same toast and minute again, except where the limit switched it off: then the toast is followed by the screen going off, and the TV switches off 5 minutes later, which leaves time to change the limit in Glasshouse. Only warn shows each toast once a day.
+The TV shows a toast five minutes before a limit and another when it is reached. A minute later it does what is chosen for that limit: for the daily limit and bedtime, switch the TV off, turn the screen off or only warn; for an app or input, go to Home, switch the TV off, turn the screen off or only warn. webOS 3 to 5 have no Home screen of their own, only LG's ribbon over what is playing, so there an app's limit switches the TV off instead of going to Home. A TV switched back on after its limit, or during bedtime, gets the same toast and minute again, except where the limit switched it off: then the toast is followed by the screen going off, and the TV switches off 5 minutes later, which leaves time to change the limit in Debloat-TV. Only warn shows each toast once a day.
 
 The limits are counted by [watch time](metrics.md#watch-time), so they apply only while it is on in the Server tab, and once the TV's clock is set. Time with the screen off or LG's screen saver showing is not counted, and nothing is done while it is off. Switching the TV off needs `allowPower`, which is on unless `config.json` turns it off. A limit set in `config.json` (`screenTime`) that is not in a list is kept and shown.
 
@@ -64,13 +64,13 @@ The limits are counted by [watch time](metrics.md#watch-time), so they apply onl
 
 ![System updates: Block TV software updates, set to Blocked](../screenshots/advanced-updates.png)
 
-* **Block TV software updates:** Stops the TV installing LG's system updates, which can take away the access Glasshouse runs with. Apps and Glasshouse's own updates are unaffected.
+* **Block TV software updates:** Stops the TV installing LG's system updates, which can take away the access Debloat-TV runs with. Apps and Debloat-TV's own updates are unaffected.
 
 ## Display
 
 ![Display: the LG logo switch](../screenshots/advanced-display.png)
 
-* **12-hour clock:** Shows the time as `9:40 PM` rather than `21:40` on the TV dashboard, Glasshouse Home and the clock screen savers. Sets the TV's `timeFormat` preference (`HH12` or `HH24`), which webOS seeds as `HH12` by default and gives no menu switch for.
+* **12-hour clock:** Shows the time as `9:40 PM` rather than `21:40` on the TV dashboard, Debloat-TV Home and the clock screen savers. Sets the TV's `timeFormat` preference (`HH12` or `HH24`), which webOS seeds as `HH12` by default and gives no menu switch for.
 * **LG logo:** Controls whether the LG logo animation displays during power-on and power-off (LG Logo Display).
 
 ## HDMI inputs
@@ -86,7 +86,7 @@ Per-port settings for HDMI Deep Colour (extended bandwidth for 4K HDR). Each inp
 * **SIMPLINK (HDMI-CEC):** Enables CEC control and auto power synchronization with connected devices over HDMI.
 * **IP control:** Enables external IP control protocol support.
 * **Auto device detection:** LG's own setting. Finds devices the TV can show on its Home Dashboard and control, from set-top boxes to smart lights, plugs, and switches. To do it, the TV looks up every address on the home network, which a network-wide ad blocker such as Pi-hole records as hundreds of requests. On some TVs, webOS 11 among them, those lookups carry on with this off.
-* **Network device scans:** Glasshouse's own switch for those lookups. Off, Glasshouse replaces the scanner's program with a script that exits, and the TV cannot use it to find new devices for the Home Hub or LG's device setup. Off also stops the Magic Remote controlling a set-top box through LG's universal control. Leave it on if you use one. The preference stays off across restarts. The switch shows the saved preference, not a live verification that scanning has stopped; a C4 owner reports periodic scans with it off on webOS 10.3.1, which remains unresolved ([research](../development/TV-RESEARCH.md#lgs-device-scans-webos-922-c2-244)).
+* **Network device scans:** Debloat-TV's own switch for those lookups. Off, Debloat-TV replaces the scanner's program with a script that exits, and the TV cannot use it to find new devices for the Home Hub or LG's device setup. Off also stops the Magic Remote controlling a set-top box through LG's universal control. Leave it on if you use one. The preference stays off across restarts. The switch shows the saved preference, not a live verification that scanning has stopped; a C4 owner reports periodic scans with it off on webOS 10.3.1, which remains unresolved ([research](../development/TV-RESEARCH.md#lgs-device-scans-webos-922-c2-244)).
 
 ## Front lights
 

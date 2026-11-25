@@ -92,7 +92,7 @@ var HA_ENTITIES = [
   { id: 'huesync_auto_start_notification', type: 'switch', name: 'Hue Sync Automatic start notification', cat: 'controls' },
   { id: 'screen_notification', type: 'text', name: 'Screen Notification', cat: 'controls' },
   // Written to, never read back: an automation pushes a JSON string
-  // ({"condition":"partlycloudy","temp":14.2}) and Glasshouse Home shows it
+  // ({"condition":"partlycloudy","temp":14.2}) and Debloat-TV Home shows it
   // as the weather badge next to the clock. See docs/dashboard/home.md.
   { id: 'weather', type: 'text', name: 'Weather Push', cat: 'controls' },
   { id: 'home_info', type: 'text', name: 'Home Info Push', cat: 'controls' },
@@ -532,7 +532,7 @@ function mediaPlayerConfig(opts, topic) {
   Object.keys(appsById).forEach(function (id) {
     addSource(id, appsById[id], 'launch_app', iconUrl(id));
   });
-  // Internet TV is not an app of the TV's: its source opens its guide on Glasshouse Home, where there is a lineup.
+  // Internet TV is not an app of the TV's: its source opens its guide on Debloat-TV Home, where there is a lineup.
   if ((opts.channels || []).length) addSource('iptv', 'IPTV', 'openInternetTv');
 
   /*
@@ -1145,7 +1145,7 @@ function buildEntities(opts) {
         }
       },
       {
-        // Lines under Glasshouse Home's clock (lib/home.js, setHomeInfo).
+        // Lines under Debloat-TV Home's clock (lib/home.js, setHomeInfo).
         type: 'text', id: 'home_info',
         payload: {
           name: 'Home Info Push',

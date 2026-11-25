@@ -3,7 +3,7 @@
  *
  * Reads Linux evdev streams on webOS remote input devices (/dev/input/event*)
  * to detect red, green, yellow, and blue button presses on LG Magic and IR remotes,
- * and the Home button going down and up, for Glasshouse Home's hold-Home gesture.
+ * and the Home button going down and up, for Debloat-TV Home's hold-Home gesture.
  *
  * Runs in a dedicated worker child process to avoid blocking the main server's
  * libuv threadpool when waiting on Linux evdev character devices.
@@ -62,7 +62,7 @@ var onHomeKeyFn = null;
 var onAnyKeyFn = null;
 // The Magic Remote's pointer moving, at most once a second (the Python worker only).
 var onPointerFn = null;
-// Who wants the worker running: MQTT for the coloured buttons, Glasshouse Home
+// Who wants the worker running: MQTT for the coloured buttons, Debloat-TV Home
 // for the Home button, the screen saver while one it launched shows. It runs
 // while any do.
 var owners = {};

@@ -1,9 +1,9 @@
 # Writing a screen saver
 
-How to make a screen saver of your own and add it to a TV running Glasshouse,
-without changing Glasshouse. The folder format is in
+How to make a screen saver of your own and add it to a TV running Debloat-TV,
+without changing Debloat-TV. The folder format is in
 [Screen saver design principles](SCREENSAVER-DESIGN.md#screen-saver-folders),
-along with the principles Glasshouse's own follow; this page is the practical
+along with the principles Debloat-TV's own follow; this page is the practical
 side.
 
 A screen saver is a folder in `/var/lib/tvweb/screensavers/` on the TV holding
@@ -12,7 +12,7 @@ TV's own screen saver app, so it can do what QML can.
 
 ## Start from the example
 
-Glasshouse installs one there itself, **Pigs - Three Different Ones**. On the
+Debloat-TV installs one there itself, **Pigs - Three Different Ones**. On the
 TV, copy it to a folder of your own and change it:
 
 ```
@@ -50,7 +50,7 @@ WebOSWindow {
     visible: true
     color: "black"
 
-    // 0 for dim, 1 for bright, filled in by Glasshouse ("level" in uses).
+    // 0 for dim, 1 for bright, filled in by Debloat-TV ("level" in uses).
     property int level: __TVWEB_LEVEL__
     // A random start, so no two runs light the same pixels in the same order.
     property real t: Math.random() * 1000
@@ -76,7 +76,7 @@ lowercase letters, digits and `-`, up to 32 characters.
 ## Putting it on the TV
 
 Copy the folder into `/var/lib/tvweb/screensavers/`, then open the
-**Screensaver** tab: it is listed after Glasshouse's own, marked
+**Screensaver** tab: it is listed after Debloat-TV's own, marked
 *Added on this TV*. Pick it, and press **Start screen saver** to see it now.
 
 Where the TV has SSH:
@@ -111,8 +111,8 @@ curl -X POST http://<tv-ip>:8080/api/control -H 'Content-Type: application/json'
   -d '{"action":"screensaver","value":"start"}'
 ```
 
-`user-my-saver` is the id Glasshouse gives the folder `my-saver`. Where
-Glasshouse has a token set, add `-H 'Authorization: Bearer <token>'`; control
+`user-my-saver` is the id Debloat-TV gives the folder `my-saver`. Where
+Debloat-TV has a token set, add `-H 'Authorization: Bearer <token>'`; control
 has to be allowed (`allowControl`). The second call starts the screen saver, or
 closes it if it is showing.
 
@@ -121,9 +121,9 @@ Try it at 100%, 65% and 5% brightness, and on a TV nobody is watching.
 ## Checking before you copy
 
 The TV reports nothing for QML it cannot load: the screen saver just shows
-black. Glasshouse looks for the usual causes before a screen saver can be
+black. Debloat-TV looks for the usual causes before a screen saver can be
 picked, and lists one that has any with the reason instead. To find them
-before copying, check the folder with a copy of Glasshouse's source:
+before copying, check the folder with a copy of Debloat-TV's source:
 
 ```
 ./scripts/check-screensavers.py path/to/my-saver/
@@ -155,7 +155,7 @@ detail.
 
 ## Making it a good one
 
-None of this is required of one you add. It is what Glasshouse's own follow,
+None of this is required of one you add. It is what Debloat-TV's own follow,
 for a picture that can run for hours on an OLED:
 
 * mostly black, with small bright parts;
@@ -178,20 +178,20 @@ echo $a $b | awk '{printf "%.1f%% of one core\n", (($3+$4)-($1+$2))/20}'
 The reasons for each, with what was measured, are in the
 [design principles](SCREENSAVER-DESIGN.md).
 
-## What Glasshouse gives it
+## What Debloat-TV gives it
 
-A screen saver names in `uses` what Glasshouse should fill in:
+A screen saver names in `uses` what Debloat-TV should fill in:
 
 * `level` - `__TVWEB_LEVEL__` becomes `1` above 65% brightness and `0` at 65%
   and below. Draw `1` as the screen saver at its brightest and `0` at about two
-  thirds of that: 100% and 65% show those two as drawn, and Glasshouse lays
+  thirds of that: 100% and 65% show those two as drawn, and Debloat-TV lays
   black over the nearer one above for every step between and below, down to
   5%. One without `level` is drawn as it is at 100%, under the layer below
   that.
 * `choice` - `__TVWEB_CHOICE__` becomes the value of the option picked from
   the screen saver's `choices`, which the dashboard offers as a dropdown.
 
-Glasshouse's own can also ask for `stats`, the address of the TV's readings,
+Debloat-TV's own can also ask for `stats`, the address of the TV's readings,
 `audio`, the address of the sound output's levels and beat, and `art`, the
 address of the picture frame's next picture. All three carry the dashboard's
 access token, so one added on the TV is given none of them.
@@ -221,7 +221,7 @@ list sees and someone else needs:
 ```
 
 Raise `version` with each change. A name and description can carry each
-language Glasshouse has; the list shows the viewer's, or English. A screen
+language Debloat-TV has; the list shows the viewer's, or English. A screen
 saver of your own can be under any license; code taken from someone else's has
 to be under one that allows it.
 
@@ -234,7 +234,7 @@ rm -r /var/lib/tvweb/screensavers/my-saver
 ```
 
 Deleted while in use, it keeps showing until another is picked. The pigs
-example comes back with the next Glasshouse update.
+example comes back with the next Debloat-TV update.
 
 ## Troubleshooting
 
@@ -244,7 +244,7 @@ A screen saver listed but greyed out shows the reason under it:
 | :--- | :--- |
 | Its folder name ... can only have lowercase letters, digits and - | Rename the folder: `my-saver`, not `My Saver` or `my_saver`. |
 | saver.json could not be read | Fix the JSON; the error says where. |
-| saver.json is in format ... | It was made for a newer Glasshouse; update Glasshouse. |
+| saver.json is in format ... | It was made for a newer Debloat-TV; update Debloat-TV. |
 | saver.json needs a name, a description and a version | Add the missing field. |
 | main must name a .qml file in the folder | `main` is a file name such as `main.qml`, in the folder itself. |
 | choices needs options ... / choices and "choice" in uses go together | Give `choices` a `default` and `options`, each with `id`, `name` and `value`, and add `"choice"` to `uses`. |
@@ -268,5 +268,5 @@ Other things:
   other than LG's are held back until turned on in the tab, after a warning.
 * **A change does not show**: pick it again.
 * **It is missing from Home Assistant**: Home Assistant's list is made when
-  Glasshouse starts; restart it with `/var/lib/tvweb/tvwebctl restart` on the
+  Debloat-TV starts; restart it with `/var/lib/tvweb/tvwebctl restart` on the
   TV.

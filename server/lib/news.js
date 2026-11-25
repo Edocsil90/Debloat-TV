@@ -1,5 +1,5 @@
 /*
- * lib/news.js - headlines from RSS and Atom feeds, for Glasshouse Home's news
+ * lib/news.js - headlines from RSS and Atom feeds, for Debloat-TV Home's news
  * strip and the News screen saver
  *
  * The owner gives up to three feeds on the Home tab. Each is fetched at most

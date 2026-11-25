@@ -31,7 +31,7 @@ var DEFAULT_CAPS = {
 // Package ids of the Homebrew Channel and of this dashboard's own HBC package.
 // dev/install SIGKILLs a package's services and rewrites its files, which for
 // these two drops root, so they update themselves instead.
-var SELF_UPDATING = ['org.webosbrew.hbchannel', 'io.github.rorygallagher2024.lg-webos-dashboard'];
+var SELF_UPDATING = ['org.webosbrew.hbchannel', 'io.github.edocsil90.debloat-tv'];
 var SYSTEM_PREFIXES = ['com.webos.', 'com.palm.', 'com.lge.'];
 var UNFINISHED = { downloading: 1, verifying: 1, 'awaiting-confirm': 1, installing: 1, elevating: 1 };
 // An open preview only holds a staged file; what must not be interrupted is
@@ -896,7 +896,7 @@ function isScreensaverPackage(id) {
  * What a one-click catalog install still stops for: a choice to make (root for
  * an unvetted package's services, replacing an LG store copy) or a warning to
  * read (a different processor, an older version). A screen saver app no longer
- * replaces Glasshouse's: its screen saver is listed with them.
+ * replaces Debloat-TV's: its screen saver is listed with them.
  */
 function needsReview(pv) {
   var unvettedRoot = !pv.vetted && pv.rootRequired && pv.services && pv.services.length && fs.existsSync(elevatePath);
@@ -1294,8 +1294,8 @@ function recover() {
 /* --------------------------------------------------------------- init */
 
 /*
- * Glasshouse's own package, for the updater, which has checked it against the
- * release's checksum. Outside checkIds: Glasshouse has no services for
+ * Debloat-TV's own package, for the updater, which has checked it against the
+ * release's checksum. Outside checkIds: Debloat-TV has no services for
  * dev/install to strip of root, and its server runs from /var/lib/tvweb, so
  * the install leaves it running.
  */

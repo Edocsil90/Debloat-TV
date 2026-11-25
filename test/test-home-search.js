@@ -1,4 +1,4 @@
-/* Glasshouse Home's search: LG's answer as titles on the TV's own apps, and
+/* Debloat-TV Home's search: LG's answer as titles on the TV's own apps, and
  * only a listed title opens, in its app, at the id the app knows it by.
  * The answer is a real one from a G3 (webOS 9.2.2) in the UK, trimmed.
  * Strict ES5: also runs on node 0.10. */

@@ -1,5 +1,5 @@
 /*
- * lib/weather.js - the weather from Open-Meteo, for Glasshouse Home's badge
+ * lib/weather.js - the weather from Open-Meteo, for Debloat-TV Home's badge
  *
  * Open-Meteo is free for non-commercial use with no key (open-meteo.com/en/terms):
  * under 10,000 calls a day, and its data under CC BY 4.0, credited wherever it

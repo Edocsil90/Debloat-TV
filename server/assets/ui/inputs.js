@@ -23,8 +23,8 @@ function renderInputs() {
 }
 
 /*
- * Glasshouse Home's Inputs row, which the input bar follows, here so it can be
- * arranged with Glasshouse Home switched off. Each change is saved to that
+ * Debloat-TV Home's Inputs row, which the input bar follows, here so it can be
+ * arranged with Debloat-TV Home switched off. Each change is saved to that
  * same layout.
  */
 function renderInputList() {
@@ -51,8 +51,8 @@ function renderInputList() {
   const sortRow = `<div class="prot-row">
     <div class="prot-main"><div class="prot-title"><label for="inputs-sort">${esc(t('home.sort', 'Order'))}</label></div>
       <div class="prot-desc">${esc(sort === 'recent'
-        ? t('home.sortRecentDesc', 'The tile opened last comes first, whether it was opened from Glasshouse Home or not. Tiles not yet opened follow in this row’s own order.')
-        : t('home.sortCustomDesc', 'As arranged here, or by holding OK on Glasshouse Home.'))}</div></div>
+        ? t('home.sortRecentDesc', 'The tile opened last comes first, whether it was opened from Debloat-TV Home or not. Tiles not yet opened follow in this row’s own order.')
+        : t('home.sortCustomDesc', 'As arranged here, or by holding OK on Debloat-TV Home.'))}</div></div>
     <div class="prot-status"><select id="inputs-sort" class="pill-sel" ${writable ? '' : 'disabled'} onchange="inputsSetSort(this.value)">
       <option value="custom"${sort === 'custom' ? ' selected' : ''}>${esc(t('home.sortCustom', 'Your order'))}</option>
       <option value="recent"${sort === 'recent' ? ' selected' : ''}>${esc(t('home.sortRecent', 'Last opened'))}</option>
@@ -249,7 +249,7 @@ function renderInputBar() {
   const ours = opens(input), lg = input.action === 'lg';
   setInputsCard(q('inputs-bar-lg'), 'inplg', t('inputs.bar.lg', 'LG\u2019s list'),
     t('inputs.bar.isLg', 'LG\u2019s own list of inputs, as the TV came.'), lg, !writable);
-  setInputsCard(q('inputs-bar-ours'), 'inpbar', t('apps.inputBar', 'Glasshouse Input bar'),
+  setInputsCard(q('inputs-bar-ours'), 'inpbar', t('apps.inputBar', 'Debloat-TV Input bar'),
     t('inputs.bar.isOurs', 'Each press steps to the next input, and the TV switches a second after the last.'), ours, !writable);
   const note = q('inputs-bar-choice-note');
   note.hidden = lg || ours;

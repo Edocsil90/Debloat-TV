@@ -28,9 +28,9 @@ src_file() {
     esac
   fi
 }
-# The same script installs Glasshouse Home's app (assets/home-app), named by
+# The same script installs Debloat-TV Home's app (assets/home-app), named by
 # the app's own appinfo.json. Only the dashboard's app gives way to the
-# Homebrew Channel's tile: Glasshouse Home has no other.
+# Homebrew Channel's tile: Debloat-TV Home has no other.
 ID=$(sed -n 's/^ *"id": *"\([^"]*\)".*/\1/p' "$SRC/appinfo.json" 2>/dev/null | head -n 1)
 [ -n "$ID" ] || ID=com.tvweb.dashboard
 VER=1.0.0
