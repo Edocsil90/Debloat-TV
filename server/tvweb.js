@@ -24,6 +24,7 @@ var TVWEB_VERSION = '0.159.0';
 var http = require('http');
 var fs = require('fs');
 var toInt = require('./lib/util').toInt;
+var mqttAllow = require('./lib/mqttallow');
 var readTrimmed = require('./lib/util').readTrimmed;
 var readJson = require('./lib/util').readJson;
 var writeJsonAtomic = require('./lib/util').writeJsonAtomic;
@@ -2169,6 +2170,12 @@ function setupHomeAssistant() {
       return;
     }
 
+    // Hardening: only the commands Home Assistant discovery offers (and any
+    // named in config.json's mqtt.allowCommands) fall through to doControl.
+    if (!mqttAllow.allowed(action, CONFIG)) {
+      console.warn('mqtt: command refused (not on the allowlist): ' + action);
+      return;
+    }
     doControl(action, val, function() {
       setTimeout(publishTelemetry, 400);
     });

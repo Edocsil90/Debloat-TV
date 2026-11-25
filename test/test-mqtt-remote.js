@@ -22,7 +22,9 @@ vm.runInNewContext(source.slice(start, end), {
   mqttTopics: { commands: 'test/command/' },
   piccap: { handleMqttCommand: function () { return false; } },
   huesync: { handleMqttCommand: function () { return false; } },
-  console: { log: function () {} },
+  console: { log: function () {}, warn: function () {} },
+  mqttAllow: require('../server/lib/mqttallow'),
+  CONFIG: { mqtt: {} },
   doControl: function (action, value, callback) { keys.push(action + ':' + value); callback({ ok: true }); },
   setTimeout: function (fn, delay) { timers.push(delay); },
   publishTelemetry: function () {}
@@ -40,8 +42,17 @@ assert.deepEqual(keys, ['keyboardText: two words ', 'keyboardKey:enter'], 'typed
 assert.strictEqual(timers.length, 0, 'typing schedules no telemetry read');
 console.log('  ✓ typed text keeps its spaces and schedules no telemetry read');
 
-handler('test/command/launch', 'example.app');
+handler('test/command/volumeStep', 'up');
 assert.strictEqual(timers.length, 1, 'other commands keep their telemetry refresh');
 console.log('  ✓ another command still schedules one');
+
+// Hardening: commands off the allowlist never reach doControl
+keys = [];
+['setNetworkDebuggerAllowed', 'launchUrl', 'setDashboardPort', 'launch'].forEach(function (a) {
+  handler('test/command/' + a, 'on');
+});
+assert.deepEqual(keys, [], 'refused commands reach no control');
+assert.strictEqual(timers.length, 1, 'and schedule nothing');
+console.log('  ✓ commands off the allowlist are refused');
 
 console.log('ALL test-mqtt-remote.js assertions passed!\n');

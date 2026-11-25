@@ -36,6 +36,7 @@
     "topicPrefix": "lgtv",
     "discoveryPrefix": "homeassistant",
     "telemetryIntervalMs": 10000,
+    "allowCommands": [],
     "entities": {
       "controls": true,
       "oled": true,
