@@ -50,7 +50,36 @@ jobs:
       - name: build
         run: python3 scripts/build-ipk.py
 
+      # Hardening (fork): the in-place updater installs this tarball, not the
+      # one GitHub generates for the tag, so what TVs install is what is signed.
+      - name: server tarball
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="glasshouse-$ver/" -o "dist/glasshouse-server-v$ver.tar.gz" HEAD
+
+      # SHA256SUMS over the package and the tarball, signed with the private key
+      # whose public half is in server/lib/updatekey.js. TVs install nothing
+      # without it (server/lib/updater.js, docs/FORK-UPDATES.md).
+      - name: sign
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          [ -n "$UPDATE_SIGNING_KEY" ] || { echo "the UPDATE_SIGNING_KEY secret is not set"; exit 1; }
+          key="$RUNNER_TEMP/update-signing.pem"
+          ( umask 077; printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key" )
+          ( cd dist && sha256sum *.ipk *.tar.gz > SHA256SUMS )
+          openssl dgst -sha256 -sign "$key" dist/SHA256SUMS | base64 -w0 > dist/SHA256SUMS.sig
+          rm -f "$key"
+          # Checked with the key the TVs hold, so a key mismatch fails here, not on a TV.
+          node -e "
+            var fs = require('fs');
+            var u = require('./server/lib/updater');
+            var ok = u.verifySums(fs.readFileSync('dist/SHA256SUMS', 'utf8'), fs.readFileSync('dist/SHA256SUMS.sig', 'utf8'));
+            if (!ok) { console.error('SHA256SUMS.sig does not verify with server/lib/updatekey.js'); process.exit(1); }
+            console.log('signed: ' + Object.keys(ok).join(', '));
+          "
+
       - name: attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.ipk dist/*.manifest.json --clobber
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.ipk dist/*.manifest.json dist/*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig --clobber

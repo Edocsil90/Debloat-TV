@@ -12,16 +12,40 @@ var hashFile = require('./installer').hashFile;
 var probeFetch = fetch.probeFetch;
 var execErr = fetch.execErr;
 
-var UPDATE_REPO = 'rorygallagher2024/glasshouse';
-// The recent releases rather than only the latest, for what each one since
-// the installed version brings.
-var UPDATE_API = 'https://api.github.com/repos/' + UPDATE_REPO + '/releases?per_page=10';
+var crypto = require('crypto');
+var updateKey = require('./updatekey');
+
+/*
+ * Hardening (fork): where updates come from, and who vouches for them.
+ *
+ * Upstream this was a constant naming the original author's repository, so a
+ * fork's TVs updated themselves to the author's code, as root, and the only
+ * check was a sha256 published in that same release. Here:
+ *
+ *   - the source is DEFAULT_UPDATE_REPO below, or "update": { "repo":
+ *     "owner/name" } in config.json (file-only: the settings form and backups
+ *     never write it). With neither, there are no updates at all;
+ *   - every release must carry SHA256SUMS and SHA256SUMS.sig, an RSA-SHA256
+ *     signature (base64) made with the private key whose public half is in
+ *     lib/updatekey.js. The workflow .github/workflows/homebrew-channel.yml
+ *     signs them with the UPDATE_SIGNING_KEY secret. With no public key, or a
+ *     signature that does not check out, nothing is installed;
+ *   - an in-place update installs the release's own server tarball
+ *     (glasshouse-server-v<version>.tar.gz, listed in SHA256SUMS), not the
+ *     tarball GitHub generates for the tag, so what is installed is exactly
+ *     what was signed.
+ *
+ * docs/FORK-UPDATES.md has the steps.
+ */
+var DEFAULT_UPDATE_REPO = '';   // e.g. 'o-teu-utilizador/glasshouse'
+var REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
 var WHATS_NEW_MAX = 5;
-var UPDATE_TARBALL = 'https://codeload.github.com/' + UPDATE_REPO + '/tar.gz/refs/tags/v';
 // The Homebrew Channel package each release carries, and the manifest naming
-// its file and sha256 (.github/workflows/homebrew-channel.yml).
+// its file and sha256 (.github/workflows/homebrew-channel.yml). The app id
+// stays as it is: the TV knows the installed app by it.
 var PACKAGE_ID = 'io.github.rorygallagher2024.lg-webos-dashboard';
-var RELEASE_DOWNLOAD = 'https://github.com/' + UPDATE_REPO + '/releases/download/v';
+var SUMS_FILE = 'SHA256SUMS';
+var SIG_FILE = 'SHA256SUMS.sig';
 var BOOT_HOOK = '/var/lib/webosbrew/init.d/50-tvweb';
 
 var installDir = path.resolve(__dirname, '..');
@@ -68,6 +92,65 @@ function setUpdateState(state, err) {
   UPDATE.state = state;
   UPDATE.error = err || null;
   if (publishUpdateFn) publishUpdateFn();
+}
+
+// The repository updates come from, or null where none is set (or it is malformed).
+function updateRepo() {
+  var r = (config.update && typeof config.update.repo === 'string' && config.update.repo.trim()) || DEFAULT_UPDATE_REPO;
+  r = String(r).trim();
+  return REPO_RE.test(r) ? r : null;
+}
+
+function releasesApi(repo) { return 'https://api.github.com/repos/' + repo + '/releases?per_page=10'; }
+function releaseDownload(repo, ver) { return 'https://github.com/' + repo + '/releases/download/v' + ver + '/'; }
+function serverTarball(ver) { return 'glasshouse-server-v' + ver + '.tar.gz'; }
+
+function noSource() {
+  return msg('srv.update.noSource', 'no update source: set "update": {"repo": "owner/name"} in config.json');
+}
+
+/*
+ * SHA256SUMS as sha256sum writes it ("<hex>  <name>" per line), checked
+ * against its signature with the public key in lib/updatekey.js. Returns
+ * { name: sha256 }, or null where the key is missing or the signature does not
+ * match. Line endings and trailing space are put back to sha256sum's own
+ * before checking, so a text fetch that changed them changes nothing.
+ */
+function verifySums(text, sigB64, pem) {
+  pem = pem === undefined ? updateKey.PUBLIC_KEY : pem;
+  if (!pem || !/BEGIN PUBLIC KEY/.test(pem)) return null;
+  var canon = String(text || '').replace(/\r/g, '').replace(/\s*$/, '') + '\n';
+  var sig = String(sigB64 || '').replace(/\s+/g, '');
+  if (!sig) return null;
+  var good = false;
+  try {
+    var v = crypto.createVerify('RSA-SHA256');
+    v.update(canon, 'utf8');
+    good = v.verify(pem, sig, 'base64');
+  } catch (e) { good = false; }
+  if (!good) return null;
+  var out = {};
+  canon.split('\n').forEach(function (line) {
+    var m = /^([0-9a-f]{64}) [ *]?([A-Za-z0-9._+-]+)$/.exec(line);
+    if (m) out[m[2]] = m[1];
+  });
+  return out;
+}
+
+// The release's signed SHA256SUMS: cb(err, { name: sha256 }).
+function fetchSignedSums(repo, ver, cb) {
+  var base = releaseDownload(repo, ver);
+  probeFetch(base + SUMS_FILE, null, function (err, sums) {
+    if (err) return cb(err);
+    probeFetch(base + SIG_FILE, null, function (err2, sig) {
+      if (err2) return cb(err2);
+      var list = verifySums(sums, sig);
+      if (!list) {
+        return cb(new Error(msg('srv.update.badSignature', 'the release v{version} is not signed with this install\'s update key', { version: ver })));
+      }
+      cb(null, list);
+    });
+  });
 }
 
 function verParts(v) {
@@ -162,9 +245,14 @@ function checkForUpdate(force, cb) {
   // tried again every time someone switches back to it.
   if (typeof force === 'number' && (Date.now() - UPDATE.attempted) < minAge) return cb(null, updateSummary());
 
+  var repo = updateRepo();
+  if (!repo) {
+    setUpdateState('error', noSource());
+    return cb(new Error(noSource()), updateSummary());
+  }
   UPDATE.attempted = Date.now();
   setUpdateState('checking');
-  probeFetch(UPDATE_API, null, function (err, body) {
+  probeFetch(releasesApi(repo), null, function (err, body) {
     if (err) {
       setUpdateState(err.offline ? 'offline' : 'error', err.message);
       return cb(err, updateSummary());
@@ -339,13 +427,14 @@ function installBusy(cb) {
  * app's installer moves the server over and restarts it. Glasshouse is not in
  * the Homebrew Channel's catalog, so nothing else would offer the update.
  */
-function installReleasePackage(ver, done) {
+function installReleasePackage(repo, ver, sums, done) {
   var fail = function (reason) {
     setUpdateState('error', reason);
     console.error('update: ' + reason);
     rmrf(packageStageDir, function () { done({ ok: false, error: reason }); });
   };
-  probeFetch(RELEASE_DOWNLOAD + ver + '/' + PACKAGE_ID + '.manifest.json', null, function (err, body) {
+  var base = releaseDownload(repo, ver);
+  probeFetch(base + PACKAGE_ID + '.manifest.json', null, function (err, body) {
     if (err) return fail(err.message);
     var man = null;
     try { man = JSON.parse(body); } catch (e) {}
@@ -355,11 +444,15 @@ function installReleasePackage(ver, done) {
         !/^[A-Za-z0-9._+-]+\.ipk$/.test(file) || !/^[0-9a-f]{64}$/.test(sha)) {
       return fail(msg('srv.update.badManifest', 'the release v{version} has no usable package manifest', { version: ver }));
     }
+    // The package's hash as the signed list has it, not only as the manifest says.
+    if (sums[file] !== sha) {
+      return fail(msg('srv.update.notSigned', 'the release v{version} does not sign {file}', { version: ver, file: file }));
+    }
     rmrf(packageStageDir, function () {
       try { mkdirp(packageStageDir); } catch (e) { return fail('could not create ' + packageStageDir + ': ' + e.message); }
       var ipk = path.join(packageStageDir, file);
       console.log('update: downloading the v' + ver + ' package');
-      fetch.download(RELEASE_DOWNLOAD + ver + '/' + file, ipk, {}, function (e2) {
+      fetch.download(base + file, ipk, {}, function (e2) {
         if (e2) return fail(e2.message);
         hashFile(ipk, function (e3, got) {
           if (e3) return fail('could not read the download: ' + e3.message);
@@ -393,6 +486,11 @@ function installUpdate(opts, cb) {
   if (!asPackage && fs.existsSync(path.join(installDir, '..', '.git'))) {
     return cb({ ok: false, error: msg('srv.update.gitCheckout', 'this is a git checkout - update it with git, not from here') });
   }
+  var repo = updateRepo();
+  if (!repo) return cb({ ok: false, error: noSource() });
+  if (!updateKey.PUBLIC_KEY) {
+    return cb({ ok: false, error: msg('srv.update.noKey', 'no update key: put your public key in lib/updatekey.js') });
+  }
 
   UPDATE.busy = true;
   var done = function (r) {
@@ -416,13 +514,20 @@ function installUpdate(opts, cb) {
     }
 
     setUpdateState('downloading');
-    if (asPackage) return installReleasePackage(ver, done);
+    fetchSignedSums(repo, ver, function (sumErr, sums) {
+    if (sumErr) return fail(sumErr.message);
+    if (asPackage) return installReleasePackage(repo, ver, sums, done);
+    var tarName = serverTarball(ver);
+    if (!sums[tarName]) return fail(msg('srv.update.notSigned', 'the release v{version} does not sign {file}', { version: ver, file: tarName }));
     rmrf(stageDir, function () {
       try { mkdirp(stageDir); } catch (e) { return fail('could not create ' + stageDir + ': ' + e.message); }
       var gz = path.join(stageDir, 'release.tar.gz');
-      console.log('update: downloading v' + ver);
-      fetch.download(UPDATE_TARBALL + ver, gz, {}, function (e2) {
+      console.log('update: downloading v' + ver + ' from ' + repo);
+      fetch.download(releaseDownload(repo, ver) + tarName, gz, {}, function (e2) {
         if (e2) return fail(e2.message);
+        hashFile(gz, function (eh, gotSha) {
+        if (eh) return fail('could not read the download: ' + eh.message);
+        if (gotSha !== sums[tarName]) return fail(msg('srv.update.badHash', 'the downloaded package does not match the release\'s checksum'));
 
         var gzBuf;
         try { gzBuf = fs.readFileSync(gz); } catch (e) { return fail('could not read the download: ' + e.message); }
@@ -493,8 +598,10 @@ function installUpdate(opts, cb) {
             });
           });
         });
+        }); // hashFile
       });
     });
+    }); // fetchSignedSums
   });
 }
 
@@ -558,6 +665,8 @@ module.exports = {
   scheduleUpdateChecks: scheduleUpdateChecks,
   setAutoCheck: setAutoCheck,
   verNewer: verNewer,
+  verifySums: verifySums,
+  updateRepo: updateRepo,
   readReleases: readReleases,
   releaseSummary: releaseSummary,
   declaredVersion: declaredVersion,

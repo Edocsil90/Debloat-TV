@@ -71,6 +71,7 @@ nav:
       - Hue Sync: huesync.md
   - Advanced & Administration:
       - Security: SECURITY.md
+      - Updates for a fork: FORK-UPDATES.md
       - What it changes on the TV: TV-CHANGES.md
       - What LG's ACR does: ACR.md
       - Network time (NTP): ntp.md

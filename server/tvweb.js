@@ -401,7 +401,13 @@ var CONFIG = {
      * Path to a TLS-capable curl or wget. Normally left blank: the probe looks
      * in the usual places. Set it when a rooted client lives somewhere else.
      */
-    client: ''
+    client: '',
+    /*
+     * Hardening (fork): the GitHub repository ("owner/name") updates come
+     * from, file-only. Empty: lib/updater.js's DEFAULT_UPDATE_REPO, and with
+     * that empty too, no updates. Releases must be signed (lib/updatekey.js).
+     */
+    repo: ''
   }
 };
 

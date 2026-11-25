@@ -68,6 +68,7 @@
   "update": {
     "check": false,
     "intervalHours": 24,
-    "client": ""
+    "client": "",
+    "repo": ""
   }
 }
