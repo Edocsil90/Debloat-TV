@@ -5,6 +5,35 @@ This server has **no authentication by default**, and binds dual-stack to
 your network. Anyone who can reach the port can use every enabled control. On a home LAN that is usually the point; understand
 it before exposing it more widely.
 
+> **Hardening in this fork.** These change what the rest of this page says
+> where they disagree:
+>
+> - **The Host check covers every API route**, not only installs: a request
+>   whose `Host` is not an IP address, `localhost` or a name listed in
+>   `apps.hosts` (file-only) is refused, so a page that rebinds its name to the
+>   TV - in any browser on the network, or in the TV's own - cannot drive the
+>   dashboard. Reach it by address, or list names such as `lgtv.local`.
+> - **Installs need the token from the network.** Every install action (catalog
+>   ones included, since they can be given root), the sideload switch, adding a
+>   catalog and restoring a backup are refused from the network unless the
+>   request carries the token. The TV's own screen still can. `"apps":
+>   {"sideload": true}` written into `config.json` by hand is the one way to let
+>   anyone on the network install; the network can no longer switch it on.
+> - **Sensitive controls need the token from the network:** the web app
+>   debugger switch, updates and rollback, the dashboard port, blocking LG's TV
+>   updates, the NTP server, and the service menu.
+> - **A stored secret stays with its address.** Changing the Home Assistant
+>   URL, or the MQTT broker's host, port or user, or switching TLS or its
+>   certificate check off, needs the token or password typed again; otherwise
+>   the old one would be sent to the new address.
+> - **MQTT commands are held to an allowlist** (`server/lib/mqttallow.js`): the
+>   commands Home Assistant discovery offers. Others are refused and logged;
+>   `"mqtt": {"allowCommands": [...]}` in `config.json` adds more, except a
+>   fixed set (debugger, port, rollback, update blocking, NTP, service menu)
+>   that MQTT can never use.
+> - **Updates come only from this fork, signed.** See
+>   [Updates for a fork](FORK-UPDATES.md).
+
 - **Set a token.** Put `"token": "something-long"` in `config.json` and every
   `/api/` request must carry `?k=something-long` or an
   `Authorization: Bearer something-long` header. Open the dashboard once with
