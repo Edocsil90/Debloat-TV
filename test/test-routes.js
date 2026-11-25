@@ -17,6 +17,8 @@ function createMockReq(opts) {
   req.url = opts.url || '/';
   req.method = opts.method || 'GET';
   req.headers = opts.headers || {};
+  // Every HTTP/1.1 client sends Host; the server now checks it on every API route.
+  if (!('host' in req.headers)) req.headers.host = '127.0.0.1:8080';
   req.connection = { remoteAddress: opts.remoteAddress !== undefined ? opts.remoteAddress : '127.0.0.1' };
   req.destroy = function () { req.destroyed = true; };
   // As http's: Buffers emitted as data are decoded across chunk boundaries once an encoding is set.
@@ -772,6 +774,7 @@ function createMockRes(cb) {
     }
   }
   var base = { allowControl: true, token: '', web: { enabled: false } };
+  var baseTok = { allowControl: true, token: 'tok', web: { enabled: false } };
   var HOST = '192.168.1.131:8080';
 
   // Host check: refused names, accepted literals, localhost and listed names
@@ -809,19 +812,41 @@ function createMockRes(cb) {
   call('POST', '/api/apps/install/confirm', HOST, { jobId: 'j1' }, function (r) { assert.strictEqual(r.statusCode, 403); });
   assert.strictEqual(calls.length, 0);
 
-  // Catalog and install flow
+  // Hardening: with no token set, nothing is installed from the network and
+  // sideloading cannot be switched on from it; the TV's own screen still can.
   setup(base);
-  call('GET', '/api/apps/catalog?force=1', HOST, null, function (r, b) {
+  call('POST', '/api/apps/install/fetch', HOST, { id: pkg.id }, function (r, b) {
+    assert.strictEqual(r.statusCode, 403);
+    assert.ok(/token/.test(b.error), 'the refusal names the token');
+  });
+  call('POST', '/api/apps/install/sideload', HOST, { enabled: true }, function (r) { assert.strictEqual(r.statusCode, 403); });
+  call('POST', '/api/apps/install/confirm', HOST, { jobId: 'j1', elevate: true }, function (r) { assert.strictEqual(r.statusCode, 403); });
+  call('POST', '/api/apps/install/repos', HOST, { action: 'add', url: 'https://github.com/someone/fork' }, function (r) {
+    assert.strictEqual(r.statusCode, 403, 'adding a catalog needs the token');
+  });
+  assert.strictEqual(calls.length, 0, 'a refused install reaches neither repo nor installer');
+  assert.ok(!(currentConf.apps && currentConf.apps.sideload), 'sideloading stays off');
+  call('POST', '/api/apps/install/fetch', HOST, { id: pkg.id }, function (r) {
+    assert.strictEqual(r.statusCode, 200, 'the TV itself may install');
+    calls = [];
+  }, '127.0.0.1');
+  // A configured token that is not presented does not count as one
+  setup(baseTok);
+  call('POST', '/api/apps/install/sideload', HOST, { enabled: true }, function (r) { assert.strictEqual(r.statusCode, 401); });
+
+  // Catalog and install flow (with the token: installs from the network need it)
+  setup(baseTok);
+  call('GET', '/api/apps/catalog?force=1&k=tok', HOST, null, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.apps[0].id, pkg.id);
     assert.deepEqual(calls.pop(), ['catalog', true]);
   });
-  call('GET', '/api/apps/catalog', HOST, null, function () { assert.deepEqual(calls.pop(), ['catalog', false]); });
-  call('GET', '/api/apps/install/status', HOST, null, function (r, b) {
+  call('GET', '/api/apps/catalog?k=tok', HOST, null, function () { assert.deepEqual(calls.pop(), ['catalog', false]); });
+  call('GET', '/api/apps/install/status?k=tok', HOST, null, function (r, b) {
     assert.strictEqual(b.writable, true);
     assert.strictEqual(b.state, 'idle');
   });
-  call('POST', '/api/apps/install/fetch', HOST, { id: pkg.id }, function (r, b) {
+  call('POST', '/api/apps/install/fetch?k=tok', HOST, { id: pkg.id }, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.install.jobId, 'j1');
     var start = calls.pop();
@@ -829,35 +854,35 @@ function createMockRes(cb) {
     assert.strictEqual(start[1].source, 'catalog');
     assert.strictEqual(start[1].pkg.id, pkg.id);
   });
-  call('POST', '/api/apps/install/fetch', HOST, { id: 'nope' }, function (r, b) {
+  call('POST', '/api/apps/install/fetch?k=tok', HOST, { id: 'nope' }, function (r, b) {
     assert.strictEqual(r.statusCode, 400);
     assert.ok(/not in the catalog/.test(b.error));
   });
-  call('POST', '/api/apps/install/fetch', HOST, {}, function (r, b) {
+  call('POST', '/api/apps/install/fetch?k=tok', HOST, {}, function (r, b) {
     assert.strictEqual(r.statusCode, 400);
     assert.ok(/app id is required/.test(b.error));
   });
   calls = [];
-  call('POST', '/api/apps/install/confirm', HOST, { jobId: 'j1', elevate: true, confirmRoot: ['a.service'], replaceStore: 'yes' }, function (r) {
+  call('POST', '/api/apps/install/confirm?k=tok', HOST, { jobId: 'j1', elevate: true, confirmRoot: ['a.service'], replaceStore: 'yes' }, function (r) {
     assert.strictEqual(r.statusCode, 200);
     assert.deepEqual(calls.pop(), ['confirm', { jobId: 'j1', elevate: true, confirmRoot: ['a.service'], replaceStore: false }]);
   });
-  call('POST', '/api/apps/install/cancel', HOST, { jobId: 'j1' }, function (r, b) {
+  call('POST', '/api/apps/install/cancel?k=tok', HOST, { jobId: 'j1' }, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.ok, true);
     assert.deepEqual(calls.pop(), ['cancel', 'j1']);
   });
-  call('POST', '/api/apps/install/fetch', HOST, { id: pkg.id, auto: true }, function (r) {
+  call('POST', '/api/apps/install/fetch?k=tok', HOST, { id: pkg.id, auto: true }, function (r) {
     assert.strictEqual(r.statusCode, 200);
     var start = calls.pop();
     assert.strictEqual(start[1].auto, true);
   });
-  call('POST', '/api/apps/install/sideload', HOST, { enabled: true }, function (r, b) {
+  call('POST', '/api/apps/install/sideload?k=tok', HOST, { enabled: true }, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.ok, true);
     assert.strictEqual(b.sideload, true);
   });
-  call('POST', '/api/apps/install/sideload', HOST, { enabled: false }, function (r, b) {
+  call('POST', '/api/apps/install/sideload?k=tok', HOST, { enabled: false }, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.ok, true);
     assert.strictEqual(b.sideload, false);
@@ -865,46 +890,44 @@ function createMockRes(cb) {
   // Catalogs: added and removed only where a URL install is allowed, read
   // before they are kept, and an install names the one it is from
   var FORK = 'https://raw.githubusercontent.com/someone/fork/HEAD/repo.json';
-  call('POST', '/api/apps/install/repos', HOST, { action: 'add', url: 'https://github.com/someone/fork' }, function (r) {
-    assert.strictEqual(r.statusCode, 403, 'adding a catalog needs what a URL install needs');
-  });
-  setup({ allowControl: true, token: '', web: { enabled: false }, apps: { sideload: true } });
-  call('POST', '/api/apps/install/repos', HOST, { action: 'add', url: 'https://example.com/page' }, function (r, b) {
+  setup({ allowControl: true, token: 'tok', web: { enabled: false }, apps: { sideload: true } });
+  call('POST', '/api/apps/install/repos?k=tok', HOST, { action: 'add', url: 'https://example.com/page' }, function (r, b) {
     assert.strictEqual(r.statusCode, 400);
     assert.ok(/not a package catalog/.test(b.error));
   });
-  call('POST', '/api/apps/install/repos', HOST, { action: 'add', url: 'https://github.com/someone/fork' }, function (r, b) {
+  call('POST', '/api/apps/install/repos?k=tok', HOST, { action: 'add', url: 'https://github.com/someone/fork' }, function (r, b) {
     assert.strictEqual(r.statusCode, 200, JSON.stringify(b));
     assert.deepEqual(b.repos, [FORK]);
     assert.deepEqual(JSON.parse(fs.readFileSync(cfgFile, 'utf8')).apps.repos, [FORK]);
     assert.deepEqual(calls.pop(), ['forget']);
   });
-  call('POST', '/api/apps/install/repos', HOST, { action: 'add', url: 'https://github.com/someone/fork' }, function (r, b) {
+  call('POST', '/api/apps/install/repos?k=tok', HOST, { action: 'add', url: 'https://github.com/someone/fork' }, function (r, b) {
     assert.strictEqual(r.statusCode, 400);
     assert.ok(/already listed/.test(b.error));
   });
-  call('POST', '/api/apps/install/fetch', HOST, { id: pkg.id, repo: FORK }, function (r) {
+  call('POST', '/api/apps/install/fetch?k=tok', HOST, { id: pkg.id, repo: FORK }, function (r) {
     assert.strictEqual(r.statusCode, 200);
     calls.pop();
     assert.deepEqual(calls.pop(), ['find', pkg.id, FORK]);
   });
-  call('POST', '/api/apps/install/repos', HOST, { action: 'remove', url: FORK }, function (r, b) {
+  call('POST', '/api/apps/install/repos?k=tok', HOST, { action: 'remove', url: FORK }, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.deepEqual(b.repos, []);
     assert.deepEqual(JSON.parse(fs.readFileSync(cfgFile, 'utf8')).apps.repos, []);
   });
-  call('POST', '/api/apps/install/repos', HOST, { action: 'remove', url: FORK }, function (r) {
+  call('POST', '/api/apps/install/repos?k=tok', HOST, { action: 'remove', url: FORK }, function (r) {
     assert.strictEqual(r.statusCode, 400);
   });
-  setup(base);
+  setup(baseTok);
   // An installer refusal is reported as an error, not a success
   var realStart = installerStub.start;
   installerStub.start = function (r, cb) { cb('an install is already in progress'); };
-  call('POST', '/api/apps/install/fetch', HOST, { id: pkg.id }, function (r, b) {
+  call('POST', '/api/apps/install/fetch?k=tok', HOST, { id: pkg.id }, function (r, b) {
     assert.strictEqual(r.statusCode, 400);
     assert.strictEqual(b.error, 'an install is already in progress');
   });
   installerStub.start = realStart;
+  setup(base);
   // Wrong method and content type
   call('GET', '/api/apps/install/fetch', HOST, null, function (r) { assert.strictEqual(r.statusCode, 404); });
   var badType = createMockReq({ url: '/api/apps/install/fetch', method: 'POST', headers: { host: HOST, 'content-type': 'text/plain' } });
@@ -939,7 +962,7 @@ function createMockRes(cb) {
   }, '127.0.0.1');
   waiting = false;
 
-  assert.strictEqual(checks, 51, 'every callback ran');
+  assert.strictEqual(checks, 56, 'every callback ran');
   try { fs.unlinkSync(cfgFile); } catch (e) {}
   console.log('  ✓ install routes: Host check, controls switch, catalog, install flow, restart refusal');
 })();
@@ -1131,10 +1154,16 @@ function createMockRes(cb) {
   // The Apps tab's switch opens and closes it, and is saved to config.json
   try { fs.unlinkSync(cfgFile); } catch (e) {}
   init({ allowControl: true, token: '', web: { enabled: false } });
+  // Hardening: from the network, with no token, the switch is refused
   postJson('/api/apps/install/sideload', { enabled: true }, REMOTE, function (r, b) {
+    assert.strictEqual(r.statusCode, 403, 'the network cannot switch sideloading on');
+    assert.ok(/token/.test(b.error));
+  });
+  assert.ok(!fs.existsSync(cfgFile), 'a refused switch writes nothing');
+  postJson('/api/apps/install/sideload', { enabled: true }, '127.0.0.1', function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.sideloadVia, 'config');
-  });
+  }, '127.0.0.1:8080');
   assert.strictEqual(JSON.parse(fs.readFileSync(cfgFile, 'utf8')).apps.sideload, true);
   postJson('/api/apps/install/url', ok, REMOTE, function (r) { assert.strictEqual(r.statusCode, 200, 'the switch opens it'); });
   postJson('/api/apps/install/sideload', { enabled: 'yes' }, REMOTE, function (r, b) { assert.strictEqual(b.sideload, false, 'only boolean true turns it on'); });

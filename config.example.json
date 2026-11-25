@@ -8,6 +8,10 @@
   "allowPower": true,
   "token": "",
   "allowOnWebos10": false,
+  "apps": {
+    "sideload": false,
+    "hosts": []
+  },
   "allowTileHiding": false,
   "pointer": {
     "enabled": true,

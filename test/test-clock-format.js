@@ -47,7 +47,7 @@ function createMockReq(url, remoteAddress) {
   var req = new events.EventEmitter();
   req.url = url;
   req.method = 'GET';
-  req.headers = {};
+  req.headers = { host: '127.0.0.1:8080' };
   req.connection = { remoteAddress: remoteAddress || '127.0.0.1' };
   return req;
 }

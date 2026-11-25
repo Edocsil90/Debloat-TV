@@ -1113,7 +1113,8 @@ function appsChanged() {
 
 pointer.init({ luna: luna, hasService: lunaTransport.hasService, config: CONFIG,
   onActivity: function () { screensavers.pointerUsed(); },
-  authed: function (req) { return routes.authed(url.parse(req.url || '/', true).query, req); } });
+  // The Host check too: a rebinding page must not reach the pointer socket either.
+  authed: function (req) { return routes.hostAllowed(req) && routes.authed(url.parse(req.url || '/', true).query, req); } });
 routes.init({
   config: CONFIG,
   audioLevels: audioLevels,

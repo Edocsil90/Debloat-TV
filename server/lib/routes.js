@@ -348,6 +348,35 @@ function validateSettings(j) {
   return { errors: e, value: out };
 }
 
+/*
+ * Hardening: a saved secret goes only to where it was given for. The browser
+ * never gets the MQTT password or the Home Assistant token back, so a form
+ * that leaves them out means "unchanged" - which, with a new address, would
+ * hand the old secret to whoever is at the new one (or let it cross in clear
+ * once TLS or its certificate check is switched off). Such a change has to
+ * carry the secret again. `v` is a validateSettings / validateHaSettings value.
+ * Returns an error message, or null.
+ */
+function secretsKeepTheirDestination(v) {
+  var need = msg('srv.secretAgain', 'enter the password or token again when changing where it is sent');
+  var haNew = v && v.homeAssistant, curHa = config.homeAssistant || {};
+  if (haNew && curHa.token && haNew.token === undefined) {
+    var urlMoved = haNew.url !== undefined && haNew.url !== String(curHa.url || '').replace(/\/+$/, '');
+    var haCheckOff = haNew.tlsRejectUnauthorized === false && curHa.tlsRejectUnauthorized !== false;
+    if (urlMoved || haCheckOff) return need;
+  }
+  var m = v && v.mqtt, cur = config.mqtt || {};
+  if (m && cur.password && m.password === undefined) {
+    var curPort = cur.port === undefined ? null : cur.port;
+    var moved = m.host !== String(cur.host || '') || m.port !== curPort ||
+      m.username !== String(cur.username || '');
+    var clearer = (!!cur.tls && !m.tls) ||
+      (!!cur.tls && m.tls && cur.tlsRejectUnauthorized !== false && m.tlsRejectUnauthorized === false);
+    if (moved || clearer) return need;
+  }
+  return null;
+}
+
 function validateHaSettings(haObj) {
   var errors = [];
   var out = {};
@@ -837,13 +866,56 @@ function tokenMatches(given) {
   return diff === 0;
 }
 
-function authed(q, req) {
-  if (!config.token) return true;
+/*
+ * Whether this request carries the configured token, as opposed to merely
+ * being let in (no token set, or a request from the TV itself). False with no
+ * token configured.
+ */
+function tokenPresented(q, req) {
+  if (!config.token) return false;
   // RFC 7235 makes the scheme case-insensitive. Any other Authorization
   // header is ignored, so it neither allows nor refuses a valid ?k=.
   var bearer = /^Bearer\s+(\S+)$/i.exec((req && req.headers && req.headers.authorization) || '');
   if (bearer && tokenMatches(bearer[1])) return true;
-  if (q && tokenMatches(q.k)) return true;
+  return !!(q && tokenMatches(q.k));
+}
+
+/*
+ * Hardening: switches that widen who can run code on the TV, or take away
+ * its protection, need more than reaching the port. From the network they
+ * need the token itself, so on an install without one they are file-only;
+ * the TV's own screen (loopback, which the Host check keeps rebinding pages
+ * off) can still use them.
+ */
+function strongAuth(q, req) {
+  return tokenPresented(q, req) || fromTV(req);
+}
+
+// Installs: strongAuth, or the owner's own opt-in for the whole network in config.json.
+function installAllowed(q, req) {
+  return strongAuth(q, req) || !!(config.apps && config.apps.sideload === true);
+}
+
+function refuseStrong(res) {
+  return send(res, 403, JSON.stringify({
+    ok: false,
+    error: msg('srv.needsToken', 'this setting needs the token: set "token" in config.json and open the dashboard with it, or change it in config.json')
+  }));
+}
+
+// Control actions held to strongAuth (see above).
+var SENSITIVE_ACTIONS = {
+  setNetworkDebuggerAllowed: true,   // DevTools on 9998 runs code in root-backed apps
+  update: true, updateRollback: true, // replaces the server's own code
+  setDashboardPort: true,
+  blockTvUpdates: true,              // keeps LG's security fixes off the TV
+  setNtpServer: true, setNtpEnabled: true, // the clock decides which certificates are valid
+  serviceMenuOpen: true, serviceMenuPin: true, serviceMenuLock: true // factory settings
+};
+
+function authed(q, req) {
+  if (!config.token) return true;
+  if (tokenPresented(q, req)) return true;
   // The on-TV dashboard app fetches from localhost and has no way to carry a
   // token (there is no login prompt on a TV remote).  A process on the TV
   // already has root, so the token adds nothing for local requests.
@@ -955,9 +1027,24 @@ function isInstallRoute(pathname) {
   return pathname === '/api/apps/catalog' || pathname.indexOf('/api/apps/install/') === 0;
 }
 
-// A custom launcher runs as LG's Home app, so putting one in place is guarded as an install is.
+/*
+ * Hardening: every API route, not only installs, is held to the Host check.
+ * Without it a page on any site, opened in any browser on the LAN (or in the
+ * TV's own browser), could rebind its name to the TV and drive /api/control,
+ * /api/settings or /api/ha/save as if it were the dashboard - with no token
+ * set, or through the loopback exemption when one is. A name such as
+ * lgtv.local must now be listed in apps.hosts (config.json, file-only).
+ */
 function needsAllowedHost(pathname) {
-  return isInstallRoute(pathname) || pathname.indexOf('/api/home/launcher') === 0;
+  return pathname.indexOf('/api/') === 0 ||
+    pathname === '/home/launcher' || pathname.indexOf('/home/launcher/') === 0;
+}
+
+function refuseHost(res) {
+  return send(res, 403, JSON.stringify({
+    ok: false,
+    error: msg('srv.hostRefused', 'this address is not allowed; add the name to apps.hosts in config.json, or use the TV\'s IP address')
+  }));
 }
 
 function installError(res, text, status) {
@@ -979,7 +1066,8 @@ function installReply(res) {
  */
 function sideloadVia(req) {
   if (config.apps && config.apps.sideload === true) return 'config';
-  if (config.token) return 'token';
+  // The token itself on this request, not just one configured somewhere.
+  if (tokenPresented(parseUrl(req.url || '/').query, req)) return 'token';
   if (fromTV(req)) return 'tv';
   return null;
 }
@@ -1084,6 +1172,18 @@ function handleInstallRoute(req, res, u, pathname) {
     return send(res, 200, JSON.stringify(st));
   }
   if (req.method !== 'POST') return send(res, 404, JSON.stringify({ ok: false, error: 'not found' }));
+
+  /*
+   * Hardening: a package install can end with services running as root,
+   * catalog ones included, so every install action other than cancelling one
+   * needs the token from the network (or the TV's own screen) - unless the
+   * owner wrote apps.sideload into config.json, which the network can no
+   * longer switch on.
+   */
+  if (pathname !== '/api/apps/install/cancel' && !installAllowed(u.query, req)) {
+    return installError(res, msg('srv.install.needsToken',
+      'installing apps from the network needs the token: set "token" in config.json and open the dashboard with it, use the TV itself, or set "apps": {"sideload": true} in config.json to let anyone on the network install'), 403);
+  }
 
   if (pathname === '/api/apps/install/fetch') {
     return readJsonBody(req, res, function (body) {
@@ -1685,6 +1785,7 @@ function handleRequest(req, res) {
 
   // A custom launcher (lib/home-launcher), for the TV, or with the token: it may hold the owner's own addresses or keys.
   if ((pathname === '/home/launcher' || pathname.indexOf('/home/launcher/') === 0) && homeLauncherModule) {
+    if (!hostAllowed(req)) return refuseHost(res);
     if (!authed(u.query, req)) return send(res, 401, JSON.stringify({ ok: false, error: 'unauthorised' }));
     if (pathname === '/home/launcher') {
       res.writeHead(301, { 'Location': '/home/launcher/' });
@@ -1766,12 +1867,7 @@ function handleRequest(req, res) {
     });
   }
 
-  if (needsAllowedHost(pathname) && !hostAllowed(req)) {
-    return send(res, 403, JSON.stringify({
-      ok: false,
-      error: msg('srv.install.hostRefused', 'this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV\'s IP address')
-    }));
-  }
+  if (needsAllowedHost(pathname) && !hostAllowed(req)) return refuseHost(res);
 
   if (pathname.indexOf('/api/') === 0 && !authed(u.query, req)) {
     return send(res, 401, JSON.stringify({ ok: false, error: 'bad or missing token' }));
@@ -2076,6 +2172,8 @@ function handleRequest(req, res) {
       if (haSaved.errors.length) {
         return send(res, 400, JSON.stringify({ ok: false, error: haSaved.errors.join('; ') }));
       }
+      var haSecretErr = secretsKeepTheirDestination({ homeAssistant: haSaved.value });
+      if (haSecretErr) return send(res, 400, JSON.stringify({ ok: false, error: haSecretErr }));
       if (installBusyRefusal(res)) return;
       writeSettings({ homeAssistant: haSaved.value }, function (err) {
         if (err) {
@@ -2853,6 +2951,9 @@ function handleRequest(req, res) {
    * dashboard's settings is: controls on, JSON, and from this origin.
    */
   if (pathname === '/api/backup' && req.method === 'POST' && backupModule) {
+    // Hardening: a backup can point syslog (redaction off) and NTP at another
+    // server, so restoring one needs the token from the network.
+    if (!strongAuth(u.query, req)) return refuseStrong(res);
     if (!config.allowControl) {
       return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
     }
@@ -2909,6 +3010,8 @@ function handleRequest(req, res) {
       if (v.errors.length) {
         return send(res, 400, JSON.stringify({ ok: false, error: v.errors.join('; ') }));
       }
+      var secretErr = secretsKeepTheirDestination(v.value);
+      if (secretErr) return send(res, 400, JSON.stringify({ ok: false, error: secretErr }));
       if (installBusyRefusal(res)) return;
       writeSettings(v.value, function (err) {
         if (err) {
@@ -2951,6 +3054,7 @@ function handleRequest(req, res) {
       if (!j || typeof j !== 'object') {
         return send(res, 400, JSON.stringify({ ok: false, error: 'malformed JSON' }));
       }
+      if (SENSITIVE_ACTIONS.hasOwnProperty(String(j.action)) && !strongAuth(u.query, req)) return refuseStrong(res);
       doControl(j.action, j.value, function (r) { send(res, 200, JSON.stringify(r)); });
     });
     return;
@@ -3029,6 +3133,7 @@ function init(opts) {
     authed: authed,
     fromTV: fromTV,
     validateSettings: validateSettings,
+    secretsKeepTheirDestination: secretsKeepTheirDestination,
     writeSettings: writeSettings,
     readConfigFile: readConfigFile,
     localAddress4: localAddress4,
@@ -3049,8 +3154,11 @@ module.exports = {
   send: send,
   readJsonBody: readJsonBody,
   authed: authed,
+  tokenPresented: tokenPresented,
+  hostAllowed: hostAllowed,
   fromTV: fromTV,
   validateSettings: validateSettings,
+  secretsKeepTheirDestination: secretsKeepTheirDestination,
   writeSettings: writeSettings,
   readConfigFile: readConfigFile,
   setNetworkAccess: setNetworkAccess,

@@ -17,6 +17,7 @@ function createMockReq(url, headers) {
   req.url = url;
   req.method = 'GET';
   req.headers = headers || {};
+  if (!req.headers.host) req.headers.host = '192.168.1.20:8080';
   req.connection = { remoteAddress: '192.168.1.50' };
   return req;
 }

@@ -2501,7 +2501,6 @@
  "srv.install.expired": {"from": "the preview expired; start the install again", "text": "förhandsvisningen har gått ut; starta installationen igen"},
  "srv.install.failed": {"from": "the install failed: {error}", "text": "installationen misslyckades: {error}"},
  "srv.install.hashMismatch": {"from": "the download does not match its sha256 hash", "text": "nedladdningen matchar inte sin sha256-hash"},
- "srv.install.hostRefused": {"from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address", "text": "den här adressen får inte installera appar; lägg till namnet i apps.hosts i config.json, eller använd TV:ns IP-adress"},
  "srv.install.id.exists": {"from": "{id} is already part of the TV system", "text": "{id} är redan en del av TV:ns system"},
  "srv.install.id.prefix": {"from": "{id} does not begin with the package name {package}", "text": "{id} börjar inte med paketnamnet {package}"},
  "srv.install.id.protected": {"from": "{id} belongs to the TV system and cannot be installed", "text": "{id} tillhör TV:ns system och kan inte installeras"},

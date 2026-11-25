@@ -1599,7 +1599,6 @@
  "srv.install.expired": {"text": "a pré-visualização expirou; inicie a instalação de novo", "from": "the preview expired; start the install again"},
  "srv.install.failed": {"text": "a instalação falhou: {error}", "from": "the install failed: {error}"},
  "srv.install.hashMismatch": {"text": "o download não corresponde ao hash sha256", "from": "the download does not match its sha256 hash"},
- "srv.install.hostRefused": {"text": "este endereço não tem permissão para instalar apps; adicione o nome a apps.hosts no config.json ou use o endereço IP da TV", "from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address"},
  "srv.install.id.exists": {"text": "{id} já faz parte do sistema da TV", "from": "{id} is already part of the TV system"},
  "srv.install.id.prefix": {"text": "{id} não começa com o nome do pacote {package}", "from": "{id} does not begin with the package name {package}"},
  "srv.install.id.protected": {"text": "{id} pertence ao sistema da TV e não pode ser instalado", "from": "{id} belongs to the TV system and cannot be installed"},

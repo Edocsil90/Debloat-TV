@@ -108,7 +108,7 @@ function request(method, authenticated) {
   var req = new events.EventEmitter();
   req.method = method;
   req.url = '/api/picture/export';
-  req.headers = authenticated ? { authorization: 'Bearer test-picture-token' } : {};
+  req.headers = authenticated ? { authorization: 'Bearer test-picture-token', host: '192.168.1.20:8080' } : { host: '192.168.1.20:8080' };
   req.connection = { remoteAddress: '198.51.100.2' };
   var result;
   routes.handleRequest(req, {

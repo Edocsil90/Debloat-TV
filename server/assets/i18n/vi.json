@@ -2454,7 +2454,6 @@
  "srv.install.expired": {"text": "bản xem trước đã hết hạn; hãy bắt đầu cài đặt lại", "from": "the preview expired; start the install again"},
  "srv.install.failed": {"text": "cài đặt thất bại: {error}", "from": "the install failed: {error}"},
  "srv.install.hashMismatch": {"text": "tệp tải xuống không khớp với mã băm sha256", "from": "the download does not match its sha256 hash"},
- "srv.install.hostRefused": {"text": "địa chỉ này không được phép cài đặt ứng dụng; hãy thêm tên máy chủ vào apps.hosts trong config.json hoặc dùng địa chỉ IP của TV", "from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address"},
  "srv.install.id.exists": {"text": "{id} đã là một phần của hệ thống TV", "from": "{id} is already part of the TV system"},
  "srv.install.id.prefix": {"text": "{id} không bắt đầu bằng tên gói {package}", "from": "{id} does not begin with the package name {package}"},
  "srv.install.id.protected": {"text": "{id} thuộc về hệ thống TV nên không thể cài đặt", "from": "{id} belongs to the TV system and cannot be installed"},

@@ -161,7 +161,7 @@ console.log('  ✓ the capture service is found without a capture, and a TV with
   controls.init({ config: config, writeSettings: routes.writeSettings, updateSummary: routes.updateSummary });
   function get(url, cb) {
     var req = new events.EventEmitter();
-    req.url = url; req.method = 'GET'; req.headers = {}; req.connection = { remoteAddress: '192.168.1.50' };
+    req.url = url; req.method = 'GET'; req.headers = { host: '192.168.1.20:8080' }; req.connection = { remoteAddress: '192.168.1.50' };
     var res = { writeHead: function (code) { res.statusCode = code; }, end: function (body) { cb(JSON.parse(body)); } };
     routes.handleRequest(req, res);
   }

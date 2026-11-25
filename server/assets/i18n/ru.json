@@ -1241,7 +1241,6 @@
  "srv.install.expired": {"text": "предпросмотр устарел; начните установку заново", "from": "the preview expired; start the install again"},
  "srv.install.failed": {"text": "установка не удалась: {error}", "from": "the install failed: {error}"},
  "srv.install.hashMismatch": {"text": "загруженный файл не совпадает с хешем sha256", "from": "the download does not match its sha256 hash"},
- "srv.install.hostRefused": {"text": "с этого адреса устанавливать приложения нельзя; добавьте имя в apps.hosts в config.json или используйте IP-адрес телевизора", "from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address"},
  "srv.install.id.exists": {"text": "{id} уже входит в систему телевизора", "from": "{id} is already part of the TV system"},
  "srv.install.id.prefix": {"text": "{id} не начинается с имени пакета {package}", "from": "{id} does not begin with the package name {package}"},
  "srv.install.id.protected": {"text": "{id} относится к системе телевизора, его нельзя установить", "from": "{id} belongs to the TV system and cannot be installed"},

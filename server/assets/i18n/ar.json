@@ -1354,7 +1354,6 @@
  "srv.install.expired": {"text": "انتهت صلاحية المعاينة؛ ابدأ عملية التثبيت من جديد", "from": "the preview expired; start the install again"},
  "srv.install.failed": {"text": "فشل التثبيت: {error}", "from": "the install failed: {error}"},
  "srv.install.hashMismatch": {"text": "الملف المنزّل لا يطابق بصمة sha256 الخاصة به", "from": "the download does not match its sha256 hash"},
- "srv.install.hostRefused": {"text": "غير مسموح لهذا العنوان بتثبيت التطبيقات؛ أضف الاسم إلى apps.hosts في config.json أو استخدم عنوان IP الخاص بالتلفاز", "from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address"},
  "srv.install.id.exists": {"text": "المعرّف {id} جزء أساسي من نظام التلفاز بالفعل", "from": "{id} is already part of the TV system"},
  "srv.install.id.prefix": {"text": "المعرّف {id} لا يبدأ باسم الحزمة {package}", "from": "{id} does not begin with the package name {package}"},
  "srv.install.id.protected": {"text": "المعرّف {id} يخص نظام التلفاز ولا يمكن تثبيته", "from": "{id} belongs to the TV system and cannot be installed"},

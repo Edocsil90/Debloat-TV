@@ -190,7 +190,7 @@ function readNow(appId) {
     var req = new events.EventEmitter();
     req.url = '/api/game/fps';
     req.method = 'GET';
-    req.headers = {};
+    req.headers = { host: '127.0.0.1:8080' };
     req.connection = { remoteAddress: '127.0.0.1' };
     var res = {
       setHeader: function () {},

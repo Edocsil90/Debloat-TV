@@ -1353,7 +1353,6 @@
  "srv.install.expired": {"text": "a pré-visualização expirou; inicie novamente a instalação", "from": "the preview expired; start the install again"},
  "srv.install.failed": {"text": "a instalação falhou: {error}", "from": "the install failed: {error}"},
  "srv.install.hashMismatch": {"text": "a transferência não corresponde ao seu hash sha256", "from": "the download does not match its sha256 hash"},
- "srv.install.hostRefused": {"text": "este endereço não tem permissão para instalar aplicações; adicione o nome a apps.hosts no config.json, ou use o endereço IP da TV", "from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address"},
  "srv.install.id.exists": {"text": "{id} já faz parte do sistema da TV", "from": "{id} is already part of the TV system"},
  "srv.install.id.prefix": {"text": "{id} não começa pelo nome do pacote {package}", "from": "{id} does not begin with the package name {package}"},
  "srv.install.id.protected": {"text": "{id} pertence ao sistema da TV e não pode ser instalado", "from": "{id} belongs to the TV system and cannot be installed"},
@@ -3878,5 +3877,13 @@
  "apps.running.summaryMb": {"text": "{n} aplicações · {mb} MB", "from": "{n} apps · {mb} MB"},
  "apps.running.summaryOneMb": {"text": "1 aplicação · {mb} MB", "from": "1 app · {mb} MB"},
  "apps.running.title": {"text": "Aplicações em memória", "from": "Apps in memory"},
- "ha.verify.desc": {"text": "Desative para um certificado autoassinado ou um endereço HTTPS acedido por IP local.", "from": "Turn off for a self-signed certificate or an HTTPS address reached by LAN IP."}
+ "ha.verify.desc": {"text": "Desative para um certificado autoassinado ou um endereço HTTPS acedido por IP local.", "from": "Turn off for a self-signed certificate or an HTTPS address reached by LAN IP."},
+ "srv.hostRefused": {"text": "este endereço não é permitido; adicione o nome a apps.hosts no config.json, ou use o endereço IP da TV", "from": "this address is not allowed; add the name to apps.hosts in config.json, or use the TV's IP address"},
+ "srv.needsToken": {"text": "esta definição precisa do token: defina \"token\" no config.json e abra o painel com ele, ou altere-a no config.json", "from": "this setting needs the token: set \"token\" in config.json and open the dashboard with it, or change it in config.json"},
+ "srv.install.needsToken": {"text": "instalar aplicações a partir da rede precisa do token: defina \"token\" no config.json e abra o painel com ele, use a própria TV, ou defina \"apps\": {\"sideload\": true} no config.json para deixar qualquer pessoa na rede instalar", "from": "installing apps from the network needs the token: set \"token\" in config.json and open the dashboard with it, use the TV itself, or set \"apps\": {\"sideload\": true} in config.json to let anyone on the network install"},
+ "srv.secretAgain": {"text": "introduza de novo a palavra-passe ou o token ao mudar o destino para onde é enviado", "from": "enter the password or token again when changing where it is sent"},
+ "srv.update.noSource": {"text": "sem origem de atualizações: defina \"update\": {\"repo\": \"dono/nome\"} no config.json", "from": "no update source: set \"update\": {\"repo\": \"owner/name\"} in config.json"},
+ "srv.update.badSignature": {"text": "a versão v{version} não está assinada com a chave de atualização desta instalação", "from": "the release v{version} is not signed with this install's update key"},
+ "srv.update.notSigned": {"text": "a versão v{version} não assina {file}", "from": "the release v{version} does not sign {file}"},
+ "srv.update.noKey": {"text": "sem chave de atualização: coloque a sua chave pública em lib/updatekey.js", "from": "no update key: put your public key in lib/updatekey.js"}
 }

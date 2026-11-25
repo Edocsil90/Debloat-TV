@@ -1241,7 +1241,6 @@
  "srv.install.expired": {"text": "az előnézet lejárt; indítsa újra a telepítést", "from": "the preview expired; start the install again"},
  "srv.install.failed": {"text": "a telepítés sikertelen: {error}", "from": "the install failed: {error}"},
  "srv.install.hashMismatch": {"text": "a letöltött fájl sha256 ellenőrzőösszege nem egyezik a megadott értékkel", "from": "the download does not match its sha256 hash"},
- "srv.install.hostRefused": {"text": "erről a címről nem engedélyezett alkalmazásokat telepíteni; adja hozzá a nevet az apps.hosts listához a config.json fájlban, vagy használja a TV IP-címét", "from": "this address is not allowed to install apps; add the name to apps.hosts in config.json, or use the TV's IP address"},
  "srv.install.id.exists": {"text": "{id} már a TV rendszerének része", "from": "{id} is already part of the TV system"},
  "srv.install.id.prefix": {"text": "{id} nem a(z) {package} csomagnévvel kezdődik", "from": "{id} does not begin with the package name {package}"},
  "srv.install.id.protected": {"text": "{id} a TV rendszeréhez tartozik, és nem telepíthető", "from": "{id} belongs to the TV system and cannot be installed"},
