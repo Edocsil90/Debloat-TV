@@ -37,7 +37,7 @@ var updateKey = require('./updatekey');
  *
  * docs/FORK-UPDATES.md has the steps.
  */
-var DEFAULT_UPDATE_REPO = '';   // e.g. 'o-teu-utilizador/glasshouse'
+var DEFAULT_UPDATE_REPO = 'Edocsil90/Debloat-TV';
 var REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
 var WHATS_NEW_MAX = 5;
 // The Homebrew Channel package each release carries, and the manifest naming

@@ -187,18 +187,20 @@ function expect(code, msgText) {
 // 6. Updates: the fork's repository, signed releases
 (function testUpdater() {
   updater.init({ config: { update: {} }, version: '1.0.0', installDir: os.tmpdir() });
-  assert.strictEqual(updater.updateRepo(), null, 'no repository, no updates');
+  assert.strictEqual(updater.updateRepo(), 'Edocsil90/Debloat-TV', 'none configured: this fork');
   updater.init({ config: { update: { repo: 'me/glasshouse' } }, version: '1.0.0', installDir: os.tmpdir() });
   assert.strictEqual(updater.updateRepo(), 'me/glasshouse');
   ['me', 'me/../x/y', 'https://github.com/me/x', 'me/x y', '-me/x'].forEach(function (r) {
     updater.init({ config: { update: { repo: r } }, version: '1.0.0', installDir: os.tmpdir() });
     assert.strictEqual(updater.updateRepo(), null, 'malformed repo ' + r);
   });
-  updater.init({ config: { update: {} }, version: '1.0.0', installDir: os.tmpdir() });
+  updater.init({ config: { update: { repo: 'not a repo' } }, version: '1.0.0', installDir: os.tmpdir() });
   var refused = 0;
   updater.installUpdate(function (r) { refused++; assert.strictEqual(r.ok, false); assert.ok(/update source/.test(r.error)); });
   updater.checkForUpdate(true, function (err) { refused++; assert.ok(err && /update source/.test(err.message)); });
-  assert.strictEqual(refused, 2, 'refused at once, without reaching GitHub');
+  updater.init({ config: { update: {} }, version: '1.0.0', installDir: os.tmpdir() });
+  updater.installUpdate(function (r) { refused++; assert.strictEqual(r.ok, false); assert.ok(/update key/.test(r.error), 'no key, no install'); });
+  assert.strictEqual(refused, 3, 'refused at once, without reaching GitHub');
 
   if (typeof crypto.generateKeyPairSync !== 'function') return console.log('  - signature checks skipped (no generateKeyPairSync)');
   var pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });

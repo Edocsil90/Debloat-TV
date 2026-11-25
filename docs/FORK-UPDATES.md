@@ -41,12 +41,17 @@ TVs without the private key.
    holding the old public key then have to be updated by hand once, with
    `deploy.sh`.
 
-4. **Name your repository**, either in the code (`DEFAULT_UPDATE_REPO` in
-   `server/lib/updater.js`) or per TV in `config.json`, which is file-only:
+4. **The repository** is `Edocsil90/Debloat-TV`, set as `DEFAULT_UPDATE_REPO`
+   in `server/lib/updater.js`. A TV can be pointed elsewhere in its
+   `config.json`, which is file-only:
 
     ```json
-    "update": { "check": true, "repo": "your-user/glasshouse" }
+    "update": { "check": true, "repo": "Edocsil90/Debloat-TV" }
     ```
+
+   The TV asks GitHub without signing in, so updates work only once the
+   repository is **public**. While it is private, install and update from
+   your computer with `server/deploy.sh`.
 
 5. **Install your fork on the TV once by hand** (`server/deploy.sh <tv-ip>`),
    so the TV holds your updater and your key. From then on it can update

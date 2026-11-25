@@ -2,6 +2,28 @@
 
 # Glasshouse
 
+> [!IMPORTANT]
+>
+> **Debloat-TV is a hardened fork of
+> [Glasshouse](https://github.com/rorygallagher2024/glasshouse)** (MIT, by
+> its original author), taken at
+> [`8fcf08c`](https://github.com/rorygallagher2024/glasshouse/commit/8fcf08cf)
+> after a security review. What it changes:
+>
+> - every API route checks the `Host` header, against DNS rebinding;
+> - installs, the sideload and web app debugger switches, updates, backup
+>   restores and the service menu need the token from the network;
+> - the Home Assistant token and the MQTT password are never sent to a new
+>   address unless typed again;
+> - MQTT commands are held to an allowlist;
+> - updates come only from this repository, and only releases signed with its
+>   key.
+>
+> Details: [Security, hardening in this fork](docs/SECURITY.md) and
+> [Updates for a fork](docs/FORK-UPDATES.md). Upstream links below (issues,
+> the documentation site, the companion app) still point at the original
+> project.
+
 **Own the glass.** A dashboard, privacy controls and Home Assistant bridge for rooted LG webOS TVs.
 
 > [!NOTE]
