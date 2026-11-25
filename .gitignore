@@ -13,3 +13,10 @@ site/
 
 # nix-direnv's dev shell cache.
 /.direnv/
+
+# Fork: never commit a TV's config (broker password, HA token, dashboard
+# token) or the update signing key (docs/FORK-UPDATES.md).
+/config.json
+config.local.json
+update-signing*.pem
+*.key
