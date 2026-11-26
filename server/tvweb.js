@@ -513,6 +513,14 @@ loadConfig();
   } catch (e) {}
 })();
 
+// Hardening (fork): a server with no token makes one (lib/tokengen.js).
+(function ensureDashboardToken() {
+  var made = require('./lib/tokengen').ensureToken(CONFIG, CONFIG_FILE, readJson, writeJsonAtomic);
+  if (made === 'made') console.log('config: made an access token for the dashboard; it is in ' + CONFIG_FILE + ' and in the TV app\'s QR code');
+  else if (made === 'unsaved') console.warn('config: no access token, and none could be saved to ' + CONFIG_FILE);
+  else if (made === 'optedOut') console.warn('config: allowNoToken is set, so anyone on the network can use the dashboard');
+})();
+
 /*
  * Command-line overrides, applied after the config file so they always win.
  * Mainly so a second instance can be run alongside the live one for preview

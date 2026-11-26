@@ -96,7 +96,8 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
     | :--- | :--- | :--- |
     | `port` | `8080` | Port for the web dashboard and REST API. Also set under Server → Advanced → Dashboard port; the port after it (`port + 1`) and the one after that (`port + 2`) serve the phone handoff and the icons. |
     | `host` | `"::"` | Bind address. `"::"` listens dual-stack (IPv4 and IPv6), `"0.0.0.0"` listens on all IPv4 interfaces, and `"127.0.0.1"` keeps the dashboard private to the TV only. |
-    | `token` | `""` | Optional access token. When set, every web dashboard visit and API request requires `?k=<token>`. The TV app automatically embeds this token into its phone pairing QR code. |
+    | `token` | made on first start | Access token. Every web dashboard visit and API request requires `?k=<token>`. With none set, the server makes one on first start and writes it here; `deploy.sh` prints the link with it, and the TV app embeds it into its phone pairing QR code. |
+    | `allowNoToken` | `false` | `true` keeps a dashboard with no token, open to anyone on the network. |
     | `allowControl` | `true` | When `false`, disables remote TV controls (volume, inputs, screen on/off, app launch, toast). |
     | `allowPower` | `true` | When `false`, hides and refuses power off, power on, and reboot actions. |
     | `mqtt.enabled` | `false` | Enables the Home Assistant MQTT bridge. |

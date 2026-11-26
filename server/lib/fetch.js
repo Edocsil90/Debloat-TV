@@ -215,8 +215,27 @@ function fileEmpty(file) {
  * Tries each client in turn until one reaches the server. Returns a handle
  * whose cancel() kills the running client and ends with err.cancelled.
  */
+/*
+ * Hardening (fork): BusyBox wget does not check certificates, so over https it
+ * is not offered as a fallback where a curl is there to use: a network that
+ * made curl fail could otherwise get a package, manifest or catalog fetched
+ * with no check at all. A TV with no curl keeps wget, as nothing better runs.
+ */
+function verifiedClients(url, list) {
+  if (!/^https:\/\//i.test(url)) return list;
+  var curls = list.filter(function (bin) { return !isWget(bin); });
+  for (var i = 0; i < curls.length; i++) {
+    if (existsQuiet(curls[i])) return curls;
+  }
+  return list;
+}
+
+function existsQuiet(file) {
+  try { return fs.existsSync(file); } catch (e) { return false; }
+}
+
 function run(url, outFile, mode, opts, cb) {
-  var list = clientList();
+  var list = verifiedClients(url, clientList());
   var big = mode === 'big';
   var host = hostOf(url);
   var github = isGithub(url);
@@ -400,6 +419,7 @@ function getJson(url, cb) {
 }
 
 module.exports = {
+  verifiedClients: verifiedClients,
   init: init,
   client: client,
   clientDirs: function () { return clientDirs; },

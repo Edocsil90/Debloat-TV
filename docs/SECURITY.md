@@ -8,6 +8,10 @@ it before exposing it more widely.
 > **Hardening in this fork.** These change what the rest of this page says
 > where they disagree:
 >
+> - **There is always a token.** A server with none makes one on first start
+>   and writes it into `config.json`; `deploy.sh` prints the link with it and
+>   the TV app's QR code carries it. `"allowNoToken": true` keeps the old
+>   open dashboard.
 > - **The Host check covers every API route**, not only installs: a request
 >   whose `Host` is not an IP address, `localhost` or a name listed in
 >   `apps.hosts` (file-only) is refused, so a page that rebinds its name to the

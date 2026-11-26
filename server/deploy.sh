@@ -106,7 +106,7 @@ assets/screensavers/vitals/saver.json assets/screensavers/music-highway/main.qml
 assets/screensavers/music-highway/saver.json assets/screensavers/vortex/main.qml \
 assets/screensavers/vortex/saver.json \
 screensavers/pigs/main.qml screensavers/pigs/saver.json \
-lib/mqtt.js lib/mqttallow.js lib/ha.js lib/updater.js lib/updatekey.js lib/fetch.js lib/repo.js lib/installer.js lib/privacy.js lib/devtools.js lib/oled.js lib/screensavers.js lib/qmlcheck.js lib/haentity.js lib/saverpoweroff.js lib/idlesaver.js lib/nosignal.js lib/typing.js lib/pointer.js lib/telemetry.js \
+lib/mqtt.js lib/mqttallow.js lib/tokengen.js lib/ha.js lib/updater.js lib/updatekey.js lib/fetch.js lib/repo.js lib/installer.js lib/privacy.js lib/devtools.js lib/oled.js lib/screensavers.js lib/qmlcheck.js lib/haentity.js lib/saverpoweroff.js lib/idlesaver.js lib/nosignal.js lib/typing.js lib/pointer.js lib/telemetry.js \
 lib/apps.js lib/ca-roots.pem lib/samrescan.js lib/children.js lib/audiolevels.js lib/beattrack.js lib/luna.js lib/piccap.js lib/huesync.js lib/state.js lib/mqtt-state.js lib/reconnect-status.js lib/notifications.js lib/screentime.js lib/services.js lib/preload.js lib/appdns.js lib/apphosts.js lib/doh.js lib/quickaccess.js lib/remotekeys.js lib/guidepatch.js lib/homescreen.js lib/homescreen-webos9.js lib/homescreen-webos10.js lib/say.js lib/controls.js lib/routes.js lib/lgsettings.js lib/game.js lib/topics.js lib/timers.js lib/util.js lib/names.js lib/prometheus.js lib/remotebuttons.js lib/remotebuttons.py lib/logs.js lib/syslog.js lib/ntp.js lib/power.js lib/resettime.js lib/history.js lib/perfhistory.js lib/storagescan.js lib/hdmilink.js lib/sysinfo.js lib/screencolour.js lib/art.js lib/dlna.js lib/sshkeys.js lib/remotebattery.js lib/backup.js lib/backup-parts.js lib/iconserver.js lib/home.js lib/weather.js lib/home-picture.js lib/home-launcher.js lib/home-takeover.js lib/bootwake.js lib/home-wallpapers.js lib/home-recent.js lib/clock.js lib/inputbar.js lib/ask.js lib/news.js lib/levelbar.js lib/homebar.js lib/compat.js lib/home-recent-apps.js lib/home-recommended.js lib/home-search.js lib/audio.js lib/btaudio.js lib/iptv.js lib/iptv-lineup.js lib/iptv-memory.js lib/iptv-worker.js lib/iptv-parse.js lib/iptv-timeshift.js lib/iptv-timeshift-worker.js lib/iptv-splice.js"
 
 for t in tar base64 fold; do
@@ -216,6 +216,9 @@ elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -q '"web":{[^}]*"ena
 elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -qE '"host":"(127\.[0-9.]*|localhost|::1)"'; then
   echo "TVWEB_WEB_LOCAL"
 fi
+# The dashboard's token, made on first start when none was set, so the link
+# printed at the end opens it.
+echo "TVWEB_TOKEN \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").token||"")}catch(e){console.log("")}' 2>/dev/null)"
 # The port the dashboard is on, which the Server tab can change.
 echo "TVWEB_PORT \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").port||8080)}catch(e){console.log(8080)}' 2>/dev/null)"
 # Added on a first install, left alone on an update, so removing it from the
@@ -420,4 +423,9 @@ within a minute. Check that the TV is on, then run this again.
 EOF
   exit 1
 fi
-echo "done - open http://$TV:$PORT/"
+TOKEN=$(sed -n 's/^TVWEB_TOKEN //p' "$WORK/out" | head -1)
+case "$TOKEN" in
+  ''|*[!0-9A-Za-z_.-]*) echo "done - open http://$TV:$PORT/" ;;
+  *) echo "done - open http://$TV:$PORT/?k=$TOKEN"
+     echo "(the access token is in /var/lib/tvweb/config.json on the TV; keep the link private)" ;;
+esac

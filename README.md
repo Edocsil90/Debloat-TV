@@ -36,6 +36,7 @@ LG's cloud.
 
 This project started from a security review, and these are on by design:
 
+- the dashboard always needs an access token, which the TV makes itself;
 - every dashboard request is checked against DNS rebinding;
 - installing apps, updates, backups and other sensitive switches need the
   access token from the network;
@@ -45,16 +46,16 @@ This project started from a security review, and these are on by design:
 - updates come only from this repository, and only releases signed with its
   key.
 
-Set a `token` in the TV's `config.json` and never expose port 8080 to the
-internet. See [Security](docs/SECURITY.md) and
+Never expose port 8080 to the internet. See [Security](docs/SECURITY.md) and
 [Updates](docs/FORK-UPDATES.md).
 
 ### Getting started
 
-1. Root the TV and install the
-   [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+1. Root the TV and install
+   [Debloat-TV Channel](https://github.com/Edocsil90/Debloat-TV-Channel)
+   (or the upstream Homebrew Channel).
    Switch on SSH and switch off telnet there.
-2. On a computer on the same network:
+2. On a computer that can reach the TV over the network:
 
     ```sh
     git clone https://github.com/Edocsil90/Debloat-TV.git
@@ -62,7 +63,8 @@ internet. See [Security](docs/SECURITY.md) and
     ./deploy.sh <tv-ip>
     ```
 
-3. Open `http://<tv-ip>:8080/` in a browser.
+3. Open the link `deploy.sh` prints, `http://<tv-ip>:8080/?k=<token>`. The
+   TV makes its own access token on first start; keep the link private.
 
 The [installation guide](docs/install.md) has the details. The
 [documentation](docs/index.md) covers each tab, Home Assistant and what the
@@ -91,9 +93,8 @@ rede, sem passar pela cloud da LG.
 - **Home Assistant** por MQTT.
 
 Começa por fazer root à TV e instalar o
-[Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel),
-depois segue os passos de [Getting started](#getting-started). Define um
-`token` no `config.json` da TV e nunca abras a porta 8080 para a internet.
+[Debloat-TV Channel](https://github.com/Edocsil90/Debloat-TV-Channel),
+depois segue os passos de [Getting started](#getting-started). Nunca abras a porta 8080 para a internet.
 
 > [!WARNING]
 > **Estado: inicial.** As alterações próprias do Debloat-TV ainda não foram

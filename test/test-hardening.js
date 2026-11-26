@@ -5,6 +5,8 @@
  *   - a saved secret is not sent to a new address unless given again
  *   - MQTT commands are held to an allowlist
  *   - updates come only from the configured fork, signed with its key
+ *   - a server with no token makes one
+ *   - https downloads do not fall back to BusyBox wget
  */
 var assert = require('assert');
 var events = require('events');
@@ -218,6 +220,44 @@ function expect(code, msgText) {
   assert.strictEqual(updater.verifySums(sums, sig, ''), null, 'no key');
   assert.strictEqual(updater.verifySums(sums, sig), null, 'the shipped key is empty until the owner sets one');
   console.log('  ✓ updates need the fork\'s repository and a release signed with its key');
+})();
+
+// 7. A server with no token makes one and keeps it
+(function testTokenGen() {
+  var tokengen = require('../server/lib/tokengen');
+  var store = {};
+  function readJson(f, fallback) { return f in store ? JSON.parse(store[f]) : fallback; }
+  function writeJson(f, v) { store[f] = JSON.stringify(v); }
+  var conf = {};
+  assert.strictEqual(tokengen.ensureToken(conf, 'c.json', readJson, writeJson), 'made');
+  assert.ok(/^[0-9a-f]{48}$/.test(conf.token), 'a 24-byte hex token');
+  assert.strictEqual(JSON.parse(store['c.json']).token, conf.token, 'written to config.json');
+  store['d.json'] = JSON.stringify({ port: 8081 });
+  var conf2 = {};
+  tokengen.ensureToken(conf2, 'd.json', readJson, writeJson);
+  assert.strictEqual(JSON.parse(store['d.json']).port, 8081, 'the rest of config.json is kept');
+  assert.notStrictEqual(conf2.token, conf.token, 'each install its own');
+  assert.strictEqual(tokengen.ensureToken({ token: 'mine' }, 'e.json', readJson, writeJson), 'kept');
+  assert.ok(!('e.json' in store), 'a token already set is left alone');
+  assert.strictEqual(tokengen.ensureToken({ allowNoToken: true }, 'f.json', readJson, writeJson), 'optedOut');
+  var conf3 = {};
+  assert.strictEqual(tokengen.ensureToken(conf3, 'g.json', readJson, function () { throw new Error('read-only'); }), 'unsaved');
+  assert.ok(!conf3.token, 'no token that would change at every restart');
+  console.log('  \u2713 a server with no token makes one, keeps it, and can be opted out');
+})();
+
+// 8. Over https, BusyBox wget is no fallback where curl is there
+(function testVerifiedClients() {
+  var fetch = require('../server/lib/fetch');
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tvweb-clients-'));
+  var curl = path.join(dir, 'curl'), wget = path.join(dir, 'wget');
+  fs.writeFileSync(curl, ''); fs.writeFileSync(wget, '');
+  assert.deepEqual(fetch.verifiedClients('https://github.com/x', [curl, wget]), [curl], 'https: curl only');
+  assert.deepEqual(fetch.verifiedClients('http://192.168.1.2/x', [curl, wget]), [curl, wget], 'plain http: both');
+  fs.unlinkSync(curl);
+  assert.deepEqual(fetch.verifiedClients('https://github.com/x', [curl, wget]), [curl, wget], 'no curl on the TV: wget kept');
+  fs.unlinkSync(wget); fs.rmdirSync(dir);
+  console.log('  \u2713 https never falls back to BusyBox wget where curl is there');
 })();
 
 try { fs.unlinkSync(cfgFile); } catch (e) {}
