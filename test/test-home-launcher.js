@@ -352,7 +352,7 @@ test('Minimal comes with Debloat-TV: chosen, it is served with the kit, and it c
       assert.strictEqual(c2, 200);
       assert.ok(/<head><script src="\/assets\/home-kit\.js\?v=1\.2\.3"><\/script>/.test(page), 'the kit first');
       assert.ok(page.indexOf('<title>Minimal</title>') !== -1);
-      assert.ok(page.indexOf('Debloat-TV.onHome(') !== -1);
+      assert.ok(page.indexOf('DebloatTV.onHome(') !== -1);
       get('/home/launcher/other.js', function (c3) {
         assert.strictEqual(c3, 404, 'it has no other files');
         post({ remove: 'minimal' }, function (c4, r4) {
@@ -367,7 +367,7 @@ test('Minimal comes with Debloat-TV: chosen, it is served with the kit, and it c
 
 // #1427: the TV clears the launcher page's own storage at power-on, so
 // Debloat-TV keeps what it saves.
-test('the chosen launcher keeps values through Debloat-TV.storage\'s routes, past a new upload of it', function (done) {
+test('the chosen launcher keeps values through DebloatTV.storage\'s routes, past a new upload of it', function (done) {
   function put(body, cb) {
     request('POST', '/api/home/store', buf(JSON.stringify(body)), 'application/json', function (code, text) { cb(code, JSON.parse(text)); });
   }

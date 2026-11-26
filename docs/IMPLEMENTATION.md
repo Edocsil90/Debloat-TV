@@ -1139,7 +1139,7 @@ keys set restarts the compositor, as the other changes to LG's libraries do.
 
 ## The input bar
 
-The [input bar](dashboard/inputs.md#glasshouse-input-bar) is a web app of its own,
+The [input bar](dashboard/inputs.md#debloat-tv-input-bar) is a web app of its own,
 `com.tvweb.inputbar` (`assets/inputbar-app/`), whose `appinfo.json` asks for
 an overlay window (`"defaultWindowType": "overlay"`, `"transparent": true`)
 with no splash (`"noSplashOnLaunch": true`, `"spinnerOnLaunch": false`). The
@@ -2019,7 +2019,7 @@ the nudge nor a block and release: an A2 (webOS 7.3.0) took Debloat-TV Home only
 way, as every release before 0.145.0 did it (#1412). On webOS 10 the Home
 button opens the default app of the `home` category, which sam takes from that
 `appCategory`; without it the button does nothing
-([research](development/TV-RESEARCH.md#glasshouse-home-on-webos-10-g5-webos-1031)).
+([research](development/TV-RESEARCH.md#debloat-tv-home-on-webos-10-g5-webos-1031)).
 A server finding it mounted with a manifest sam has not read, as after an
 upgrade or an interrupted reread, checks sam's copy and has it read again. If sam
 does not report the home category, LG's Home is put back and the switch fails.

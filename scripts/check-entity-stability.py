@@ -50,7 +50,12 @@ def main():
     if '--against' in args:
         tag = args[args.index('--against') + 1]
     else:
-        tag = git('describe', '--tags', '--abbrev=0', '--match', 'v*').decode().strip()
+        try:
+            tag = git('describe', '--tags', '--abbrev=0', '--match', 'v*').decode().strip()
+        except subprocess.CalledProcessError:
+            # A fork before its first release has nothing published to compare.
+            print('no release tag yet, so no published entities to compare')
+            return 0
     with tempfile.TemporaryDirectory() as tmp:
         tarfile.open(fileobj=io.BytesIO(git('archive', tag, 'server'))).extractall(tmp)
         before = entities(pathlib.Path(tmp) / 'server')

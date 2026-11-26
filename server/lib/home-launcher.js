@@ -40,7 +40,7 @@ var MAX_DIRECTORY = 4 * 1024 * 1024;
 var MAX_ADDRESS = 2000;
 var MAX_TITLE = 80;
 /*
- * What a launcher saves through Debloat-TV.storage, kept on disk because the
+ * What a launcher saves through DebloatTV.storage, kept on disk because the
  * TV clears the page's own: a launcher on a G5 (webOS 11.2) found its
  * localStorage and IndexedDB for http://localhost:8080 empty after every
  * power-on (#1427). Kept apart from its files, so an upload of a new version

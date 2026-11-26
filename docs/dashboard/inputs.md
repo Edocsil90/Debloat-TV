@@ -36,7 +36,7 @@ Each tile shows its name, subtitle (such as HDMI port or source type), and an au
 
 ## Your inputs
 
-Shows when **Debloat-TV Input bar** or a Debloat-TV launcher ([Debloat-TV Home](home.md), [Debloat-TV Bar](home.md#glasshouse-bar), [Debloat-TV Minimal](home.md#glasshouse-minimal), or [Custom](home.md#custom-launcher)) is active. Any change here updates both the Input bar and the TV launcher, even when Debloat-TV Home itself is switched off.
+Shows when **Debloat-TV Input bar** or a Debloat-TV launcher ([Debloat-TV Home](home.md), [Debloat-TV Bar](home.md#debloat-tv-bar), [Debloat-TV Minimal](home.md#debloat-tv-minimal), or [Custom](home.md#custom-launcher)) is active. Any change here updates both the Input bar and the TV launcher, even when Debloat-TV Home itself is switched off.
 
 * **Order:** Choose **Your order** to keep your manual arrangement, or **Last opened** to automatically bubble recently used inputs to the front.
 * **Hide inputs with nothing connected:** Completely omits disconnected HDMI ports instead of showing them dimmed (labelled **Left out**). They still show dimmed in arrange mode on Debloat-TV Home and reappear automatically when a cable or device is connected.
@@ -66,6 +66,6 @@ Switching modes takes effect immediately when an idle input is already on screen
 On TVs where **Debloat-TV Input bar** cannot be offered (for example, **webOS 3**, or a **webOS 11** TV whose key handler Debloat-TV does not know):
 
 * **When you press Input on the remote** is hidden automatically.
-* **Your inputs** still appears if you have enabled [Debloat-TV Home](home.md), [Debloat-TV Minimal](home.md#glasshouse-minimal), or a [Custom](home.md#custom-launcher) launcher on the **Home** tab, so you can rename, reorder, and hide inputs there.
+* **Your inputs** still appears if you have enabled [Debloat-TV Home](home.md), [Debloat-TV Minimal](home.md#debloat-tv-minimal), or a [Custom](home.md#custom-launcher) launcher on the **Home** tab, so you can rename, reorder, and hide inputs there.
 * **No Signal screen** appears if supported on your webOS version.
 * If none of those sections apply (for instance, **LG Home** is active on webOS 11), the tab simply states: *"Nothing about this TV’s inputs can be changed from here."*

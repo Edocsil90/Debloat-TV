@@ -1439,7 +1439,7 @@ function handleHomeRoute(req, res, u, pathname) {
     if (pathname === '/api/home/channels') {
       return homeModule.channelList(function (list) { reply({ ok: true, channels: list, tuner: !!list }); });
     }
-    // A custom launcher's own saved values (Debloat-TV.storage).
+    // A custom launcher's own saved values (DebloatTV.storage).
     if (pathname === '/api/home/store' && homeLauncherModule) return homeLauncherModule.store(reply);
     if (pathname === '/api/home/guide') return homeModule.guide(function (g) { reply({ ok: true, guide: g }); });
     if (pathname === '/api/home/now') {

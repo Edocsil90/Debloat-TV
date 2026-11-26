@@ -3016,7 +3016,7 @@ async function visitHomeLauncher(browser, base, problems) {
   try {
     await view.goto(base + '/');
     const html = '<!doctype html><html><head><title>wait</title></head><body><script>' +
-      'Debloat-TV.catalogue(function (e, c) { document.title = e ? "error " + e.message : "apps " + c.apps.length; });' +
+      'DebloatTV.catalogue(function (e, c) { document.title = e ? "error " + e.message : "apps " + c.apps.length; });' +
       '</script></body></html>';
     const up = await view.evaluate(async h => (await fetch('/api/home/launcher/upload?name=check.html', {
       method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: h })).json(), html);

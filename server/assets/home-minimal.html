@@ -100,7 +100,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;cursor:default;
   }
 
   function opener(kind, id) {
-    return function () { Debloat-TV.open(kind, id); };
+    return function () { DebloatTV.open(kind, id); };
   }
 
   // Kept on the same app or input by id when the lists are read again.
@@ -113,7 +113,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;cursor:default;
   }
 
   function load() {
-    Debloat-TV.catalogue(function (err, cat) {
+    DebloatTV.catalogue(function (err, cat) {
       // Just after the TV starts, Debloat-TV may still be starting too.
       if (err) return setTimeout(load, 2000);
       // In the order arranged on the Home tab; those put in More apps come last.
@@ -123,7 +123,7 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;cursor:default;
         if (!a.hidden) (a.folder ? later : apps).push({ id: a.id, title: a.title, open: opener('app', a.id) });
       }
       apps = apps.concat(later);
-      apps.push({ id: 'lg-home', title: 'LG Home', open: function () { Debloat-TV.lgHome(); } });
+      apps.push({ id: 'lg-home', title: 'LG Home', open: function () { DebloatTV.lgHome(); } });
       for (i = 0; i < cat.inputs.length; i++) {
         var d = cat.inputs[i];
         if (!d.hidden) inputs.push({ id: d.id, title: d.title, open: opener('input', d.id) });
@@ -178,15 +178,15 @@ html,body{height:100%;background:#000;color:#fff;overflow:hidden;cursor:default;
   $('tab-inputs').addEventListener('click', function () { switchTab('inputs'); });
 
   // Home comes back to the first app.
-  Debloat-TV.onHome(function () {
+  DebloatTV.onHome(function () {
     tab = 'apps';
     at.apps = 0;
     draw();
   });
   // An app installed, or a device naming itself, changes the lists.
-  Debloat-TV.onChanged(load);
+  DebloatTV.onChanged(load);
   // Nothing needs to tick while an app is over Home.
-  Debloat-TV.onCovered(function (covered) {
+  DebloatTV.onCovered(function (covered) {
     clearInterval(clockTimer);
     if (!covered) { startClock(); load(); }
   });

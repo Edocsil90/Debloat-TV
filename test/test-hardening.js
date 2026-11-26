@@ -249,7 +249,9 @@ function expect(code, msgText) {
 // 8. Over https, BusyBox wget is no fallback where curl is there
 (function testVerifiedClients() {
   var fetch = require('../server/lib/fetch');
-  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tvweb-clients-'));
+  // mkdtempSync is newer than the node 0.10 the tests also run on.
+  var dir = path.join(os.tmpdir(), 'tvweb-clients-' + process.pid);
+  fs.mkdirSync(dir);
   var curl = path.join(dir, 'curl'), wget = path.join(dir, 'wget');
   fs.writeFileSync(curl, ''); fs.writeFileSync(wget, '');
   assert.deepEqual(fetch.verifiedClients('https://github.com/x', [curl, wget]), [curl], 'https: curl only');

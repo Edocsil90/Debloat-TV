@@ -107,7 +107,7 @@ The **System info** view (`/?tab=metrics&open=info`) shows the TV's details in s
 ![Watch time: today, 7 days and 30 days, a bar for each of the last 14 days, and the time per app and input](../screenshots/metrics-watch-time.png)
 
 > [!NOTE]
-> **Opt-in by default:** Watch time is off until enabled under **Watch time** in the [Server tab](server.md#glasshouse), as it records which apps and inputs are used.
+> **Opt-in by default:** Watch time is off until enabled under **Watch time** in the [Server tab](server.md#debloat-tv), as it records which apps and inputs are used.
 
 When enabled, the server tracks how long the screen is on with each app or input in the foreground:
 

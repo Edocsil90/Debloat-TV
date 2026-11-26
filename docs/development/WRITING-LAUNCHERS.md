@@ -98,7 +98,7 @@ Home.
 
 **Memory is tight**, as on any TV. Launchers stay open behind every app, so
 large images, video and timers that keep running cost every app the TV opens.
-`Debloat-TV.onCovered` says when to stop.
+`DebloatTV.onCovered` says when to stop.
 
 ## `window.DebloatTV`
 
@@ -106,7 +106,7 @@ Each call takes a callback in Node's style, `function (err, result)`. These
 calls stay as they are across Debloat-TV releases; the server's own routes
 behind them may change.
 
-`Debloat-TV.catalogue(cb)`
+`DebloatTV.catalogue(cb)`
 :   The TV's apps and inputs, in the order the owner arranged them on the
     Home tab, which applies to a custom launcher as it does to Debloat-TV Home.
     `result.apps` is a list of `{ id, title, icon, hidden, folder }`: `icon` is
@@ -122,42 +122,42 @@ behind them may change.
     `hidden` true for one the owner hid, or an unused one where they chose to
     leave those out.
 
-`Debloat-TV.channels(cb)`
+`DebloatTV.channels(cb)`
 :   The tuner's channels, as `{ id, number, title, radio }`, in the TV's order.
     Empty on a TV without a tuner or with no channels tuned.
 
-`Debloat-TV.open(kind, id, cb)`
+`DebloatTV.open(kind, id, cb)`
 :   Opens an app, input or channel: `kind` is `'app'`, `'input'` or
     `'channel'`, and `id` one from `catalogue()` or `channels()`. Only those
     can be opened. An input opened by its device's tile selects that device
     through HDMI-CEC, as LG's own input picker does.
 
-`Debloat-TV.lgHome(cb)`
+`DebloatTV.lgHome(cb)`
 :   Opens LG's Home, until something else is opened or Home is pressed again.
 
-`Debloat-TV.iconUrl(appId)`
+`DebloatTV.iconUrl(appId)`
 :   The URL of an app's icon.
 
-`Debloat-TV.onCovered(fn)`
+`DebloatTV.onCovered(fn)`
 :   Calls `fn(true)` when an app, an input or the screen saver comes over the
     launcher, and `fn(false)` when it is back on screen. Pause animations and
     timers while covered.
 
-`Debloat-TV.isCovered()`
+`DebloatTV.isCovered()`
 :   Whether it is covered now.
 
-`Debloat-TV.onHome(fn)`
+`DebloatTV.onHome(fn)`
 :   Calls `fn()` when Home is pressed while the launcher is on screen, and
     when it is opened again from an app: the time to close a menu or panel and
     go back to the launcher's first screen.
 
-`Debloat-TV.onChanged(fn)`
+`DebloatTV.onChanged(fn)`
 :   Calls `fn()` when what `catalogue()` or `channels()` answer may have
     changed: an app installed or removed, a device behind an input naming
     itself over HDMI-CEC, channels tuned. An input's id can change with its
     name, so a launcher should ask again rather than keep the ids it had.
 
-`Debloat-TV.storage.get(key, cb)`, `.set(key, value, cb)`, `.all(cb)`
+`DebloatTV.storage.get(key, cb)`, `.set(key, value, cb)`, `.all(cb)`
 :   Values the launcher keeps, such as its tile order or settings, saved by
     Debloat-TV on the TV. The page's own `localStorage` and IndexedDB can come
     back empty after the TV is switched fully off and on (a G5 on webOS 11.2
@@ -167,7 +167,7 @@ behind them may change.
     `cb(err, { key: value })`. Up to 256 KB in all, for this launcher only.
     Kept when a new version of the launcher is uploaded, and removed with it.
 
-`Debloat-TV.version`
+`DebloatTV.version`
 :   2: `storage` was added in 2. Raised if a call is added.
 
 The page runs as a webOS app, so `window.PalmSystem` and `PalmServiceBridge`
