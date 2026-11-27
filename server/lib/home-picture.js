@@ -1,5 +1,5 @@
 /*
- * lib/home-picture.js - the picture Glasshouse Home's plate describes: what
+ * lib/home-picture.js - the picture Debloat-TV Home's plate describes: what
  * was last on, the signal it sends and the picture mode the TV gives it.
  *
  * While Home is on screen the input it replaced is not, but its receiver
@@ -19,7 +19,7 @@
  * videooutput's getStatus, subscribed, names the app on the main sink with
  * its size, frame rate and HDR type (Netflix on a G3: 3840x2160, 23.976 Hz,
  * DolbyVision). The last video each app played is kept, in memory, and a
- * stop leaves it in place. The subscription runs while Glasshouse Home and its
+ * stop leaves it in place. The subscription runs while Debloat-TV Home and its
  * picture details are on and the TV is, including before the first visit, so
  * the first video is captured.
  *
@@ -42,7 +42,7 @@ var cache = {};
 var SubscriptionType = null;
 var videoSub = null;
 var played = {};
-// What the subscription waits on: Glasshouse Home, its picture details, and
+// What the subscription waits on: Debloat-TV Home, its picture details, and
 // the TV out of standby, which is taken as on until the power state says not.
 var wants = { home: false, details: false, tv: true };
 
@@ -95,7 +95,7 @@ function appVideo(reply) {
 /*
  * A channel playing on the main sink, from a getStatus reply, or null: the
  * tuner's video, decoded, with contentType dtv. On a G3 (webOS 9.2.2) Sky
- * News in Glasshouse Home's preview read 544x576, scanType interlaced and
+ * News in Debloat-TV Home's preview read 544x576, scanType interlaced and
  * frameRate 2500, in hundredths of a hertz, where an app's reads 23.976.
  */
 function channelVideo(reply) {
@@ -336,7 +336,7 @@ function picture(kind, port, cb, appId) {
 }
 
 /*
- * Whether HDMI input port has a picture on its receiver now, for Glasshouse
+ * Whether HDMI input port has a picture on its receiver now, for Debloat-TV
  * Home's preview of it. The preview's video reports playing with nothing
  * there: on a G3 (webOS 9.2.2) HDMI 2, its receiver asleep, gave loadeddata,
  * canplay and playing, and a black picture. Read fresh each time, as the

@@ -1,20 +1,20 @@
 /*
- * lib/home-launcher.js - a launcher of the owner's own in Glasshouse Home's place
+ * lib/home-launcher.js - a launcher of the owner's own in Debloat-TV Home's place
  *
- * Chosen as the TV's Home, a custom launcher opens where Glasshouse Home's
+ * Chosen as the TV's Home, a custom launcher opens where Debloat-TV Home's
  * view would: the same app holds LG's Home's place (lib/home-takeover, or
  * com.tvweb.home on webOS 4), so the Home button, Back, waking and the ways
- * back to LG's Home all work as they do for Glasshouse Home. Only the page
+ * back to LG's Home all work as they do for Debloat-TV Home. Only the page
  * that app opens differs.
  *
- * Minimal, Glasshouse's own plainest home screen (assets/home-minimal.html),
+ * Minimal, Debloat-TV's own plainest home screen (assets/home-minimal.html),
  * is always offered. The owner's own is a web app uploaded as an .ipk, a .zip
  * of its folder or a single HTML file, or a web address. Launchers are kept by
  * id, one of them chosen. An uploaded one is unpacked to
  * /var/lib/tvweb/home-launcher/apps/<id>, the chosen one served from
  * /home/launcher/, with
  * /assets/home-kit.js added to its start page: the heartbeat that tells the
- * server the page is up, and window.Glasshouse for its apps and inputs. A web
+ * server the page is up, and window.DebloatTV for its apps and inputs. A web
  * address opens in a frame of assets/home-web.html, which carries the same
  * script, so another site's page never runs as LG's Home app.
  *
@@ -40,7 +40,7 @@ var MAX_DIRECTORY = 4 * 1024 * 1024;
 var MAX_ADDRESS = 2000;
 var MAX_TITLE = 80;
 /*
- * What a launcher saves through Glasshouse.storage, kept on disk because the
+ * What a launcher saves through DebloatTV.storage, kept on disk because the
  * TV clears the page's own: a launcher on a G5 (webOS 11.2) found its
  * localStorage and IndexedDB for http://localhost:8080 empty after every
  * power-on (#1427). Kept apart from its files, so an upload of a new version
@@ -50,8 +50,8 @@ var MAX_STORE = 256 * 1024;
 var MAX_KEY = 200;
 // The owner's own launcher, uploaded or a web address.
 var OWN = 'own';
-// Launchers that come with Glasshouse, served from its assets and never removed.
-var BUILTIN = { minimal: { title: 'Glasshouse Minimal', page: 'home-minimal.html' } };
+// Launchers that come with Debloat-TV, served from its assets and never removed.
+var BUILTIN = { minimal: { title: 'Debloat-TV Minimal', page: 'home-minimal.html' } };
 // The release in its address, so a TV holding an older copy loads this one.
 var KIT_SRC = '/assets/home-kit.js';
 var KIT_TAG_PLAIN = '<script src="' + KIT_SRC + '"></script>';
@@ -151,7 +151,7 @@ function describeOne(id, l, chosenId) {
   return out;
 }
 
-// What the dashboards show: Glasshouse's own launchers, then each kept, the owner's own first.
+// What the dashboards show: Debloat-TV's own launchers, then each kept, the owner's own first.
 function status() {
   var m = readMeta();
   var ids = Object.keys(m.launchers).filter(function (id) { return !BUILTIN[id]; }).sort(function (a, b) {
@@ -164,14 +164,14 @@ function status() {
   return { chosen: m.chosen, launchers: builtin.concat(ids.map(function (id) { return describeOne(id, m.launchers[id], m.chosen); })) };
 }
 
-// True while one is chosen in Glasshouse Home's place.
+// True while one is chosen in Debloat-TV Home's place.
 function chosen() {
   return !!readMeta().chosen;
 }
 
 /*
  * What the page in Home's place compares on each heartbeat: empty for
- * Glasshouse Home, otherwise changing with every new launcher, so either
+ * Debloat-TV Home, otherwise changing with every new launcher, so either
  * page reloads into the one now chosen.
  */
 function revision() {
@@ -188,13 +188,13 @@ function cleanTitle(v, fallback) {
 
 /* ------------------------------------------------------------ choosing */
 
-// id: one kept, to put in Glasshouse Home's place; false for Glasshouse Home.
+// id: one kept, to put in Debloat-TV Home's place; false for Debloat-TV Home.
 function choose(id, cb) {
   var next = copyMeta();
   if (id !== false && !next.launchers[id] && !BUILTIN[id]) return cb(fail(msg('srv.home.launcher.none', 'Upload a launcher or give a web address first.')));
   next.chosen = id === false ? null : id;
   try { saveMeta(next); } catch (e) { return cb(fail(e.message)); }
-  console.log('home: ' + (id === false ? 'Glasshouse Home chosen over the custom launcher' : 'custom launcher ' + id + ' chosen'));
+  console.log('home: ' + (id === false ? 'Debloat-TV Home chosen over the custom launcher' : 'custom launcher ' + id + ' chosen'));
   cb({ ok: true, launchers: status() });
 }
 
@@ -232,7 +232,7 @@ function setAddress(address, cb) {
   cb({ ok: true, launchers: status() });
 }
 
-// Removed while chosen, Glasshouse Home has the place again.
+// Removed while chosen, Debloat-TV Home has the place again.
 function remove(id, cb) {
   if (busy) return cb(fail(msg('srv.home.launcher.busy', 'Wait for the launcher upload to finish.')));
   var next = copyMeta();
@@ -634,7 +634,7 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// The script added first in the start page's head, so window.Glasshouse is there for the page's own.
+// The script added first in the start page's head, so window.DebloatTV is there for the page's own.
 function withKit(html) {
   var head = /<head(\s[^>]*)?>/i.exec(html);
   if (head) return html.slice(0, head.index + head[0].length) + kitTag + html.slice(head.index + head[0].length);

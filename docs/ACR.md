@@ -2,7 +2,7 @@
 
 Automatic content recognition (ACR) is how an LG TV works out what is being
 watched on it. This page sets out what LG and its advertising arm say the data
-is for, what the firmware on the tested TVs shows, and which Glasshouse
+is for, what the firmware on the tested TVs shows, and which Debloat-TV
 controls act on it. Claims are LG's own unless marked otherwise.
 
 ## Who receives it
@@ -83,8 +83,8 @@ for; the Privacy tab lists each under a descriptive name:
 Which flag the ACR client, `acr2`, reads differs by firmware. On a C9
 (webOS 4.10.2, firmware 05.50.00) it names `acrOnAllowed`, the master
 consent, and not `acrAllowed`
-([#629](https://github.com/rorygallagher2024/glasshouse/issues/629)).
-Glasshouse's ACR switch sets the TV's Live Plus setting and whichever of the
+([#629](https://github.com/Edocsil90/Debloat-TV/issues/629)).
+Debloat-TV's ACR switch sets the TV's Live Plus setting and whichever of the
 two flags the client on the TV names, or `acrAllowed` where it names
 neither. Withdrawing the master consent withdraws the agreements it rests on,
 and with them any other flag resting on those agreements. Which flag starts

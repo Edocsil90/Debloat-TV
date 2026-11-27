@@ -21,7 +21,7 @@ var later = function (fn, ms) {
 };
 var listening = false;
 /*
- * A screen saver Glasshouse launched itself, with tvpower left Active: on a
+ * A screen saver Debloat-TV launched itself, with tvpower left Active: on a
  * G3 (webOS 10.3) the TV ends a video screen saver it started as the video
  * begins, and lib/screensavers launches it again that way.
  */

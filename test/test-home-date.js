@@ -1,5 +1,5 @@
 /**
- * test/test-home-date.js - Glasshouse Home writes the date in the page's language
+ * test/test-home-date.js - Debloat-TV Home writes the date in the page's language
  *
  * Runs dateText from home.html as the TV's browser would: webOS leaves the
  * default locale at en-US whatever the TV's language, so only the page's own

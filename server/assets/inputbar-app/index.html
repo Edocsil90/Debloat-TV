@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Glasshouse Inputs</title>
+<title>Debloat-TV Inputs</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* The window is an overlay: whatever is on the input shows through. */
@@ -105,14 +105,14 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden;font
 <div id="osd"><div class="oico"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="8" fill="#fff" stroke="none"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/></svg></div><div class="otrack"><div class="ofill" id="ofill"></div></div><div class="onum" id="onum"></div></div>
 <script>
 /*
- * The input bar: an overlay over the picture with the HDMI inputs Glasshouse
+ * The input bar: an overlay over the picture with the HDMI inputs Debloat-TV
  * Home shows, in its order and without the ones it hides. Each press of the
  * remote's Input key moves to the next, round to the first (the key filter
  * hands a press while the bar is up to it as Right), and switches to it a
  * second later; OK switches at once, Back closes, and it closes itself when
  * left alone. Strict ES5: the TV's own browser runs it.
  *
- * It is the app's own page rather than one served by Glasshouse: on a C1
+ * It is the app's own page rather than one served by Debloat-TV: on a C1
  * (webOS 6.5) WebAppMgr suspended a page the app went on to, and the window
  * came up only 4 s after the press. Its data and the icons (devicons.js) come
  * from the server; with the server not answering, the window just closes.
@@ -167,7 +167,7 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden;font
     x.send();
   }
   /*
-   * Switches to the input as Glasshouse Home's tile does (lib/home.js open):
+   * Switches to the input as Debloat-TV Home's tile does (lib/home.js open):
    * its app, with the device's CEC id where it is behind a receiver. Launched
    * from here rather than through the server, whose POSTs refuse this page's
    * origin (file://, sent as "null").
@@ -307,7 +307,7 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden;font
     idle = setTimeout(close, onNow ? IDLE_ON_NOW_MS : IDLE_MS);
   }
 
-  // The inputs as Glasshouse Home's Inputs row has them: its order, less the
+  // The inputs as Debloat-TV Home's Inputs row has them: its order, less the
   // hidden ones and, where it leaves them out, those with nothing connected.
   function inputsFrom(cat) {
     var out = [], byId = {}, layout = cat.layout || {};
@@ -472,7 +472,7 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden;font
   }
 
   /*
-   * Preloaded: the Glasshouse server starts the app hidden ({"preload":
+   * Preloaded: the Debloat-TV server starts the app hidden ({"preload":
    * "full"}) at boot, at switch-on and after each close, so a press finds the
    * page loaded and only the window to show. A preloaded page draws nothing
    * and sets no timer until that press, which reaches it as a relaunch.

@@ -241,7 +241,7 @@ function downloadOnce(url, opts, sink, cb) {
   if (!bin) return cb(fail('no-client'));
   var hdrFile = path.join(job.tmp || '/tmp', 'h-' + process.pid + '-' + Date.now());
   var maxBytes = opts.maxBytes || CEIL.downloadBytes;
-  var ua = job.ua || 'Glasshouse';
+  var ua = job.ua || 'Debloat-TV';
   /*
    * A login for this one request (an Enigma2 receiver's OpenWebif asks for
    * HTTP Basic). curl reads it from its stdin so the password is on no

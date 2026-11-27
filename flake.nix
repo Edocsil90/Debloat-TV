@@ -1,5 +1,5 @@
 {
-  description = "Development environment for Glasshouse";
+  description = "Development environment for Debloat-TV";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

@@ -55,7 +55,7 @@ jobs:
       - name: server tarball
         run: |
           ver="${GITHUB_REF_NAME#v}"
-          git archive --format=tar.gz --prefix="glasshouse-$ver/" -o "dist/glasshouse-server-v$ver.tar.gz" HEAD
+          git archive --format=tar.gz --prefix="debloat-tv-$ver/" -o "dist/debloat-tv-server-v$ver.tar.gz" HEAD
 
       # SHA256SUMS over the package and the tarball, signed with the private key
       # whose public half is in server/lib/updatekey.js. TVs install nothing

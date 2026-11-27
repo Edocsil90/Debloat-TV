@@ -178,7 +178,7 @@ function homeTvFormHtml() {
         field('home-tv-pass', t('home.tv.pass', 'Password'), 'password', keep)
       : field('home-tv-url', t('home.tv.url', 'Playlist link'), 'url', keep || 'http://example.host/get.php?…')}
     ${f.kind === 'enigma2' ? '' : field('home-tv-guide', t('home.tv.guideLink', 'Guide link (optional)'), 'url', p && p.hasGuideLink ? keep : f.kind === 'xtream' ? t('home.tv.guidePhX', 'Not needed: the guide comes from the login') : t('home.tv.guidePh', 'XMLTV link, if the playlist has none'))}
-    <div class="sub">${esc(t('home.tv.private', 'Kept on the TV only, readable by Glasshouse alone. It is never sent to Home Assistant, the logs or this page.'))}</div>
+    <div class="sub">${esc(t('home.tv.private', 'Kept on the TV only, readable by Debloat-TV alone. It is never sent to Home Assistant, the logs or this page.'))}</div>
     <div class="wall-foot-btns" style="margin-top:12px">
       <button type="button" class="pill idle" onclick="homeTvSave()">${esc(editing ? t('home.tv.saveEdit', 'Save and read it again') : t('home.tv.saveAdd', 'Add and read it'))}</button>
       <button type="button" class="pill idle" onclick="homeTvForm = null; renderHomeTv()">${esc(t('common.cancel', 'Cancel'))}</button></div>
@@ -263,7 +263,7 @@ function homeTvRemoveFromRow(id) {
 
 /*
  * What the remote's Guide button opens. webOS gives it to LG's own guide of
- * the aerial and satellite channels before any page sees it, so Glasshouse
+ * the aerial and satellite channels before any page sees it, so Debloat-TV
  * Home's guide is a choice made in the remote's key filter (lib/remotekeys),
  * the same one the Remote tab sets for every key.
  */
@@ -276,10 +276,10 @@ function homeGuideKeyHtml() {
     <div class="prot-main"><div class="prot-title"><label for="home-guide-key">${esc(t('home.tv.guideKey', 'The remote’s Guide button'))}</label></div>
       <div class="prot-desc">${esc(now === 'other'
         ? t('home.tv.guideKeyOther', 'Set on the Remote tab to open {name}.', { name: g.key.opens || t('apps.remoteKeys.doesNothing', 'Does nothing') })
-        : t('home.tv.guideKeyDesc', 'LG’s guide lists the aerial and satellite channels; Glasshouse Home’s lists the Internet TV channels added here. Info on the Internet TV row opens Glasshouse Home’s guide either way.'))}</div>
+        : t('home.tv.guideKeyDesc', 'LG’s guide lists the aerial and satellite channels; Debloat-TV Home’s lists the Internet TV channels added here. Info on the Internet TV row opens Debloat-TV Home’s guide either way.'))}</div>
       ${g.patch ? `<div class="prot-desc">${esc(t('apps.remoteKeys.guideNative', 'On this TV the Guide key needs a change to LG’s key handler. Setting it restarts the TV’s screen once, and again each time the TV starts.'))}</div>` : ''}</div>
     <div class="prot-status"><select id="home-guide-key" class="pill-sel" ${homeWritable() ? '' : 'disabled'} onchange="homeSetGuideKey(this.value)">
-      ${opt('lg', t('home.tv.guideKeyLg', 'LG’s TV guide'))}${opt('home', t('home.tv.guideKeyHome', 'Glasshouse Home’s guide'))}${now === 'other' ? opt('other', g.key.opens || t('home.tv.guideKeyOtherShort', 'Something else')) : ''}
+      ${opt('lg', t('home.tv.guideKeyLg', 'LG’s TV guide'))}${opt('home', t('home.tv.guideKeyHome', 'Debloat-TV Home’s guide'))}${now === 'other' ? opt('other', g.key.opens || t('home.tv.guideKeyOtherShort', 'Something else')) : ''}
     </select></div></div>`;
 }
 

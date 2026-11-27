@@ -220,7 +220,7 @@ function renderToolsLogs() {
     const fullTimeTip = esc(e.ts + (uptime ? ' (' + uptime + ')' : ''));
     const lvl = levelShort(e.level);
     const displayMsg = e.msg;
-    // Glasshouse lines start with their process ("mqtt: ..."), which the
+    // Debloat-TV lines start with their process ("mqtt: ..."), which the
     // Process column already shows.
     const rowMsg = e.proc && displayMsg && displayMsg.indexOf(e.proc + ': ') === 0
       ? displayMsg.slice(e.proc.length + 2) : displayMsg;
@@ -464,14 +464,14 @@ async function copyToolsRaw(idx, btn) {
 function downloadToolsLogs() {
   const filtered = getFilteredEntries();
   if (!filtered.length) return;
-  const header = `# Glasshouse & webOS System Logs\n# Exported: ${new Date().toISOString()}\n# Entries: ${filtered.length}\n# Private details hidden: ${toolsRedact ? 'yes' : 'no'}\n\n`;
+  const header = `# Debloat-TV & webOS System Logs\n# Exported: ${new Date().toISOString()}\n# Entries: ${filtered.length}\n# Private details hidden: ${toolsRedact ? 'yes' : 'no'}\n\n`;
   const lines = filtered.map(logLine);
   const content = header + lines.join('\n');
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   const nowStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   a.href = URL.createObjectURL(blob);
-  a.download = `glasshouse-logs-${nowStr}.txt`;
+  a.download = `debloat-tv-logs-${nowStr}.txt`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -530,7 +530,7 @@ document.addEventListener('visibilitychange', () => {
  * Whether these logs also go to a log server (#633). Read-only: forwarding is
  * set up in config.json, which the docs page linked here explains.
  */
-const LOG_FORWARDING_DOCS = 'https://rorygallagher2024.github.io/glasshouse/syslog/';
+const LOG_FORWARDING_DOCS = 'https://edocsil90.github.io/Debloat-TV/syslog/';
 
 async function loadLogForwarding() {
   const el = q('tools-fwd');
@@ -543,10 +543,10 @@ async function loadLogForwarding() {
     if (!s) {
       el.innerHTML = esc(t('tools.fwd.off', 'These logs are not sent anywhere else. A log server on the network can be set up to receive them.')) + ' ' + link;
     } else {
-      const sourceNames = { system: t('tools.src.system', 'System'), glasshouse: t('tools.src.glasshouse', 'Glasshouse'), kernel: t('tools.src.kernel', 'Kernel') };
+      const sourceNames = { system: t('tools.src.system', 'System'), glasshouse: t('tools.src.glasshouse', 'Debloat-TV'), kernel: t('tools.src.kernel', 'Kernel') };
       const sent = Object.keys(s.messages || {}).reduce((n, k) => n + (s.messages[k] || 0), 0);
       const where = s.port && s.port !== 514 ? hostPort(s.server, s.port) : s.server;
-      el.innerHTML = esc(t('tools.fwd.on', 'Also sent to the log server {server}: {sources}, {redact}. {sent} sent since Glasshouse started{failed}.', {
+      el.innerHTML = esc(t('tools.fwd.on', 'Also sent to the log server {server}: {sources}, {redact}. {sent} sent since Debloat-TV started{failed}.', {
         server: where,
         sources: s.sources.map(k => sourceNames[k] || k).join(', '),
         redact: s.redact ? t('tools.fwd.redacted', 'with personal details removed') : t('tools.fwd.unredacted', 'including personal details'),

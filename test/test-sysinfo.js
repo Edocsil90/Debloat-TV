@@ -1,7 +1,7 @@
 /**
  * test/test-sysinfo.js - The System info view's facts: nyx's device info read
  * field by field, with what a set leaves empty or out as null, and the
- * power-on counts, which count a power-on once however often Glasshouse
+ * power-on counts, which count a power-on once however often Debloat-TV
  * restarts, and are kept across its restarts.
  *
  * Strict ES5: runs on node 0.12.
@@ -100,7 +100,7 @@ restart();
 tv('remoteKey', 1000, 400);
 power.refresh();
 assert.deepEqual(power.powerOns().reasons, [{ reason: 'remoteKey', count: 1 }]);
-// Glasshouse restarted, the TV still on from the same press.
+// Debloat-TV restarted, the TV still on from the same press.
 restart();
 tv('remoteKey', 1300.2, 700.1);
 power.refresh();
@@ -140,10 +140,10 @@ replies = {};
 restart();
 power.refresh();
 assert.deepEqual(power.powerOns(), { since: null, total: 0, reasons: [] });
-console.log('  ✓ each power-on counted once by its reason, across restarts of Glasshouse and reboots');
+console.log('  ✓ each power-on counted once by its reason, across restarts of Debloat-TV and reboots');
 
-// The first counts come from Glasshouse's log: transitions to on, and starts
-// just after a boot, but not Glasshouse restarting with the TV on.
+// The first counts come from Debloat-TV's log: transitions to on, and starts
+// just after a boot, but not Debloat-TV restarting with the TV on.
 var LOG = [
   '2026-11-13T14:39:13.497Z [150.510] [INFO] power: on by remoteKey, up 31 s',
   '2026-11-13T18:02:00.000Z [9000.100] [INFO] power: on by remoteKey, up 9000 s',
@@ -174,7 +174,7 @@ boot = 'boot-4';
 restart();
 power.refresh();
 assert.strictEqual(power.powerOns().total, 3);
-console.log('  ✓ the first counts start from Glasshouse\'s log, once');
+console.log('  ✓ the first counts start from Debloat-TV\'s log, once');
 
 // A B8 (webOS 4): a reason, no times. Counted at a start just after boot,
 // once a boot, and at each transition to on.
@@ -195,12 +195,12 @@ assert.strictEqual(power.powerOns().total, 1, 'a start just after boot');
 b8Up = 50;
 b8();
 power.start();
-assert.strictEqual(power.powerOns().total, 1, 'a second start in the boot is Glasshouse restarting');
+assert.strictEqual(power.powerOns().total, 1, 'a second start in the boot is Debloat-TV restarting');
 b8Up = 4000;
 b8Boot = 'b8-2';
 b8();
 power.start();
-assert.strictEqual(power.powerOns().total, 1, 'a start long after boot is Glasshouse starting, not the TV');
+assert.strictEqual(power.powerOns().total, 1, 'a start long after boot is Debloat-TV starting, not the TV');
 power.stateChanged('Active Standby');
 power.stateChanged('Active');
 assert.deepEqual(power.powerOns().reasons, [{ reason: 'wakeOnWiFi', count: 2 }], 'a transition to on');

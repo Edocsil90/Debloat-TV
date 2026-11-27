@@ -15,7 +15,7 @@ console.log('Running test-compat.js ...');
 assert.strictEqual(compat.standing('home', '9.2.2'), 'tried');
 assert.strictEqual(compat.standing('home', '8.3.0'), 'untried');
 assert.strictEqual(compat.standing('home', '12.0.1'), 'untried');
-assert.strictEqual(compat.standing('home', '2.2.3'), 'untried', 'no version is known not to run Glasshouse Home');
+assert.strictEqual(compat.standing('home', '2.2.3'), 'untried', 'no version is known not to run Debloat-TV Home');
 assert.strictEqual(compat.standing('inputBar', '11.2.0'), 'unsupported');
 assert.strictEqual(compat.standing('inputBar', '3.9.3'), 'unsupported');
 assert.strictEqual(compat.standing('inputBar', null), 'untried', 'a version not read is untried, not refused');
@@ -26,20 +26,20 @@ var untried = compat.info('home', tv);
 assert.strictEqual(untried.reason, undefined);
 var body = decodeURIComponent(untried.report.problem.split('&body=')[1]);
 assert.ok(untried.report.problem.indexOf(compat.REPO + '/issues/new?title=') === 0);
-['webOS: 8.3.0', 'Model: OLED55C34LA', 'Firmware: 33.20.75', 'Glasshouse: 0.151.0'].forEach(function (line) {
+['webOS: 8.3.0', 'Model: OLED55C34LA', 'Firmware: 33.20.75', 'Debloat-TV: 0.151.0'].forEach(function (line) {
   assert.ok(body.indexOf(line) !== -1, 'the report says ' + line);
 });
 assert.ok(decodeURIComponent(untried.report.works).indexOf(' works on webOS 8.3.0 (OLED55C34LA)') !== -1);
 assert.strictEqual(compat.info('home', { webos: '9.2.2' }).report, undefined, 'no links where it is tried');
 assert.ok(/remote key filters/.test(compat.info('inputBar', { webos: '3.9.3' }).reason));
 assert.ok(/webOS 11/.test(compat.info('inputBar', { webos: '11.2.0' }).reason));
-var bar = compat.info('inputBar', tv, 'Glasshouse Bar').report;
-assert.ok(decodeURIComponent(bar.problem).indexOf('title=Glasshouse Bar does not work on webOS 8.3.0') !== -1, 'names the bar it came from');
-assert.ok(decodeURIComponent(bar.works).indexOf('Feature: Glasshouse Bar\n') !== -1);
-assert.ok(decodeURIComponent(compat.issueUrl('inputBar', true, tv)).indexOf('Glasshouse Bar and the input bar work on') !== -1, 'both together, plural');
-assert.strictEqual(untried.report.details, 'Feature: Glasshouse Home\nwebOS: 8.3.0\nModel: OLED55C34LA\nFirmware: 33.20.75\nGlasshouse: 0.151.0', 'the details to copy');
+var bar = compat.info('inputBar', tv, 'Debloat-TV Bar').report;
+assert.ok(decodeURIComponent(bar.problem).indexOf('title=Debloat-TV Bar does not work on webOS 8.3.0') !== -1, 'names the bar it came from');
+assert.ok(decodeURIComponent(bar.works).indexOf('Feature: Debloat-TV Bar\n') !== -1);
+assert.ok(decodeURIComponent(compat.issueUrl('inputBar', true, tv)).indexOf('Debloat-TV Bar and the input bar work on') !== -1, 'both together, plural');
+assert.strictEqual(untried.report.details, 'Feature: Debloat-TV Home\nwebOS: 8.3.0\nModel: OLED55C34LA\nFirmware: 33.20.75\nDebloat-TV: 0.151.0', 'the details to copy');
 assert.strictEqual(body.indexOf(untried.report.details), 0, 'the issue opens with the same details');
-console.log('  ✓ report links carry the TV\'s webOS, model, firmware and Glasshouse version, and which bar');
+console.log('  ✓ report links carry the TV\'s webOS, model, firmware and Debloat-TV version, and which bar');
 
 // docs/tested-tvs.md's table, row by row, against the code: each cell lists
 // versions as "N", "N and later" or "N and earlier".
@@ -52,7 +52,7 @@ function covers(cell, v) {
   });
 }
 var docs = fs.readFileSync(path.join(__dirname, '..', 'docs', 'tested-tvs.md'), 'utf8');
-var rows = { home: 'Glasshouse Home, Minimal and custom launchers', inputBar: 'Glasshouse Bar and the input bar' };
+var rows = { home: 'Debloat-TV Home, Minimal and custom launchers', inputBar: 'Debloat-TV Bar and the input bar' };
 var STANDINGS = ['tried', 'untried', 'unsupported'];
 Object.keys(rows).forEach(function (id) {
   var line = docs.split('\n').filter(function (l) { return l.indexOf('| ' + rows[id] + ' |') === 0; })[0];

@@ -1,7 +1,7 @@
 /*
  * lib/backup-parts.js - the settings a backup carries beyond lgsettings.js's
  * rows and config.json: LG's settings that have a control of their own,
- * privacy, and what Glasshouse keeps for the TV's apps, keys and screen saver.
+ * privacy, and what Debloat-TV keeps for the TV's apps, keys and screen saver.
  *
  * Each is read as its switch on the dashboard shows it and restored through
  * the same control, so a restore does only what the switch would, and only
@@ -116,7 +116,7 @@ var PARTS = [
     id: 'homeAutoLaunch',
     action: 'homeAutoLaunch',
     valid: isBool,
-    // While Glasshouse Home holds it off, the owner's choice is what the switch shows.
+    // While Debloat-TV Home holds it off, the owner's choice is what the switch shows.
     read: function (cb) {
       lgValue('general', 'homeAutoLaunch', function (v) {
         if (v === undefined) return cb(undefined);
@@ -396,7 +396,7 @@ var NOT_CARRIED = {
   input: 'action', sendText: 'action', launch_app: 'action', launchApp: 'action', launch_url: 'action',
   launchUrl: 'action', close_app: 'action', closeApp: 'action', playback: 'action', media: 'action',
   resetAdId: 'action', clearAdCookies: 'action', privacyAllOff: 'action', sleepTimer: 'action',
-  piccap: 'action', huesync: 'action', huesyncSetting: 'external Hue Sync app settings, not stored by Glasshouse', serviceMenuOpen: 'action', serviceMenuPin: 'action', tvAppInstall: 'action', tvAppRemove: 'action',
+  piccap: 'action', huesync: 'action', huesyncSetting: 'external Hue Sync app settings, not stored by Debloat-TV', serviceMenuOpen: 'action', serviceMenuPin: 'action', tvAppInstall: 'action', tvAppRemove: 'action',
   rcu: 'action', keyboardText: 'action', keyboardKey: 'action', screensaver: 'action', toast: 'action',
   screensaverRandomPool: 'choose',
   powerOn: 'action', powerOff: 'action', reboot: 'action', refresherSchedule: 'action', refresherCancel: 'action',
@@ -413,7 +413,7 @@ var NOT_CARRIED = {
   // An On or Off Timer wakes or switches off the TV it was set on.
   powerTimer: 'choose',
   blockTvUpdates: 'choose',
-  // Rewrites LG's app list and restarts its app manager; Glasshouse Home's own hiding is in the layout.
+  // Rewrites LG's app list and restarts its app manager; Debloat-TV Home's own hiding is in the layout.
   tileHiding: 'choose',
   // Screen saver entity slots and colors can be chosen per TV.
   screensaverEntities: 'choose', screensaverColor: 'choose',

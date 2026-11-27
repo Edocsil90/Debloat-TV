@@ -103,13 +103,13 @@ the check.
    those of other regions take the two-letter code, if there is one.
 4. A language translated only in part goes in `PARTIAL` there too, with the
    pages it covers in full: `web` (the dashboard), `tv` (the TV app) and
-   `home` (Glasshouse Home). Following the browser's language, it is used only
+   `home` (Debloat-TV Home). Following the browser's language, it is used only
    on those pages, so none mixes it with English; elsewhere only once chosen,
    and the list marks it as partial. A language that covers every page leaves
    `PARTIAL`.
 5. A language written right to left goes in `RTL` there. The web dashboard is
    then laid out right to left, with the D-pad kept as it is so its arrows
-   point the way they move. The TV app, Glasshouse Home and the TV's setup page
+   point the way they move. The TV app, Debloat-TV Home and the TV's setup page
    keep the left-to-right layout, as the remote's Left and Right move that way
    there, with each span of text kept in its own direction.
 

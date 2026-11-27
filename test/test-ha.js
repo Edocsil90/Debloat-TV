@@ -575,7 +575,7 @@ console.log('Running test-ha.js ...');
 })();
 
 // Internet TV is one more source of the card where there is a lineup, and opens
-// its guide on Glasshouse Home through its own key, as a channel opens through play_media
+// its guide on Debloat-TV Home through its own key, as a channel opens through play_media
 (function () {
   function sources(channels) {
     return ha.buildEntities({ pfx: 'test/tv', universalMediaPlayer: true, channels: channels })

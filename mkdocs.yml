@@ -1,5 +1,5 @@
-site_name: Glasshouse
-site_description: A dashboard, privacy controls and Home Assistant bridge for rooted LG webOS TVs.
+site_name: Debloat-TV
+site_description: Debloat your LG webOS TV - block ads and telemetry, remove bloatware, and control it locally, with a Home Assistant bridge.
 site_url: https://edocsil90.github.io/Debloat-TV/
 repo_url: https://github.com/Edocsil90/Debloat-TV
 repo_name: Debloat-TV
@@ -8,8 +8,8 @@ strict: true
 
 theme:
   name: material
-  logo: logo/glasshouse.svg
-  favicon: logo/glasshouse-512.png
+  logo: logo/debloat-tv.svg
+  favicon: logo/debloat-tv-512.png
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
@@ -57,11 +57,8 @@ nav:
       - Service menu: dashboard/service-menu.md
       - Server: dashboard/server.md
       - Tools: dashboard/tools.md
-  - Glasshouse apps:
+  - Debloat-TV apps:
       - The TV app: apps/tv-app.md
-      - Android app: apps/android.md
-      - Pane (macOS): apps/pane.md
-      - Pane (iOS): apps/pane-ios.md
   - Smart Home & Lighting:
       - Home Assistant:
           - Overview: HOME-ASSISTANT.md

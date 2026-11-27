@@ -1,5 +1,5 @@
 /**
- * test/test-weather.js - Open-Meteo's places and current weather as Glasshouse
+ * test/test-weather.js - Open-Meteo's places and current weather as Debloat-TV
  * Home's badge shows them: WMO codes as Home Assistant's conditions, places
  * kept to what the forecast needs, and Fahrenheit where the country uses it
  */

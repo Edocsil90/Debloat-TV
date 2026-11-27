@@ -79,7 +79,7 @@ The children are the five subscriptions held open for live state, to which a TV 
 
 ## Internet TV: worker processes and published snapshots
 
-Glasshouse Home's Internet TV row (`lib/iptv.js`) reads the owner's IPTV
+Debloat-TV Home's Internet TV row (`lib/iptv.js`) reads the owner's IPTV
 playlists, which run to tens of MB with films and series in them, and XMLTV
 guides of 50 to 200 MB. None of that is read in the server, whose one thread
 also answers the remote, the dashboards and MQTT. Each job is a process of
@@ -404,7 +404,7 @@ there is no audio-capability background subscription.
 
 The optional DTS override wraps one of two separately installed, pinned
 packages: the lg-g5-dts HDMI helper, or the native-app forwarder on the
-OLED83G54LW. Glasshouse checks the exact model, firmware and kernel and the
+OLED83G54LW. Debloat-TV checks the exact model, firmware and kernel and the
 pinned runtime-file hashes before enabling. For lg-g5-dts it also checks the
 manifest and boot-hook hash; the native `control.py` checks its own manifest
 and boot image. Both retain their own kernel instruction guards.
@@ -524,7 +524,7 @@ Where the TV has systemd, `tvwebctl start`, `restart`, `update` and `rollback`
 run again under `systemd-run --scope`, so the server and its watchdog are in a
 scope of their own. Otherwise they are in the cgroup of whatever started them,
 and an LG service's restart kills its whole cgroup: on a 50NANO756PR
-(webOS 6) the Homebrew Channel's start-up, and with it Glasshouse, its SSH and
+(webOS 6) the Homebrew Channel's start-up, and with it Debloat-TV, its SSH and
 telnet, ran in `webapp-mgr.service`, which some settings changes restarted
 (#1355); on a C2 (webOS 9.2.2) they ran in `ls-hubd.service`. A scope is made
 first with `/bin/true`, so where none can be made the action runs where it is,
@@ -554,8 +554,8 @@ USERTrust roots, which GitHub's hosts chain to. The API and `github.com` chain
 to USERTrust, release files on `release-assets.githubusercontent.com` to ISRG
 Root X1, which a 65SM8600 on webOS 4.9.5 did not have: its update check worked
 and every download failed with error 60
-([#1595](https://github.com/rorygallagher2024/glasshouse/issues/1595)). Still
-verified, only against roots that ship with Glasshouse; any other host fails the
+([#1595](https://github.com/Edocsil90/Debloat-TV/issues/1595)). Still
+verified, only against roots that ship with Debloat-TV; any other host fails the
 retry as before.
 
 **The directory is updated in place, not swapped.** `/var/lib/tvweb` holds more
@@ -614,7 +614,7 @@ Writing through the service works, but the flag alone does not survive a boot.
 documents with an accepted flag on each. At boot the firmware rebuilds every
 mapped flag from the accepted documents, so a flag written on its own is
 overwritten by whatever its agreement still says. Reported on a C8 (webOS 4.4.0)
-in [#61](https://github.com/rorygallagher2024/glasshouse/issues/61).
+in [#61](https://github.com/Edocsil90/Debloat-TV/issues/61).
 
 **Both firmwares rebuild.** An earlier note here said a B8 on 4.4.3 did not, on
 the strength of `cookiesAllowed` surviving a reboot. That flag is absent from
@@ -773,7 +773,7 @@ client first because the process is about to go down with the system.
 powered on, such as `remoteKey`, `wakeOnWiFi`, `alwaysOn`, or
 `rebootByOnRegular`, and `power/getPowerOnTime` answers `uptime`, since boot,
 and `ontime`, since the TV last powered on and 0 in standby, as strings of
-seconds. Glasshouse reads both at start, logs
+seconds. Debloat-TV reads both at start, logs
 `power: on by rebootByOnRegular, up 12 s`, and reads them again after each power
 transition, never for a request. `/api/stats` gives them under `powerState` as
 `onReason` and `onTime`, null on a TV without the methods, with the times moved
@@ -791,13 +791,13 @@ its 30-second schedule.
 
 The System info view counts the power-ons by reason, in
 `/var/lib/tvweb/power-ons.json`. tvpower gives only the last reason, and
-Glasshouse reads it again at every start, so a power-on is known by the boot
+Debloat-TV reads it again at every start, so a power-on is known by the boot
 (`/proc/sys/kernel/random/boot_id`) and the second after boot it came on
 (`uptime - ontime`); a reading within 10 seconds of the last in the same boot
 is the same power-on. An `ontime` of 0 is standby and counts nothing. When
-there is no file, the counts start from Glasshouse's log (`tvweb.log.1`, then
+there is no file, the counts start from Debloat-TV's log (`tvweb.log.1`, then
 `tvweb.log`): each transition line ending `on by`, and each start line just
-after a boot (up 300 s or less); a start later than that is Glasshouse
+after a boot (up 300 s or less); a start later than that is Debloat-TV
 restarting. The power-on in progress is then the log's last, and not counted
 again. The first counted time is kept as `since`, unless the clock had not yet
 been set (before 2024).
@@ -952,7 +952,7 @@ TV in Game mode that opens the Game Dashboard (`com.webos.app.quicksettings`,
 logged as `NL_GAMEDASHBOARD_ENTERED` with `"entered_by":"HotKey"`) on every
 write. So the filter, `remotekeys-filter.js` in `/var/lib/tvweb/`, is the same
 file whatever is mapped, and it is put first in the chain once, when the first
-key is set. The mappings go in a configd value of Glasshouse's own,
+key is set. The mappings go in a configd value of Debloat-TV's own,
 `glasshouse.remoteKeys` (`{ "keys": { "blue": "com.webos.app.hdmi2" } }`, an
 empty string for nothing), which the filter subscribes to in `init()` with
 `lunaCall.subscribe`, as LG's filters do; a change reaches it within a second,
@@ -1043,8 +1043,8 @@ change to either at once with nothing reloaded:
   `other.customLongPress`, written as `{ id, type: "app", params: {} }`. A type
   LG does not know opens Accessibility, so it has no **Nothing**.
 
-These are LG's values, not Glasshouse's, so what each held before the first
-change is kept in `/var/lib/tvweb/remotekeys-lg.json`, with what Glasshouse last
+These are LG's values, not Debloat-TV's, so what each held before the first
+change is kept in `/var/lib/tvweb/remotekeys-lg.json`, with what Debloat-TV last
 wrote over it, and **As LG has it** writes it back. A value found different from
 both is one LG has sent since, and becomes the value to put back.
 
@@ -1062,14 +1062,14 @@ writing nothing while all is in place. After a wake from standby, though, a
 list that reads as set is not always the one LG's launch library acts on: on a
 C6 (webOS 11, 43.11.77) a Netflix button set to **Nothing** opened Netflix
 after some hours off, with `mapping_info` still saying Nothing, until the
-button was changed and changed back ([#1671](https://github.com/rorygallagher2024/glasshouse/issues/1671)).
+button was changed and changed back ([#1671](https://github.com/Edocsil90/Debloat-TV/issues/1671)).
 So each check after a wake writes the list twice even where it reads as set:
-the buttons Glasshouse holds with `launch_param` changed, then as they should
+the buttons Debloat-TV holds with `launch_param` changed, then as they should
 be. Both are changes, which the library takes up, and a button set to
 **Nothing** stays off in both. The microcontroller's copy is not changed, so a streaming
 button pressed to switch the TV on opens LG's app.
 `tvwebctl restore-keys` writes LG's values back and deletes both files. The
-other keys Glasshouse offers elsewhere (Input, the color keys, Search, Info) are
+other keys Debloat-TV offers elsewhere (Input, the color keys, Search, Info) are
 not offered: their handling on webOS 11 ignores these values, as does that of
 Home and **123**. Home Hub, the AI button and the ? button are offered only
 there, and left out of the JavaScript filter, whose file is
@@ -1090,7 +1090,7 @@ leave running. Each press opens what was chosen, once within half a second;
 **Nothing** opens nothing. With the service running its voice screen, and its
 terms while they are not accepted, opened over the app; with it off, the app
 opened within a second of the press and nothing of LG's did.
-`remotekeys-lg.json` records that Glasshouse switched the service off, so
+`remotekeys-lg.json` records that Debloat-TV switched the service off, so
 **As LG has it** and `tvwebctl restore-keys` switch it back on.
 
 The Alexa button goes from LG's filters to Amazon's adapter,
@@ -1139,16 +1139,16 @@ keys set restarts the compositor, as the other changes to LG's libraries do.
 
 ## The input bar
 
-The [input bar](dashboard/inputs.md#glasshouse-input-bar) is a web app of its own,
+The [input bar](dashboard/inputs.md#debloat-tv-input-bar) is a web app of its own,
 `com.tvweb.inputbar` (`assets/inputbar-app/`), whose `appinfo.json` asks for
 an overlay window (`"defaultWindowType": "overlay"`, `"transparent": true`)
 with no splash (`"noSplashOnLaunch": true`, `"spinnerOnLaunch": false`). The
 input stays the app in front and keeps playing under it, while the bar has
-the remote's keys. Its page is the app's own rather than one Glasshouse
+the remote's keys. Its page is the app's own rather than one Debloat-TV
 serves: it reads the inputs from `/api/home/catalogue` and what is on from
 `/api/home/now`, loads `assets/devicons.js` for the icons, and switches by
 launching the input's app itself through `PalmServiceBridge`, with the
-`uniqueId` launch parameter Glasshouse Home's tile sends for a device behind a
+`uniqueId` launch parameter Debloat-TV Home's tile sends for a device behind a
 receiver, since the server's POSTs refuse its `file://` origin. It keeps the
 last bar it drew in `localStorage` and draws that at once, before the server
 answers, as the window comes up only with the page's first frame.
@@ -1208,7 +1208,7 @@ and stays until the next reboot.
 Spying binds its own file there. A mount on it then reaches its peers, so the
 table also covered `/tmp/hosts` or that tool's file, and the tool, which
 copies `/etc/hosts` into its file, failed
-([#1571](https://github.com/rorygallagher2024/glasshouse/issues/1571)). So
+([#1571](https://github.com/Edocsil90/Debloat-TV/issues/1571)). So
 before the table is bound, both by the server and by `50-tvweb`, the mount at
 `/etc/hosts` is made a slave (`mount --make-slave`): it still takes what
 reaches it from its peers, and no longer passes the table on. A line is the
@@ -1301,14 +1301,14 @@ and APM reporting are on Ads & telemetry. Home, account, ThinQ and LG Channels
 dependencies stay on Everything, among them `cdpsvc.lgtvcommon.com` with its
 region and country prefixes: it is LG Channels' content API, and blocked, the
 app's `/dashboard` and `/gnb` calls fail and it shows NH501
-([#1662](https://github.com/rorygallagher2024/glasshouse/issues/1662)). Its
+([#1662](https://github.com/Edocsil90/Debloat-TV/issues/1662)). Its
 beacons, `cdpbeacon` and `cdpbeacon2`, stay on Ads & telemetry. Existing country/region generation is used
 instead of importing every country's names. Classification and unobserved
 variants are [documented as upstream evidence](development/TV-RESEARCH.md#additional-categorized-domain-coverage).
 
 The ad hosts take the same macro-regions as prefixes, beside `aic`, `eic`, `kic`,
 `eu` and the country: a C1 on webOS 6.5 looked up `eu7.info.lgsmartad.com`,
-which no tier blocked ([#1556](https://github.com/rorygallagher2024/glasshouse/issues/1556)).
+which no tier blocked ([#1556](https://github.com/Edocsil90/Debloat-TV/issues/1556)).
 
 The clock gate also covers the documented SDP macro-regions `af`, `as`, `la`,
 `me`, `na` and `eu7`, and WiseLG's `ruc` host. A saved country gets its `country7`
@@ -1445,11 +1445,11 @@ into rotating it on every pass.
 
 ## Forwarding the logs to syslog
 
-Glasshouse can send the logs the Tools tab shows to a syslog server: RFC 5424
+Debloat-TV can send the logs the Tools tab shows to a syslog server: RFC 5424
 over UDP, one datagram a line, as Alloy's `loki.source.syslog` (with
 `syslog_format = "rfc5424"`), rsyslog, syslog-ng and Vector take it. It is off
 until `server` is set in `config.json`, and changed settings take effect at
-Glasshouse's next start:
+Debloat-TV's next start:
 
 ```json
 "syslog": {
@@ -1467,8 +1467,8 @@ Glasshouse's next start:
 `dmesg` every 30 seconds.
 
 Forwarding follows the files rather than wrapping `console.log`, so lines
-Glasshouse never wrote through console go too: libuv's assertions, and the crash
-handler's last lines once the watchdog has restarted Glasshouse. Every 5
+Debloat-TV never wrote through console go too: libuv's assertions, and the crash
+handler's last lines once the watchdog has restarted Debloat-TV. Every 5
 seconds a timer reads what each file gained since the last poll, with the
 Tools tab's cursor reads and parsers, so what leaves the TV is what the tab
 shows. A read takes at most 64 KB and the next poll carries on: the loop is
@@ -1489,7 +1489,7 @@ Where a start begins:
   a start that dies first leaves none and the next sends them.
 * At any start after that, a watchdog restart included, each is sent from its
   end at the time, so a restart does not send the last 512 KB again.
-* Glasshouse's own log is always sent from its end.
+* Debloat-TV's own log is always sent from its end.
 
 Lines wait, unread, until there is a hostname to send as, the clock reads
 2026 or later, and the syslog server's address has resolved.
@@ -1499,8 +1499,8 @@ structured data and no BOM:
 
 | Field | Value |
 | :--- | :--- |
-| PRI | facility × 8 + severity. System lines carry both as text in their third field, such as `user.info`. Glasshouse lines are `daemon`, with the severity from their `[INFO]`, `[WARN]`, `[ERR]` or `[DBG]` tag. Kernel lines carry the whole priority in the `<6>` that `dmesg -r` puts first: `kern` for the kernel's own, and its own facility for a line userspace wrote to `/dev/kmsg`. |
-| TIMESTAMP | the line's own time. A line dated before 2026, written before the clock synced, is dated by boot time plus its uptime instead. A Glasshouse line without a time of its own takes the time of the line before it, or the time it was read when it is the first of a read. Kernel lines are always dated by their uptime. |
+| PRI | facility × 8 + severity. System lines carry both as text in their third field, such as `user.info`. Debloat-TV lines are `daemon`, with the severity from their `[INFO]`, `[WARN]`, `[ERR]` or `[DBG]` tag. Kernel lines carry the whole priority in the `<6>` that `dmesg -r` puts first: `kern` for the kernel's own, and its own facility for a line userspace wrote to `/dev/kmsg`. |
+| TIMESTAMP | the line's own time. A line dated before 2026, written before the clock synced, is dated by boot time plus its uptime instead. A Debloat-TV line without a time of its own takes the time of the line before it, or the time it was read when it is the first of a read. Kernel lines are always dated by their uptime. |
 | HOSTNAME | `hostname` from the config, or else the device name the server logs as `device detected`, with spaces as `-`. The system's hostname is not used. |
 | APP-NAME | the process the Tools tab shows for the line; `kernel` for every kernel line |
 | MSGID | the source: `system`, `glasshouse` or `kernel` |
@@ -1515,7 +1515,7 @@ NL_PICTURE_PERIODIC_REPORT` lines, as the Tools tab's copy and export do.
 The syslog server's address is looked up at start and again after a send
 fails, never for each send, and the socket is `udp4` or `udp6` to match the
 address the lookup gives. A failed send is dropped and counted, not queued, as
-UDP syslog is everywhere. Glasshouse logs one line when forwarding starts and
+UDP syslog is everywhere. Debloat-TV logs one line when forwarding starts and
 one at each change of error state. `glasshouse_syslog_messages_total` and
 `glasshouse_syslog_errors_total` on the [Prometheus endpoint](PROMETHEUS.md)
 count what was sent and what was dropped.
@@ -1526,7 +1526,7 @@ count what was sent and what was dropped.
 
 The time service, `com.webos.service.systemservice`, takes time from named
 sources and registers no `ntp` source. With a server set in `config.json`,
-Glasshouse asks it for the time over SNTP (RFC 4330) and hands the answer to
+Debloat-TV asks it for the time over SNTP (RFC 4330) and hands the answer to
 `clock/setTime` as an `sdp` time. The service then sets the clock, its source
 and `timeValid` as it does for LG's own sync, and the ad blocker's
 [wait for the clock](#cold-boot-clock-synchronization-nextlgsdpcom) ends.
@@ -1556,7 +1556,7 @@ A time within a second of the clock is left alone, except for the first answer
 of each start, which is always handed over.
 
 `clock/setTime` takes whole seconds. Each call carries the monotonic time of
-the server's answer, and the service adds the time since then. Glasshouse logs
+the server's answer, and the service adds the time since then. Debloat-TV logs
 one line when it starts, one each time it sets the clock, and one at each
 change of error state.
 
@@ -1586,7 +1586,7 @@ the average of its samples. Nothing is written to flash, so a restart starts
 afresh. It follows the live state's `application` and `power` changes as
 events (app, TV off, screen off, TV on), the last 400 within a day, but does
 not start the `application` subscription itself: the events come while
-something else has (Watch time, Glasshouse Home, the MQTT bridge) or from a
+something else has (Watch time, Debloat-TV Home, the MQTT bridge) or from a
 dashboard's polls, which reconcile it.
 
 `GET /api/perf?range=5m|1h|24h` returns the range as columns (`t`, `cpu`,
@@ -1610,7 +1610,7 @@ The folders come back as a tree. Each folder below 1/4000 of its partition's
 used space (at least 64 KiB) is folded into one block with its parent's own
 files, and a folder that holds only one other is merged with it, so
 `cryptofs/apps/usr/palm` is one step. Every folder is grouped as `app`
-(`cryptofs`, `developer`, Glasshouse's `var/lib/tvweb`, and anything named
+(`cryptofs`, `developer`, Debloat-TV's `var/lib/tvweb`, and anything named
 after a removable app), `lg` (`preload` and `system` on the app partition)
 or `sys`. Folders named after an app from `applicationManager/listApps`
 are totalled per app, a folder inside one already counted for that app not
@@ -1795,16 +1795,16 @@ TV-RESEARCH.md has how this was found.
 
 `server/lib/backup.js` makes a JSON file of the LG settings `lgsettings.js`
 has rows for, in its promotions, sound, devices and hdmi sections, and of an
-allowlist of Glasshouse's own settings. A restore reads the TV's rows first and
+allowlist of Debloat-TV's own settings. A restore reads the TV's rows first and
 sets, through `lgsettings.set`, only those this TV has, that differ, whose
 value it offers (its choices and ranges are narrowed per TV) and that LG does
-not grey out now. The Glasshouse part goes through the same allowlist and
+not grey out now. The Debloat-TV part goes through the same allowlist and
 `writeSettings`, and a change restarts the server, as saving settings from the
 dashboard does. `POST /api/backup` is held to the same checks as
 `POST /api/settings`: controls allowed, JSON, and from the dashboard's own origin.
 
 A backup lists the developer apps, those whose `folderPath` in `listApps` is
-under `/media/developer/apps/`, less the Homebrew Channel and Glasshouse's own.
+under `/media/developer/apps/`, less the Homebrew Channel and Debloat-TV's own.
 A restore installs none: those the TV lacks and the catalog has go to
 `/var/lib/tvweb/restore-apps.json`, which survives the restart a restore may
 make, and the Apps tab installs them one at a time as catalog installs with
@@ -1924,10 +1924,10 @@ Home screen bloatware tile hiding allows built-in or preloaded system apps (whic
 ### Non-Destructive Manifest Bind-Mounts
 1. **Manifest Overrides**: For each hidden app ID, `server/lib/apps.js` stages a modified `appinfo.json` in `/var/lib/tvweb/appinfo-overrides/<id>.json` with `"visible": false`.
 2. **Multi-Base Probing**: Overrides are bind-mounted over every discovered location for the target app manifest (prioritizing `/media/system/apps/usr/palm/applications` for OTA-updated system apps, followed by `/usr/palm/applications` and flash mounts `/mnt/otncabi` / `/mnt/otycabi`).
-3. **SAM Refresh**: SAM (Surface Application Manager) reads `appinfo.json` only when it scans. Glasshouse makes SAM reread manifests in place where the TV has a way, and never restarts it there (#366, #1315):
+3. **SAM Refresh**: SAM (Surface Application Manager) reads `appinfo.json` only when it scans. Debloat-TV makes SAM reread manifests in place where the TV has a way, and never restarts it there (#366, #1315):
    - **Per-app block and release (webOS 10–11)**: where `/etc/palm/schemas/sam/applicationManager.blockSystemApp.schema` exists, `samrescan.rereadApps` (and `sam_reread_app` in `50-tvweb.sh`) calls `applicationManager/blockSystemApp` followed by `releaseBlockSystemApp` for each affected app (`"forceBlockSystemApp": false` where the schema asks for it).
    - **Configd nudge (webOS 7–9)**: where configd holds LG's `profile.blockedAppList` region list, `samrescan.refresh` (and `sam_nudge` in `50-tvweb.sh`) briefly adds an unused id and puts LG's list back, causing SAM to reread every `appinfo.json` in ~2 s with its PID unchanged. configd keeps that value across reboots, so it stays at LG's value as of the nudge.
-   Each caller checks `getAppInfo` visibility afterwards. If SAM declines or times out on webOS 7 and later, the change is undone (`hideTile` unmounts and removes the override) rather than restarting SAM. Where neither mechanism exists (webOS 3–6), tile hiding restarts SAM as before (`killall -9 LunaExecutable`, `systemctl kill -s 9 sam.service` with the start limits of SAM and the units that require it cleared, `initctl restart sam` on Upstart TVs such as the B8), since it is the only way SAM reads a mounted manifest there. Apart from it, only Glasshouse Home's switch on webOS 7 restarts SAM, where neither mechanism took (#1412).
+   Each caller checks `getAppInfo` visibility afterwards. If SAM declines or times out on webOS 7 and later, the change is undone (`hideTile` unmounts and removes the override) rather than restarting SAM. Where neither mechanism exists (webOS 3–6), tile hiding restarts SAM as before (`killall -9 LunaExecutable`, `systemctl kill -s 9 sam.service` with the start limits of SAM and the units that require it cleared, `initctl restart sam` on Upstart TVs such as the B8), since it is the only way SAM reads a mounted manifest there. Apart from it, only Debloat-TV Home's switch on webOS 7 restarts SAM, where neither mechanism took (#1412).
 
 ### Cold Boot vs. Quick Start+ (Standby)
 - **Normal Usage (Quick Start+)**: LG webOS defaults to Quick Start+ (Active Standby / Suspend-to-RAM). When the TV is powered off and on with the remote, the Linux kernel, active bind-mounts, and SAM remain running in memory. The overrides remain intact, and hidden tiles never appear.
@@ -1988,21 +1988,21 @@ overlay and the layout is one recognised from #612's dumps, and only once
 feature off, or `tvwebctl restore-home` before uninstalling, deletes the webOS
 9 file or takes the webOS 10 overlay away, and restarts the home app.
 
-## Glasshouse Home
+## Debloat-TV Home
 
-`lib/home.js` runs a home screen of Glasshouse's own in place of LG's, opt-in
+`lib/home.js` runs a home screen of Debloat-TV's own in place of LG's, opt-in
 from the dashboard's Home tab on every webOS version, standalone on webOS 2 to 6 and laid over LG's Home from webOS 7. `lib/compat.js` says where it has been reported working; elsewhere the dashboard warns and links to a report. The view is `assets/home.html`,
 opened by a small web app whose files are `assets/home-app/index.html` and its
 icons.
 
 `tvweb.js` loads it and `lib/home-picture.js` inside a `try`: where one of
-their files cannot be loaded, the server starts without Glasshouse Home and
+their files cannot be loaded, the server starts without Debloat-TV Home and
 logs why, rather than not starting at all. On a G5 a missing
 `lib/home-recent.js` had kept the dashboard and MQTT down (#865). Without it,
 the server runs `lib/home-takeover.js --release`, as the boot hook does when
-sam refuses the takeover, since the boot hook may already have put Glasshouse
+sam refuses the takeover, since the boot hook may already have put Debloat-TV
 Home in LG's Home's place with no server to serve it. The Home routes are not served, and uninstalling from the Homebrew Channel
-keeps the server, since it cannot tell whether Glasshouse Home holds LG's
+keeps the server, since it cannot tell whether Debloat-TV Home holds LG's
 Home's place.
 
 Switched on, that app runs under LG's Home's own id. `lib/home-takeover.js`
@@ -2015,18 +2015,18 @@ of the one app on webOS 10 and 11, which ignore the nudge. Neither `lib/home-tak
 nor the boot hook falls back to restarting `sam` (#366, #1315): if `sam` does not take
 the reread on takeover, LG's Home is put back and the switch fails cleanly. The one
 exception is webOS 7, where `lib/home-takeover.js` restarts `sam` when it took neither
-the nudge nor a block and release: an A2 (webOS 7.3.0) took Glasshouse Home only that
+the nudge nor a block and release: an A2 (webOS 7.3.0) took Debloat-TV Home only that
 way, as every release before 0.145.0 did it (#1412). On webOS 10 the Home
 button opens the default app of the `home` category, which sam takes from that
 `appCategory`; without it the button does nothing
-([research](development/TV-RESEARCH.md#glasshouse-home-on-webos-10-g5-webos-1031)).
+([research](development/TV-RESEARCH.md#debloat-tv-home-on-webos-10-g5-webos-1031)).
 A server finding it mounted with a manifest sam has not read, as after an
 upgrade or an interrupted reread, checks sam's copy and has it read again. If sam
 does not report the home category, LG's Home is put back and the switch fails.
 Everything on the TV that means Home opens that id: the
 Home button (surface-manager, `hotKey`), Back out of the last app (sam's
 `last_input_handler`), waking on Home (`bootManager`), so all of them open
-Glasshouse Home, with nothing to correct afterwards and no setting changed
+Debloat-TV Home, with nothing to correct afterwards and no setting changed
 ([research](development/TV-RESEARCH.md#replacing-lgs-home-under-its-id-webos-922-g3)).
 The staged files are rewritten at every server start, so a new release reaches
 the page without a remount; the view reloads itself when the server's build
@@ -2046,29 +2046,29 @@ The boot hook (`50-tvweb.sh`) mounts it again about 25 s into a cold start
 started by then; the server does the same at its start, for a hook that did
 not run. Until then anything that opens Home opens LG's. With LG's
 `homeAutoLaunch` on, bootd opens LG's Home about 14 s into every power-on, so
-while Glasshouse Home is on the server switches it off, keeping the owner's
+while Debloat-TV Home is on the server switches it off, keeping the owner's
 value as `lgAutoLaunch` in `home.json` and putting it back on switching off.
 bootd then opens the last input instead. Where it was on, the hook launches
-Glasshouse Home once mounted, if the power-on reason is one bootd opens Home
+Debloat-TV Home once mounted, if the power-on reason is one bootd opens Home
 for and the app bootd logged as foreground (`/var/log/bootd.log`) is an input
 still in front; it then starts the server without its 5 s wait, as the page
-shows the Glasshouse mark until the server answers. Switched back on before
+shows the Debloat-TV mark until the server answers. Switched back on before
 it had powered off, the TV wakes from Active Standby without a boot, so the
-server opens Glasshouse Home instead, 1.5 s after the wake, while the first
+server opens Debloat-TV Home instead, 1.5 s after the wake, while the first
 input is still in front. A source choice, standby, switch-off or server stop
 cancels that launch, including while the power-on reason is being read.
 Auto launch is held off only after a successful takeover; a refused takeover
 puts its saved value back. Switching off waits for any pending settings work
 before restoring it, and an already-off value needs no write or snapshot.
 With Quick Start+ on, a power-on resumes the TV with the mount in place, and bootd opens
-Glasshouse Home only while auto launch is on, so there the owner's value is
+Debloat-TV Home only while auto launch is on, so there the owner's value is
 put back; Quick Start+ is read at server start and at each switch on or off,
 and an unreadable value, as just after a wake, changes nothing. A C4 (webOS
 10.3.1) started on its last input with auto launch on, so where nothing is
 held the hook and the wake path read LG's value instead, with the same checks. Where the owner chooses **Hide LG's Home while the TV
 starts** (`hideLgHomeAtStart` in `home.json`, off by default, since it outlives
-Glasshouse), LG's layout files in `/mnt/lg/cmn_data/manifest` hold an empty
-layout while Glasshouse Home has the place, which LG's Home reads when it
+Debloat-TV), LG's layout files in `/mnt/lg/cmn_data/manifest` hold an empty
+layout while Debloat-TV Home has the place, which LG's Home reads when it
 starts 5 s into boot and draws as a black screen. A home.json without the key
 takes it as chosen where an earlier build left that layout. The files
 there before, LG's or the Home screen layout feature's, are kept in
@@ -2085,7 +2085,7 @@ filters, press and release, and the filter asks sam for LG's Home's type; while
 it is not yet `web` it shows `starting` as a toast, and once it is, it opens
 Home and leaves later presses to LG's filters for the rest of the boot. A
 `genericTimer` set in the filter's `init()` ends the hold 90 s after the filter
-loads, so a TV where Glasshouse no longer runs, with `starting` left in
+loads, so a TV where Debloat-TV no longer runs, with `starting` left in
 configd, still reaches LG's Home; the compositor's clock cannot be used, as it
 jumps from 2023 when the TV sets it.
 Every release clears `starting`, including both SSH recovery commands, so a
@@ -2096,11 +2096,11 @@ The ways back to LG's Home (its tile, holding Home, read from `/dev/input` by
 the remote-button worker, and a view in front without a heartbeat for 10 s, or
 20 s before its first) unmount and open LG's Home. The next app in front, or a
 short press of Home on LG's Home, mounts it again. The app in front comes from
-the live state's `application` group, which Glasshouse Home starts itself
+the live state's `application` group, which Debloat-TV Home starts itself
 while it is on, as the MQTT bridge starts the groups only with a broker. The app's own page waits on
 black for the server; being LG's Home's app, it cannot open LG's Home itself.
 `tvwebctl stop`, and the watchdog after a third restart in ten minutes, run
-`lib/home-takeover.js --release`, which unmounts without switching Glasshouse
+`lib/home-takeover.js --release`, which unmounts without switching Debloat-TV
 Home off, so the server takes the place again when it runs.
 The first-heartbeat watch is armed after taking Home even when the foreground
 id stays `com.webos.app.home`. Switching the screen off ends the watch. A
@@ -2132,7 +2132,7 @@ for its first catalogue on a B8 (webOS 4.4.3). Until each list has been read in
 this run, the saved one is answered at once and read again behind it; a list
 that changed bumps `layoutVersion`, so the view reloads on its next heartbeat.
 The catalogue route takes the layout and wallpapers from `viewStatus()`, which
-makes no luna calls. While Glasshouse Home is on, the boot hook starts the
+makes no luna calls. While Debloat-TV Home is on, the boot hook starts the
 server without its 5 s wait: on webOS 4 the Home key opens the view (25 s into
 a B8's boot) before webosbrew runs the hook (41 s).
 
@@ -2150,7 +2150,7 @@ recorded, and a row going back to its own order is forgotten.
 Back on the view opens its Recent apps panel. LG's own is a view inside LG's
 Home with no way in from outside, so `lib/home-recent-apps.js` reads the same
 list, `com.webos.service.recent/listRecents`. Removing a card stops its app on
-webOS 9.2 but not on webOS 10.3, so Glasshouse first stops the selected apps:
+webOS 9.2 but not on webOS 10.3, so Debloat-TV first stops the selected apps:
 `closeByAppId` for native apps, WebAppMgr's `killApp` for web apps. It checks
 that they have left `running` before removing their cards with `removeRecent`;
 a refused or unconfirmed stop keeps the cards for retry. Close all acts only
@@ -2229,13 +2229,13 @@ server's 10-second limit; launches allow 20 seconds for sequential detail reads.
 gets the view in front of the TV is unchanged. The app in LG's Home's place
 (or `com.tvweb.home` on webOS 2 to 6, refreshed on server start once it is not in front) opens
 `/assets/home.html` as before, and while a launcher is chosen
-and Glasshouse Home is on, the server answers that with a redirect to
+and Debloat-TV Home is on, the server answers that with a redirect to
 `/home/launcher/`. The heartbeat's reply carries `launcher`, a revision that
 changes with the choice or a new upload, so the page in front reloads into the
 right one within a beat.
 
-Glasshouse Minimal is one of these, built in: `assets/home-minimal.html`, served from
-Glasshouse's own files with the same script added, offered on every TV and
+Debloat-TV Minimal is one of these, built in: `assets/home-minimal.html`, served from
+Debloat-TV's own files with the same script added, offered on every TV and
 never removed. Each other launcher is unpacked to
 `/var/lib/tvweb/home-launcher/apps/<id>`, with `launcher.json` naming those
 kept and the one chosen. Zips and `.ipk`s are read
@@ -2246,7 +2246,7 @@ its head: the release in the address because the TV's browser keeps scripts a
 day, and a launcher written against a newer kit would meet an older one. The
 kit sends the heartbeat (and on webOS 4 closes the page when switched off or
 two minutes behind another app, as the view does) and defines
-`window.Glasshouse`. A web address opens in a frame of `assets/home-web.html`,
+`window.DebloatTV`. A web address opens in a frame of `assets/home-web.html`,
 which carries the kit, so the site never runs as the Home app.
 
 The Home key with the view already in front launches nothing on webOS 9 (a
@@ -2336,8 +2336,8 @@ The debloating engine (`server/lib/services.js`) manages background system daemo
 
 Custom QML screensavers are staged in `/var/lib/tvweb/screensaver` and bind-mounted over `/usr/palm/applications/com.webos.app.screensaver`.
 
-* **Picture frame screen saver** (id `art`, so settings and files keep their `art` names): `lib/art.js` keeps the settings (`/var/lib/tvweb/art.json`), the owner's pictures and the paintings fetched ahead. The QML asks `/api/art/next` for each picture, through the `art` placeholder (`__TVWEB_ART__`, only for Glasshouse's own, as it carries the token), and is handed an address on this server, `/api/art/image`, never the museum's: Qt's network stack on webOS 4 cannot reach most HTTPS sites, so the TV's curl or wget (`lib/fetch.js`) fetches each painting and the file is checked as a JPEG before it is served. The answer also carries the minutes, fit and label settings, so a change applies without restaging. A collection is a query of the Cleveland Museum of Art's API (`cc0=1&has_image=1&type=Painting` and a department) at a random offset; its print image, 3400 pixels on the long side, is decoded at 1920 × 1080 by the `Image`'s `sourceSize`. Two are fetched ahead (`art-cache/queue.json`); the one on screen and the one fading out are kept, and the last 60 are not picked again. A Rijksmuseum collection is a year span: a random year's paintings from `data.rijksmuseum.nl/search/collection?type=painting&imageAvailable=true&creationDate=<year>`, and one object read as Linked Art from `id.rijksmuseum.nl`, whose `subject_of` carries a IIIF address on `iiif.micr.io` where it is marked public domain; it is fetched at `full/!2400,1400`. The title and date are its English names; the painter is `carried_out_by`, or for an attribution the English creator statement. Network folders are `lib/dlna.js`: an SSDP M-SEARCH for `MediaServer:1`, the description at each LOCATION read for the ContentDirectory control address, and `Browse` with `BrowseDirectChildren` for a folder, its DIDL-Lite read for containers and `object.item.imageItem` items with a JPEG `res`. Only private IPv4 and link-local addresses over HTTP are spoken to. A folder is saved with the server's UDN and description address; where the server no longer answers there, or answers with another UDN, it is looked for again by its UDN. A folder's listing is kept for 10 minutes. Pictures fetched may be up to 8192 pixels on a side and 12 MB, decoded at the screen's size; `autoTransform` turns a photo as its EXIF says, so the saver's `Frame.qml` imports QtQuick 2.5. ESA/Webb and ESA/Hubble have no API. Webb's collection is its `pictureofthemonth`, `nebulae` and `galaxies` categories, with titles of diagrams, annotated ("compass") versions, illustrations and telescope pictures left out; Hubble's is its Picture of the Week (`/images/potw/`, 20 a page, sized from each image's page), as its archive categories hold test charts and diagrams. A random page of an archive category (`/images/archive/category/<cat>/page/<n>/`, 50 images in a `var images = [...]` list with their sizes) gives an image of a shape for the screen, its own page gives its credit line (`class="credit"`), shown whole or the image skipped, and `cdn.<site>/archives/images/publicationjpg/<id>.jpg`, 4000 pixels on its long side, is fetched. Wikimedia Commons is searched with `deepcat:"Featured pictures of <topic>" filetype:bitmap` at a random offset (search stops at 10,000), ten at a time with their `imageinfo` and `extmetadata`; a JPEG whose `License` is `pd`, `cc0`, `cc-by-*` or `cc-by-sa-*` is taken, at its 1920-pixel thumbnail (Wikimedia serves set widths). Pictures whose licence asks for credit carry `mustCredit`, and both views keep a small credit line up while the label is not. NASA's own image library was left out: its records mix public domain with third-party processing under its own copyright, with nothing reliable to tell them apart, and ESA's archives carry its telescopes' images under one licence. The Met was tried and left out: its image server answers non-browsers with a bot check. On a B8 the screen saver takes about 0.3% of one core and 41 MB. Previous and Next: the last five shown are kept (`history`, their files with them), and `go(dir)` raises a command sequence that the screen saver and the No Signal screen ask `/api/art/command` for every 1.5 s; a new one asks `/api/art/next?dir=prev|next`. A view asking within 6 s counts as on screen, which the dashboard shows. While the No Signal screen asks, `remotebuttons` is wanted as `art` and KEY_LEFT (105) and KEY_RIGHT (106) step it; a screen saver cannot be stepped from the remote, as tvpower ends it on the key.
-* **Screen saver folders**: each screen saver is a folder with a `saver.json`, read by `lib/screensavers.js` from `assets/screensavers` (Glasshouse's own) and `/var/lib/tvweb/screensavers` (added on the TV, which an update leaves alone). The folder's name gives the id; for an added one Glasshouse prefixes the id, not the folder, with `user-`, so it never clashes with one of Glasshouse's. The folders are read again whenever the tab asks for the list or a screen saver is picked. Picking one copies its whole folder into the staged `qml/`, its main file as `main.qml`, filling in only the placeholders its `uses` names. Home Assistant's select is built from the same list when discovery is published. The format is in [SCREENSAVER-DESIGN.md](development/SCREENSAVER-DESIGN.md#screen-saver-folders).
+* **Picture frame screen saver** (id `art`, so settings and files keep their `art` names): `lib/art.js` keeps the settings (`/var/lib/tvweb/art.json`), the owner's pictures and the paintings fetched ahead. The QML asks `/api/art/next` for each picture, through the `art` placeholder (`__TVWEB_ART__`, only for Debloat-TV's own, as it carries the token), and is handed an address on this server, `/api/art/image`, never the museum's: Qt's network stack on webOS 4 cannot reach most HTTPS sites, so the TV's curl or wget (`lib/fetch.js`) fetches each painting and the file is checked as a JPEG before it is served. The answer also carries the minutes, fit and label settings, so a change applies without restaging. A collection is a query of the Cleveland Museum of Art's API (`cc0=1&has_image=1&type=Painting` and a department) at a random offset; its print image, 3400 pixels on the long side, is decoded at 1920 × 1080 by the `Image`'s `sourceSize`. Two are fetched ahead (`art-cache/queue.json`); the one on screen and the one fading out are kept, and the last 60 are not picked again. A Rijksmuseum collection is a year span: a random year's paintings from `data.rijksmuseum.nl/search/collection?type=painting&imageAvailable=true&creationDate=<year>`, and one object read as Linked Art from `id.rijksmuseum.nl`, whose `subject_of` carries a IIIF address on `iiif.micr.io` where it is marked public domain; it is fetched at `full/!2400,1400`. The title and date are its English names; the painter is `carried_out_by`, or for an attribution the English creator statement. Network folders are `lib/dlna.js`: an SSDP M-SEARCH for `MediaServer:1`, the description at each LOCATION read for the ContentDirectory control address, and `Browse` with `BrowseDirectChildren` for a folder, its DIDL-Lite read for containers and `object.item.imageItem` items with a JPEG `res`. Only private IPv4 and link-local addresses over HTTP are spoken to. A folder is saved with the server's UDN and description address; where the server no longer answers there, or answers with another UDN, it is looked for again by its UDN. A folder's listing is kept for 10 minutes. Pictures fetched may be up to 8192 pixels on a side and 12 MB, decoded at the screen's size; `autoTransform` turns a photo as its EXIF says, so the saver's `Frame.qml` imports QtQuick 2.5. ESA/Webb and ESA/Hubble have no API. Webb's collection is its `pictureofthemonth`, `nebulae` and `galaxies` categories, with titles of diagrams, annotated ("compass") versions, illustrations and telescope pictures left out; Hubble's is its Picture of the Week (`/images/potw/`, 20 a page, sized from each image's page), as its archive categories hold test charts and diagrams. A random page of an archive category (`/images/archive/category/<cat>/page/<n>/`, 50 images in a `var images = [...]` list with their sizes) gives an image of a shape for the screen, its own page gives its credit line (`class="credit"`), shown whole or the image skipped, and `cdn.<site>/archives/images/publicationjpg/<id>.jpg`, 4000 pixels on its long side, is fetched. Wikimedia Commons is searched with `deepcat:"Featured pictures of <topic>" filetype:bitmap` at a random offset (search stops at 10,000), ten at a time with their `imageinfo` and `extmetadata`; a JPEG whose `License` is `pd`, `cc0`, `cc-by-*` or `cc-by-sa-*` is taken, at its 1920-pixel thumbnail (Wikimedia serves set widths). Pictures whose licence asks for credit carry `mustCredit`, and both views keep a small credit line up while the label is not. NASA's own image library was left out: its records mix public domain with third-party processing under its own copyright, with nothing reliable to tell them apart, and ESA's archives carry its telescopes' images under one licence. The Met was tried and left out: its image server answers non-browsers with a bot check. On a B8 the screen saver takes about 0.3% of one core and 41 MB. Previous and Next: the last five shown are kept (`history`, their files with them), and `go(dir)` raises a command sequence that the screen saver and the No Signal screen ask `/api/art/command` for every 1.5 s; a new one asks `/api/art/next?dir=prev|next`. A view asking within 6 s counts as on screen, which the dashboard shows. While the No Signal screen asks, `remotebuttons` is wanted as `art` and KEY_LEFT (105) and KEY_RIGHT (106) step it; a screen saver cannot be stepped from the remote, as tvpower ends it on the key.
+* **Screen saver folders**: each screen saver is a folder with a `saver.json`, read by `lib/screensavers.js` from `assets/screensavers` (Debloat-TV's own) and `/var/lib/tvweb/screensavers` (added on the TV, which an update leaves alone). The folder's name gives the id; for an added one Debloat-TV prefixes the id, not the folder, with `user-`, so it never clashes with one of Debloat-TV's. The folders are read again whenever the tab asks for the list or a screen saver is picked. Picking one copies its whole folder into the staged `qml/`, its main file as `main.qml`, filling in only the placeholders its `uses` names. Home Assistant's select is built from the same list when discovery is published. The format is in [SCREENSAVER-DESIGN.md](development/SCREENSAVER-DESIGN.md#screen-saver-folders).
 
 * **Homebrew apps' screen savers**: an installed app in `/media/developer/apps/usr/palm/applications` with `assets/screensaver-main.qml` (Custom Screensaver, both Aerial apps) or `assets/screensaver.qml` (Idlegif) is listed as `app-` and its app id, named after the app, its QML checked like an added one's. These apps bind-mount that file over LG's `qml/main.qml` themselves, which does nothing where LG's screen saver is Flutter (webOS 10 and later), and picking anything here unmounts it (#1067). Picked here, only the QML is staged: each loads its other files by their full path in its own folder or `/var/lib/webosbrew`. A marker naming one whose app has gone puts LG's back at the next restage, at start or after an app is removed from the Apps tab.
 
@@ -2345,7 +2345,7 @@ Custom QML screensavers are staged in `/var/lib/tvweb/screensaver` and bind-moun
 
 * **Cold Boot vs Quick Start+**: On Quick Start+ suspend-to-RAM, active bind-mounts persist in memory. On a cold boot (such as after the 4-hour OLED Pixel Cleaning cycle or extended standby on webOS 9 and 10), `/var/lib/webosbrew/init.d/50-tvweb` re-applies the bind-mount if `/var/lib/tvweb/screensaver/.tvweb-screensaver` is present.
 * **Making sam read the new manifest**: sam reads an `appinfo.json` only when it scans, and where LG's screen saver is Flutter (webOS 10 and later) ours changes the app's `type`, so sam has to read it again or the launch goes to the wrong runner. `ensureScreensaverRunner` in `lib/screensavers.js` and the boot hook try two things in turn: `applicationManager/blockSystemApp` followed by `releaseBlockSystemApp` for the one app (`samrescan.rereadApp`; the block adds `"forceBlockSystemApp": false` where the TV's `applicationManager.blockSystemApp.schema` names it, as webOS 11.2 requires; on a C5 on webOS 10.3.1 sam reported the new type within the second and kept its pid), then the configd nudge below (webOS 9). They never restart sam, the restart behind the black-picture reports in #366, which they used to fall back to. A switch to one of ours that sam has not taken is undone (unmounted, staged files cleared) and answered with an error, and a switch back to LG's is answered as taking effect from the next restart; the boot hook unmounts ours likewise. A running screen saver is relaunched after either, since neither stops it. The release goes out even when the block got no answer, which may still have been a block sam made, and on a TV whose stock screen saver is not QML the boot hook releases it once at every boot, so a run cut short between the two calls cannot leave it blocked. Custom screen savers are on by default on webOS 10 and 11 (#768) and stay held back on webOS 12 and later unless `allowExperimentalScreensavers` is set; the version is read from `/etc/issue`.
-* **Music highway's sound**: `lib/audiolevels.js` serves `GET /api/audio/levels` (token or a request from the TV) as `{ok, silent, level, bands[8], beats, hits}`. The first request starts `arecord` on the mixer's "App" capture device, found in `/proc/asound/pcm` (`hw:0,10` on an OLED55A19LA, webOS 6.5.3), at 48 kHz stereo, through `children.launch`; it is killed 3 s after the last request, and a failed start is not retried for 10 s. Every four frames are averaged to 12 kHz mono, and every 256 samples a 512-point FFT gives eight bands from 30 Hz to 6 kHz, each scaled by a peak that sinks over a few seconds. A beat is bass (to 160 Hz) at 1.45 times its average over the last second, at least 250 ms after the last; a hit is spectral flux above 640 Hz at 1.8 times its average, 300 ms apart. Only the last 512 samples are held. The screen saver asks for it with `"audio"` in `uses`, which only Glasshouse's own are given, as the address carries the token, and polls it 15 times a second. With it showing on the OLED55A19LA, the server took 4-6% of one core and `arecord` 7%.
+* **Music highway's sound**: `lib/audiolevels.js` serves `GET /api/audio/levels` (token or a request from the TV) as `{ok, silent, level, bands[8], beats, hits}`. The first request starts `arecord` on the mixer's "App" capture device, found in `/proc/asound/pcm` (`hw:0,10` on an OLED55A19LA, webOS 6.5.3), at 48 kHz stereo, through `children.launch`; it is killed 3 s after the last request, and a failed start is not retried for 10 s. Every four frames are averaged to 12 kHz mono, and every 256 samples a 512-point FFT gives eight bands from 30 Hz to 6 kHz, each scaled by a peak that sinks over a few seconds. A beat is bass (to 160 Hz) at 1.45 times its average over the last second, at least 250 ms after the last; a hit is spectral flux above 640 Hz at 1.8 times its average, 300 ms apart. Only the last 512 samples are held. The screen saver asks for it with `"audio"` in `uses`, which only Debloat-TV's own are given, as the address carries the token, and polls it 15 times a second. With it showing on the OLED55A19LA, the server took 4-6% of one core and `arecord` 7%.
   `music` in the answer comes from `lib/beattrack.js`, fed each frame's log-magnitude rises in three bands (to 150 Hz, to 2.5 kHz, above) and its time on the capture's clock: the earliest bound of when each chunk's last sample was taken, allowed to creep 1 ms a second. Every 0.5 s the last 8 s of onsets, less their trailing half-second mean and spread over three frames, are autocorrelated over 70-180 BPM; a lag scores its own correlation and half that at twice itself, less half that at a third of itself (three eighth notes line up there, a beat in duple metre does not), weighted toward 120 BPM. A new tempo replaces the old after 8 estimates in a row (16 during a breakdown or build), never when it is 4/3, 3/4, 3/2 or 2/3 of it, and a switch starts the sections afresh, as a crossfaded new song. Double or half the tempo replaces it after 4 in a row if nearer 120 BPM, keeping the beat clock's phase and learning beat 1 and the pattern again: a song at 160.7 BPM had run at 79.6. A comb over the last seconds gives the phase; the beat clock moves 0.4 of the way to it (a fifth of that in a breakdown or build), 3% of the error per beat goes into the period, and each autocorrelation pulls the period a tenth of the way to its own, the period kept within 4% of the tempo the lock began with and left alone in a breakdown. Each eighth note is scored per band against a sinking peak into an 8-slot pattern; beat 1 is where claps fall either side of it and crashes and rises fall on it, changed after 8 beats in a row. Each bar's bass against the 75th percentile of the last 16 bars outside breakdowns gives the section: two bars in a row under 0.3 a breakdown, over 0.6 again a drop if the breakdown lasted 4 bars (back to the groove if not), a breakdown with rising hats a build, and back to the groove with the bass reference cleared after 24 bars of either. A breakdown, from its first quiet bar, or a drop starts an 8-bar phrase, and `barsToDrop` counts to the 8th or 16th bar after a breakdown began. Over eleven recordings of Spotify (88-161 BPM; techno, electro, drum and bass, pop), beats predicted 2.5 s ahead were within 70 ms of the reference half-beat grid 72-96% of the time, against 37% of beats for the earlier bass threshold; on the first, the breakdown, build and drop were found where they were, the drop 16 bars after the breakdown. The screen saver places each block by how long it has left at a block speed that changes by at most a third of itself a second, so a new section never makes the blocks on their way jump; the beat's surge and the drop's rush move only the road and the camera. When the beat count or tempo jumps in a way the clock does not explain (a move to half the tempo halves the count), the saver plans and pulses by the new count at once: waiting for it to reach the old one left the road empty for about 90 s.
 * **Reverting to Stock**: When the user selects "LG default" (`stock`), `screensavers.setScreensaver('stock')` unmounts the live overlay and deletes `.tvweb-screensaver` along with all staged files. Without this cleanup, the boot hook would see the stale marker file on cold boot and re-mount the previously staged screensaver. `screensavers.init()` also auto-heals any orphaned marker files if the live screensaver is currently stock.
 

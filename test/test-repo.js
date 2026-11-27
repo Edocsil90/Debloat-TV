@@ -187,7 +187,7 @@ function part3() {
     { id: 'com.x.five', manifest: { version: '1.0.0.0.1', ipkUrl: 'https://x.example/f.ipk', ipkHash: { sha256: new Array(65).join('e') } } },
     { id: 'com.x.shorthash', manifest: { version: '1', ipkUrl: 'https://x.example/b.ipk', ipkHash: { sha256: 'abc' } } },
     { manifest: { version: '1', ipkUrl: 'https://x.example/c.ipk', ipkHash: { sha256: new Array(65).join('b') } } },
-    { id: 'io.github.rorygallagher2024.lg-webos-dashboard', manifest: { version: '9', ipkUrl: 'https://x.example/d.ipk', ipkHash: { sha256: new Array(65).join('c') } } },
+    { id: 'io.github.edocsil90.debloat-tv', manifest: { version: '9', ipkUrl: 'https://x.example/d.ipk', ipkHash: { sha256: new Array(65).join('c') } } },
     { id: 'com.tvweb.dashboard', manifest: { version: '9', ipkUrl: 'https://x.example/e.ipk', ipkHash: { sha256: new Array(65).join('d') } } },
     'junk'
   ] };
@@ -204,7 +204,7 @@ function part3() {
     assert.strictEqual(a['com.x.ok'].repo, extra);
     assert.strictEqual(a['com.x.ok'].sourceUrl, 'https://github.com/example/app');
     assert.strictEqual(a['com.x.ok'].sha256, new Array(65).join('a'), 'hash is lower-cased');
-    assert.strictEqual(a['io.github.rorygallagher2024.lg-webos-dashboard'].state, 'hbc');
+    assert.strictEqual(a['io.github.edocsil90.debloat-tv'].state, 'hbc');
     assert.strictEqual(a['com.tvweb.dashboard'].state, 'hbc');
     assert.ok(main['com.example.player'], 'default repo is always included');
     // Only the Homebrew Channel's catalog is vetted for root; an added one is not.

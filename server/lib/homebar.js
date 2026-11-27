@@ -1,12 +1,12 @@
 'use strict';
 /*
- * lib/homebar.js - Glasshouse Bar, a launcher as a row over the picture
+ * lib/homebar.js - Debloat-TV Bar, a launcher as a row over the picture
  *
  * Chosen under Choose your launcher, the remote's Home key opens a row along
  * the bottom of the screen over whatever is playing (assets/homebar-app/):
- * Glasshouse Home's apps and inputs, as arranged on the Home tab, and LG's
+ * Debloat-TV Home's apps and inputs, as arranged on the Home tab, and LG's
  * Home. LG's Home keeps its place, so what the TV shows when an app closes or
- * it switches on is LG's, as without Glasshouse Home.
+ * it switches on is LG's, as without Debloat-TV Home.
  *
  * It is an overlay window opened by the remote key filter, as the input bar
  * is, so it is offered where the input bar is (lib/compat): webOS 4 to 10,
@@ -16,7 +16,7 @@
  * Kept loaded in the background while chosen and the TV is on, as the input
  * bar is, so a press shows it at once.
  *
- * A remote key can also open it, set on the Remote tab, with Glasshouse Home
+ * A remote key can also open it, set on the Remote tab, with Debloat-TV Home
  * or LG's Home keeping the Home key (#1499): it is kept loaded then too, and
  * its app stays on the TV while either opens it (lib/remotekeys installs it
  * for a key).
@@ -51,7 +51,7 @@ var standingFn = function () { return 'unsupported'; };
 // the links to report how it went where it is untried.
 var compatFn = function () { return {}; };
 var onFn = function () { return true; };
-// Glasshouse Home, or a launcher in its place, given back to LG's Home first.
+// Debloat-TV Home, or a launcher in its place, given back to LG's Home first.
 var homeOffFn = function (cb) { cb({ ok: true }); };
 // Whether a remote key is set to open it (lib/remotekeys opensHomeBar).
 var byKeyFn = function () { return false; };
@@ -131,7 +131,7 @@ function init(opts) {
   if (opts.delaysMs) afterCloseMs = afterStartMs = afterSwitchOnMs = opts.delaysMs;
 }
 
-// Whether Glasshouse Bar is offered: where the remote key filter can open it, and on webOS 11 where the Home key can be changed.
+// Whether Debloat-TV Bar is offered: where the remote key filter can open it, and on webOS 11 where the Home key can be changed.
 function offered() { return allowedFn() || nativeFn(); }
 
 // Whether it is opened through a change to the Home key's library, as on webOS 11.
@@ -157,11 +157,11 @@ function fail(error) { return { ok: false, error: error }; }
  */
 function enable(cb) {
   cb = cb || function () {};
-  if (!offered()) return cb(fail(msg('srv.homebar.notOffered', 'Glasshouse Bar is not offered on this TV.')));
+  if (!offered()) return cb(fail(msg('srv.homebar.notOffered', 'Debloat-TV Bar is not offered on this TV.')));
   homeOffFn(function (off) {
     if (!off || !off.ok) return cb(fail((off && off.error) || msg('srv.homebar.homeOff', 'Could not give LG\'s Home its place back.')));
     appFn('install', function (installed) {
-      if (!installed || !installed.ok) return cb(fail(msg('srv.homebar.install', 'Could not install Glasshouse Bar\'s app.')));
+      if (!installed || !installed.ok) return cb(fail(msg('srv.homebar.install', 'Could not install Debloat-TV Bar\'s app.')));
       // webOS 11: the Home key's library is changed, with the choice saved first as that reads it.
       var keyHome = viaLibrary() ? function (id, done) {
         try { save(id === APP); } catch (e) { return done({ ok: false }); }
@@ -171,10 +171,10 @@ function enable(cb) {
         if (!keyed || !keyed.ok) {
           if (viaLibrary()) { try { save(false); } catch (e) {} applyKeysFn(function () {}); }
           appFn('remove', function () {});
-          return cb(fail(msg('srv.homebar.key', 'Could not give the Home key to Glasshouse Bar.')));
+          return cb(fail(msg('srv.homebar.key', 'Could not give the Home key to Debloat-TV Bar.')));
         }
         try { save(true); } catch (e) { return cb(fail(e.message)); }
-        console.log('homebar: chosen; the Home key opens Glasshouse Bar');
+        console.log('homebar: chosen; the Home key opens Debloat-TV Bar');
         failures = 0;
         if (!sub) start();
         else schedule(afterSwitchOnMs);
@@ -196,7 +196,7 @@ function disable(cb) {
     if (!keyed || !keyed.ok) return cb(fail(msg('srv.homebar.keyBack', 'Could not give the Home key back to LG.')));
     try { save(false); } catch (e) { return cb(fail(e.message)); }
     if (byKeyFn()) {
-      console.log('homebar: switched off; the Home key is LG\'s again, and a remote key still opens Glasshouse Bar');
+      console.log('homebar: switched off; the Home key is LG\'s again, and a remote key still opens Debloat-TV Bar');
       return cb({ ok: true, bar: status() });
     }
     clearTimeout(timer);

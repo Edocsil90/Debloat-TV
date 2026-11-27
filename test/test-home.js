@@ -1,5 +1,5 @@
 /**
- * test/test-home.js - Glasshouse Home: the saved layout merges with what the
+ * test/test-home.js - Debloat-TV Home: the saved layout merges with what the
  * TV has; switching on puts the app's files in LG's Home's place and sam is
  * made to read them before LG's Home is stopped, and switching off the
  * reverse; LG's Home starts on an empty layout while it is taken where that
@@ -988,7 +988,7 @@ step('a refused device tile leaves the next remote input switch recorded', funct
   });
 });
 
-step('Last opened records nothing while Glasshouse Home is off', function (done) {
+step('Last opened records nothing while Debloat-TV Home is off', function (done) {
   start({ enabled: false, sort: { app: 'recent' } });
   foreground('netflix');
   home.flush();
@@ -1004,7 +1004,7 @@ step('a starting notice the TV will not take leaves the switch on and off standi
   start(null, { setStarting: function (text, cb) { cb({ ok: false }); } });
   home.enable(function (r) {
     assert.ok(r.ok, r.error);
-    assert.ok(taken(), 'Glasshouse Home has LG\'s Home\'s place');
+    assert.ok(taken(), 'Debloat-TV Home has LG\'s Home\'s place');
     assert.strictEqual(home.enabled(), true);
     home.disable(function (r2) {
       assert.ok(r2.ok, r2.error);
@@ -1133,7 +1133,7 @@ step('a switch-off cut short is finished at the next start: the Home key\'s targ
 });
 
 /*
- * With Quick Start+ on, a power-on resumes the TV with Glasshouse Home in place,
+ * With Quick Start+ on, a power-on resumes the TV with Debloat-TV Home in place,
  * and bootd opens it as Home only while auto launch is on.
  */
 step('with Quick Start+ on, LG\'s Home auto launch is left as the owner had it, and followed when it changes', function (done) {
@@ -1167,7 +1167,7 @@ step('with Quick Start+ on, LG\'s Home auto launch is left as the owner had it, 
   });
 });
 
-step('woken from Active Standby with auto launch held off, Glasshouse Home opens over the input, as LG would have', function (done) {
+step('woken from Active Standby with auto launch held off, Debloat-TV Home opens over the input, as LG would have', function (done) {
   start(null);
   tv.settings.homeAutoLaunch = 'on';
   tv.settings.quickStartMode = 'off';
@@ -1349,7 +1349,7 @@ step('Home opened after a wake is not opened again once something else is in fro
  * on its last input: LG's own value is read there. Where bootd opens Home
  * itself, as a G3 does, Home coming to the front cancels the open.
  */
-step('woken with Quick Start+ on and the TV still on its input, Glasshouse Home opens where LG\'s auto launch is on', function (done) {
+step('woken with Quick Start+ on and the TV still on its input, Debloat-TV Home opens where LG\'s auto launch is on', function (done) {
   start(null);
   tv.settings.homeAutoLaunch = 'on';
   tv.settings.quickStartMode = 'on';
@@ -1518,7 +1518,7 @@ step('a delayed wake never overrides a source choice or outlives its wake', func
   })();
 });
 
-step('switched on in LG\'s settings while Glasshouse Home is on, auto launch is kept as on and off again at start', function (done) {
+step('switched on in LG\'s settings while Debloat-TV Home is on, auto launch is kept as on and off again at start', function (done) {
   start({ enabled: true, lgAutoLaunch: 'off' });
   tv.settings.homeAutoLaunch = 'on';
   tv.settings.quickStartMode = 'off';
@@ -1584,17 +1584,17 @@ step('webOS 7, which has no defaultApps setting, still starts: it takes the plac
   tv.missingSettings = ['defaultApps'];
   tv.settings.quickStartMode = 'off';
   home.start(function () {
-    assert.ok(taken(), 'Glasshouse Home has LG\'s Home\'s place');
+    assert.ok(taken(), 'Debloat-TV Home has LG\'s Home\'s place');
     assert.deepEqual(keys, [true], 'the Home key is watched, for holding Home');
     home.disable(function () { done(); });
   });
 });
 
-// No version is known not to run Glasshouse Home; these give lib/compat a
+// No version is known not to run Debloat-TV Home; these give lib/compat a
 // limit for the steps that need one, and take it away again.
 function homeLimit(from) {
   compat.FEATURES.home.from = from;
-  compat.FEATURES.home.tooOld = function () { return 'Glasshouse Home needs webOS ' + from + ' or later.'; };
+  compat.FEATURES.home.tooOld = function () { return 'Debloat-TV Home needs webOS ' + from + ' or later.'; };
 }
 function noHomeLimit() { delete compat.FEATURES.home.from; delete compat.FEATURES.home.tooOld; }
 
@@ -1721,7 +1721,7 @@ step('on webOS 4, enabling installs the standalone app and sets the Home key fil
         assert.strictEqual(homeKey, '', 'cleared Home key filter so 125 reaches LG ribbon');
         assert.strictEqual(homeKey, '', 'the Home key is LG\'s while its ribbon is open');
         foreground('com.webos.app.hdmi2');
-        assert.strictEqual(homeKey, OLD_APP, 'an input opened from LG\'s ribbon rearms Glasshouse Home');
+        assert.strictEqual(homeKey, OLD_APP, 'an input opened from LG\'s ribbon rearms Debloat-TV Home');
         home.disable(function (r3) {
           assert.ok(r3.ok);
           assert.strictEqual(homeKey, '', 'restored Home key filter');
@@ -1761,14 +1761,14 @@ step('on webOS 4, a Home press the view does not answer closes it and opens it a
       // Its page loads afresh, rather than one that has gone to another site coming to the front.
       assert.ok(tv.events.indexOf('close old app') !== -1, 'closed first: ' + tv.events.join(', '));
       assert.deepEqual(injected, [], 'LG\'s ribbon not opened yet');
-      assert.strictEqual(homeKey, OLD_APP, 'Home still opens Glasshouse Home');
+      assert.strictEqual(homeKey, OLD_APP, 'Home still opens Debloat-TV Home');
       home.disable(function () { done(); });
     });
   });
 });
 
 // A C1 (webOS 6.5.3) showed LG's Home after every app closed (#1454).
-step('on webOS 5 and 6, LG\'s Home opened by the TV is covered by Glasshouse Home, and one asked for is left', function (done) {
+step('on webOS 5 and 6, LG\'s Home opened by the TV is covered by Debloat-TV Home, and one asked for is left', function (done) {
   var homeKey = '';
   start(null, {
     webosVersion: '6.5.3',
@@ -1785,7 +1785,7 @@ step('on webOS 5 and 6, LG\'s Home opened by the TV is covered by Glasshouse Hom
     // The app closes, and the TV opens LG's Home.
     foreground(LG_HOME);
     wait(60, function () {
-    assert.deepEqual(tv.launched, [OLD_APP], 'Glasshouse Home opened over it');
+    assert.deepEqual(tv.launched, [OLD_APP], 'Debloat-TV Home opened over it');
     foreground(OLD_APP);
     // The LG Home tile: LG's Home asked for, and left.
     home.open({ kind: 'lg' }, function () {
@@ -1794,7 +1794,7 @@ step('on webOS 5 and 6, LG\'s Home opened by the TV is covered by Glasshouse Hom
       wait(60, function () {
       assert.deepEqual(tv.launched, [], 'not covered when asked for');
       assert.strictEqual(homeKey, '', 'and the Home key is LG\'s while it is open');
-      // An app opened from it: the Home key is Glasshouse Home's again, and
+      // An app opened from it: the Home key is Debloat-TV Home's again, and
       // LG's Home opened when that app closes is covered once more.
       foreground('netflix');
       assert.strictEqual(homeKey, OLD_APP);
@@ -1826,7 +1826,7 @@ step('on webOS 5 and 6, LG\'s Home opened by the TV is covered by Glasshouse Hom
 });
 
 /*
- * A C1 (webOS 6.5.3) brought LG's Home back over Glasshouse Home within about
+ * A C1 (webOS 6.5.3) brought LG's Home back over Debloat-TV Home within about
  * 0.5 s of each launch while LG's Home was still starting, and each launch in
  * answer drew another: up to seven swaps after one app closed (#1454).
  */
@@ -1870,10 +1870,10 @@ step('on webOS 5 and 6, LG\'s Home is covered once it has stayed in front, so it
 /*
  * sam opens LG's Home about 1 s after the app in front closes, and skips it
  * when another full-screen app is starting by then. On a C1 (webOS 6.5.3)
- * Glasshouse Home opened on the close event was in front 0.12 s later, and LG's
+ * Debloat-TV Home opened on the close event was in front 0.12 s later, and LG's
  * Home did not start in 5 of 5 (#1454).
  */
-step('on webOS 5 and 6, Glasshouse Home opens when the app in front closes, before LG\'s Home can', function (done) {
+step('on webOS 5 and 6, Debloat-TV Home opens when the app in front closes, before LG\'s Home can', function (done) {
   var subs = [];
   function FakeSub(uri, payload, appId, handlers) { this.uri = uri; this.handlers = handlers || {}; subs.push(this); }
   FakeSub.prototype.start = function () { this.started = true; };
@@ -1912,7 +1912,7 @@ step('on webOS 5 and 6, Glasshouse Home opens when the app in front closes, befo
     home.disable(function () {
       foreground('npo');
       life('npo', 'close');
-      assert.deepEqual(tv.launched, [], 'not while Glasshouse Home is off');
+      assert.deepEqual(tv.launched, [], 'not while Debloat-TV Home is off');
       done();
     });
   });
@@ -2016,7 +2016,7 @@ step('a switch-on that cannot give the Home key to the app removes the app it in
 });
 
 // A 60UJ6519 (webOS 3.9.3) has no key filters (#1222): the Home button is read from the remote.
-step('on webOS 3, a short Home press opens Glasshouse Home and a held one leaves LG\'s ribbon, with no key filter written', function (done) {
+step('on webOS 3, a short Home press opens Debloat-TV Home and a held one leaves LG\'s ribbon, with no key filter written', function (done) {
   var filter = [], injected = [];
   start(null, {
     webosVersion: '3.9.3',
@@ -2050,7 +2050,7 @@ step('on webOS 3, a short Home press opens Glasshouse Home and a held one leaves
   });
 });
 
-step('on webOS 3, Glasshouse Home is not switched on where the remote cannot be read', function (done) {
+step('on webOS 3, Debloat-TV Home is not switched on where the remote cannot be read', function (done) {
   var actions = [];
   start(null, {
     webosVersion: '3.9.3',
@@ -2159,8 +2159,8 @@ step('on webOS 6.4.0, which keeps no defaultApps, switching on reads that as uns
 });
 
 // #1042: on a G3 (webOS 11.2.0) the preload manager started LG's Flutter Home
-// again behind Glasshouse Home, and Home presses then opened nothing.
-step('on webOS 11 LG\'s Flutter Home is kept from coming back while Glasshouse Home holds its place, and let back after', function (done) {
+// again behind Debloat-TV Home, and Home presses then opened nothing.
+step('on webOS 11 LG\'s Flutter Home is kept from coming back while Debloat-TV Home holds its place, and let back after', function (done) {
   start(null, { webosVersion: '11.2.0', allowExperimental: function () { return true; }, lgHomeWatchMs: 40 });
   tv.nudgeIgnored = true;
   lgRunning(false);
@@ -2193,7 +2193,7 @@ step('on webOS 11 LG\'s Flutter Home is kept from coming back while Glasshouse H
 });
 
 // #1372: on a B4 (webOS 10.3.2) the preload manager launched Home during
-// playback, and Glasshouse Home came in front of the app.
+// playback, and Debloat-TV Home came in front of the app.
 step('on webOS 10 the preload manager is told not to keep Home loaded, without stopping LG\'s Home; webOS 9 is left as it is', function (done) {
   start(null, {});
   home.enable(function (r) {
@@ -2306,7 +2306,7 @@ step('an upgrade sam refuses restores LG\'s Home and reports failure', function 
   });
 });
 
-step('chosen, LG\'s Home starts on an empty layout while Glasshouse Home has its place', function (done) {
+step('chosen, LG\'s Home starts on an empty layout while Debloat-TV Home has its place', function (done) {
   start({ hideLgHomeAtStart: true });
   home.enable(function (r) {
     assert.ok(r.ok, r.error);
@@ -2323,7 +2323,7 @@ step('chosen, LG\'s Home starts on an empty layout while Glasshouse Home has its
   });
 });
 
-step('the choice applies at once while Glasshouse Home has the place, and at the next take otherwise', function (done) {
+step('the choice applies at once while Debloat-TV Home has the place, and at the next take otherwise', function (done) {
   start(null);
   home.setHideLgHomeAtStart({ hideLgHomeAtStart: true }, function (r) {
     assert.ok(r.ok, r.error);
@@ -2335,7 +2335,7 @@ step('the choice applies at once while Glasshouse Home has the place, and at the
         assert.ok(r3.ok, r3.error);
         assert.strictEqual(fs.readFileSync(path.join(layoutDir, 'home_layoutShelfView.xml'), 'utf8'), CUSTOM_LAYOUT);
         assert.ok(!fs.existsSync(path.join(layoutDir, 'home_layout.xml')));
-        assert.ok(taken(), 'Glasshouse Home keeps its place');
+        assert.ok(taken(), 'Debloat-TV Home keeps its place');
         home.status(function (st) {
           assert.strictEqual(st.hideLgHomeAtStart, false);
           home.setHideLgHomeAtStart({}, function (bad) {
@@ -2530,7 +2530,7 @@ step('where the Home key was LG\'s full-screen Home, the LG Home tile opens that
   });
 });
 
-step('held, Home opens LG\'s Home; a short press there brings Glasshouse Home back', function (done) {
+step('held, Home opens LG\'s Home; a short press there brings Debloat-TV Home back', function (done) {
   start({ enabled: true });
   home.start(function () {
     foreground(LG_HOME);
@@ -2591,7 +2591,7 @@ step('a short Home press that brings no heartbeat starts WebAppMgr and opens the
       assert.deepEqual(tv.launched, [LG_HOME, LG_HOME], 'and the view opened again');
       home.beat();
       wait(5100, function () {
-        assert.ok(taken(), 'beating again, Glasshouse Home keeps LG\'s Home\'s place');
+        assert.ok(taken(), 'beating again, Debloat-TV Home keeps LG\'s Home\'s place');
         assert.strictEqual(tv.events.filter(function (e) { return e === 'systemctl start webapp-mgr.service'; }).length, 1);
         home.disable(function () { done(); });
       });
@@ -2609,7 +2609,7 @@ step('a view that stops beating with WebAppMgr stopped gets WebAppMgr started, n
     wait(10100, function () {
       assert.ok(tv.events.indexOf('systemctl start webapp-mgr.service') !== -1, 'WebAppMgr started');
       assert.deepEqual(tv.launched, [LG_HOME], 'and the view opened again');
-      assert.ok(taken(), 'Glasshouse Home keeps the place');
+      assert.ok(taken(), 'Debloat-TV Home keeps the place');
       home.disable(function () { done(); });
     });
   });
@@ -2625,7 +2625,7 @@ step('a view that stops beating behind another app\'s window is left alone; in f
     tv.launched = [];
     wait(10100, function () {
       assert.deepEqual(tv.launched, [], 'nothing opened over the app');
-      assert.ok(taken(), 'Glasshouse Home keeps the place');
+      assert.ok(taken(), 'Debloat-TV Home keeps the place');
       tv.windows = [{ appId: LG_HOME, windowType: '_WEBOS_WINDOW_TYPE_CARD' }];
       home.beat();
       wait(10100, function () {
@@ -2735,7 +2735,7 @@ step('with WebAppMgr running, a short Home press that brings no heartbeat gives 
 });
 
 // A CX (webOS 5.6.2) took up to 13 s to draw the view on the first press after a reboot.
-step('a short Home press the view answers slowly, with WebAppMgr running, keeps Glasshouse Home', function (done) {
+step('a short Home press the view answers slowly, with WebAppMgr running, keeps Debloat-TV Home', function (done) {
   start({ enabled: true }, { systemctl: '/bin/systemctl', slowOpenMs: 7000 });
   home.start(function () {
     foreground('com.webos.app.hdmi1');
@@ -2745,7 +2745,7 @@ step('a short Home press the view answers slowly, with WebAppMgr running, keeps 
       foreground(LG_HOME);
       home.beat();
       wait(1200, function () {
-        assert.ok(taken(), 'Glasshouse Home keeps the place');
+        assert.ok(taken(), 'Debloat-TV Home keeps the place');
         assert.ok(tv.events.indexOf('systemctl start webapp-mgr.service') === -1);
         home.disable(function () { done(); });
       });
@@ -2771,7 +2771,7 @@ step('where WebAppMgr will not start, a short Home press that brings no heartbea
 
 // On a C2 (webOS 9.2.2) an input chosen 2 s after a press, before the view's
 // first beat, had LG's Home open over it.
-step('a short Home press, then an input opened from the view before its first beat, keeps Glasshouse Home', function (done) {
+step('a short Home press, then an input opened from the view before its first beat, keeps Debloat-TV Home', function (done) {
   start({ enabled: true }, { systemctl: '/bin/systemctl', slowOpenMs: 7000 });
   home.start(function () {
     foreground('com.webos.app.hdmi2');
@@ -2781,7 +2781,7 @@ step('a short Home press, then an input opened from the view before its first be
     home.open({ kind: 'dev', id: 'hdmi2:playstation-5' }, function () {
       foreground('com.webos.app.hdmi2');
       wait(7200, function () {
-        assert.ok(taken(), 'Glasshouse Home keeps the place');
+        assert.ok(taken(), 'Debloat-TV Home keeps the place');
         assert.strictEqual(tv.samType, 'web');
         home.disable(function () { done(); });
       });
@@ -2868,7 +2868,7 @@ step('opened after a wake, a page that runs is given the longer wait to answer',
   });
 });
 
-step('opened after a wake, a view that beats, or an input chosen meanwhile, keeps Glasshouse Home', function (done) {
+step('opened after a wake, a view that beats, or an input chosen meanwhile, keeps Debloat-TV Home', function (done) {
   start(null, PAGE);
   wake(function () {
     foreground(LG_HOME);
@@ -2913,7 +2913,7 @@ step('opened by the boot hook, a view whose page never runs gives LG\'s Home its
   });
 });
 
-step('opened by the boot hook, a page that ran before the watch began has the longer wait, and its view keeps Glasshouse Home', function (done) {
+step('opened by the boot hook, a page that ran before the watch began has the longer wait, and its view keeps Debloat-TV Home', function (done) {
   bootStart();
   home.pageAlive();
   home.start(function () {
@@ -2929,7 +2929,7 @@ step('opened by the boot hook, a page that ran before the watch began has the lo
   });
 });
 
-step('opened by the boot hook, a view that beat before the watch keeps Glasshouse Home', function (done) {
+step('opened by the boot hook, a view that beat before the watch keeps Debloat-TV Home', function (done) {
   bootStart();
   home.beat();
   home.start(function () {
@@ -2994,7 +2994,7 @@ step('settings and the Home key an earlier build pointed at its app are put back
     assert.strictEqual(tv.settings.physicalLastInputApp, 'com.webos.app.livetv', 'not in the snapshot: Live TV');
     assert.strictEqual(keyApp, '');
     assert.ok(removed, 'the old app removed');
-    assert.ok(taken(), 'and Glasshouse Home takes LG\'s Home\'s place');
+    assert.ok(taken(), 'and Debloat-TV Home takes LG\'s Home\'s place');
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'home.json'), 'utf8')).snapshot, null);
     // A TV left as LG had it gets no writes.
     start({ enabled: false });
@@ -3134,7 +3134,7 @@ step('last watched, the app count, CEC addresses and channel logos show until sw
   });
 });
 
-// #1212: the Magic Remote's pointer on Glasshouse Home, on unless switched off.
+// #1212: the Magic Remote's pointer on Debloat-TV Home, on unless switched off.
 step('the pointer is on until switched off, takes only true or false, and is saved', function (done) {
   start(null);
   assert.strictEqual(home.layout().showPointer, true, 'on by default');
@@ -3255,7 +3255,7 @@ step('fading, search and leaving out inputs with nothing plugged in stay off unt
   });
 });
 
-step('a Glasshouse Home switched on fresh is Pure white, listed first, and one with its own look saved keeps it', function (done) {
+step('a Debloat-TV Home switched on fresh is Pure white, listed first, and one with its own look saved keeps it', function (done) {
   start(null);
   home.status(function (st) {
     assert.deepEqual(st.layout.colours, { text: '#ffffff', accent: '#ffffff' }, 'nothing saved yet');
@@ -3384,7 +3384,7 @@ function webos11() {
   return { webosVersion: '11.2.0', allowExperimental: function () { return true; } };
 }
 
-step('on webOS 11, Glasshouse Home is closed and opened again once after a wake, while it is in front', function (done) {
+step('on webOS 11, Debloat-TV Home is closed and opened again once after a wake, while it is in front', function (done) {
   start(null, webos11());
   home.enable(function () {
     foreground(LG_HOME);
@@ -3500,7 +3500,7 @@ step('a heartbeat check held up by a suspend waits for the view, and a real hang
     clock += 300000;   // five minutes asleep, none of it on the timer's clock
     wait(150, function () {
       assert.deepEqual(tv.launched, [], 'waking is not a hang');
-      assert.ok(taken(), 'Glasshouse Home keeps its place');
+      assert.ok(taken(), 'Debloat-TV Home keeps its place');
       wait(250, function () {
         assert.deepEqual(tv.launched, [LG_HOME], 'with no beat after the wake, it is one');
         done();
@@ -3524,7 +3524,7 @@ step('the end of the screen saver gives the view a first beat\'s wait, and a rea
       powerState('Active');   // a check left from the last beat would fire in 100 ms
       wait(200, function () {
         assert.deepEqual(tv.launched, [], 'slow to beat as the saver ends is not a hang');
-        assert.ok(taken(), 'Glasshouse Home keeps its place');
+        assert.ok(taken(), 'Debloat-TV Home keeps its place');
         wait(250, function () {
           assert.deepEqual(tv.launched, [LG_HOME], 'with no beat after the saver, it is one');
           done();
@@ -3546,7 +3546,7 @@ step('a view silent under the screen saver is not a hang, and one still silent a
     powerState('Screen Saver');
     wait(350, function () {
       assert.deepEqual(tv.launched, [], 'no beats under the screen saver is not a hang');
-      assert.ok(taken(), 'Glasshouse Home keeps its place');
+      assert.ok(taken(), 'Debloat-TV Home keeps its place');
       powerState('Active');
       wait(200, function () {
         assert.deepEqual(tv.launched, [], 'the end of the screen saver gives a first beat\'s wait');
@@ -3832,7 +3832,7 @@ step('weather from the internet: asked for only with a place and the screen on, 
   });
 });
 
-step('where the TV can neither nudge nor blockSystemApp, Glasshouse Home never falls back to restarting sam', function (done) {
+step('where the TV can neither nudge nor blockSystemApp, Debloat-TV Home never falls back to restarting sam', function (done) {
   start(null);
   tv.rescanAbsent = true;
   home.enable(function (r) {
@@ -3898,7 +3898,7 @@ step('a Home press that only ends the screen saver opens nothing, however tvpowe
     home.homeKey(false);
     wait(25000, function () {
       assert.deepEqual(tv.launched, [], 'nothing opened over the app');
-      assert.ok(taken(), 'Glasshouse Home keeps LG\'s Home\'s place');
+      assert.ok(taken(), 'Debloat-TV Home keeps LG\'s Home\'s place');
       // The screen saver's end reported before the key is read.
       powerState('Screen Saver');
       powerState('Active');
@@ -3918,15 +3918,15 @@ step('a Home press that only ends the screen saver opens nothing, however tvpowe
   });
 });
 
-// #1412: an A2 (webOS 7.3.0) took Glasshouse Home only through a sam restart,
+// #1412: an A2 (webOS 7.3.0) took Debloat-TV Home only through a sam restart,
 // and lost it when 0.145.0 stopped restarting sam.
-step('on webOS 7, where sam takes neither the nudge nor a block and release, Glasshouse Home takes its place through a restart', function (done) {
+step('on webOS 7, where sam takes neither the nudge nor a block and release, Debloat-TV Home takes its place through a restart', function (done) {
   start(null, { webosVersion: '7.3.0' });
   tv.rescanAbsent = true;
   home.enable(function (r) {
     assert.ok(r.ok, r.error);
     assert.ok(tv.events.indexOf('restart') !== -1, 'sam restarted as the last way');
-    assert.ok(taken(), 'Glasshouse Home has LG\'s Home\'s place');
+    assert.ok(taken(), 'Debloat-TV Home has LG\'s Home\'s place');
     tv.events = [];
     home.disable(function (d) {
       assert.ok(d.ok, d.error);
@@ -4172,7 +4172,7 @@ step('apps take card icons from the folder by title, or the one chosen, and the 
       assert.strictEqual(r.layout.focusPulse, true);
       assert.strictEqual(r.layout.navSound, 'off', 'only a sound Home has');
       assert.strictEqual(r.layout.pointerSound, 'off', 'the pointer follows the keys until chosen');
-      assert.strictEqual(fs.existsSync(home.navSoundFile('click').path), true, 'the click ships with Glasshouse');
+      assert.strictEqual(fs.existsSync(home.navSoundFile('click').path), true, 'the click ships with Debloat-TV');
       assert.strictEqual(fs.existsSync(home.navSoundFile('rollover').path), true);
       assert.strictEqual(home.navSoundFile('own'), null, 'no own sound until one is put on the TV');
       assert.strictEqual(home.navSoundFile('../click'), null);

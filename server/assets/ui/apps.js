@@ -211,7 +211,7 @@ const RK_PICK_SVGS = {
   'media:volumeUp': '<polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/><path d="M16 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
   'media:volumeDown': '<polygon points="4,9 8,9 13,5 13,19 8,15 4,15"/><path d="M17 9.5a4 4 0 0 1 0 5"/>',
   'media:mute': '<polygon points="3,9 7,9 12,5 12,19 7,15 3,15"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
-  // webOS 11: Glasshouse Home's guide on the Guide key, and the input bar on the Input key.
+  // webOS 11: Debloat-TV Home's guide on the Guide key, and the input bar on the Input key.
   guide: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9"/>',
   inputbar: '<rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 17h2M11 17h2M15 17h2"/>'
 };
@@ -321,7 +321,7 @@ function toggleQuickAccessKey(tile) {
   qaCols = cols;
   const i = tiles.indexOf(tile);
   const after = tiles[Math.min(tiles.length - 1, (Math.floor(i / cols) + 1) * cols - 1)];
-  // As LG has it is the choice while Glasshouse has not changed the key; None
+  // As LG has it is the choice while Debloat-TV has not changed the key; None
   // and the rest only once it has, so an unchanged key shows one choice.
   const isOn = value => value === QA_LG ? !k.changed : k.changed && value === (k.id || '');
   const opt = (value, html) => `<button type="button" class="rk-opt${isOn(value) ? ' on' : ''}"
@@ -562,21 +562,21 @@ function toggleRemoteKey(tile) {
   const cur = k.action === 'open' ? k.id : k.action;
   const opt = (value, html, extra) => `<button type="button" class="rk-opt${value === cur ? ' on' : ''}${extra || ''}"
       data-value="${esc(value)}" aria-pressed="${value === cur}" onclick="chooseRemoteKey(this)">${html}</button>`;
-  // webOS 11's Input key opens an app, an input or Glasshouse's input bar, by an id of limited length.
+  // webOS 11's Input key opens an app, an input or Debloat-TV's input bar, by an id of limited length.
   const nativeInput = k.nativeInput === true;
   const fits = c => !nativeInput || c.id.length <= k.maxIdLength;
   const media = rkData.choices.filter(c => c.kind === 'media');
   const inputs = rkData.choices.filter(c => c.kind === 'input' && fits(c));
   const apps = rkData.choices.filter(c => c.kind === 'app' && fits(c));
   const optLabel = text => `<span class="rk-opt-label" translate="no">${esc(text)}</span>`;
-  // webOS 11's Input key: Glasshouse's input bar among its choices.
+  // webOS 11's Input key: Debloat-TV's input bar among its choices.
   const barChoice = nativeInput ? rkData.choices.filter(c => c.kind === 'inputbar').map(c => opt(c.id, `${rkChoiceIcon(c.id, 'inputbar', c.title)}<span>${esc(c.title)}</span>`)).join('') : '';
   // LG's input switcher and Screen off, beside As LG has it and Nothing.
   const switchers = nativeInput ? '' : rkData.choices.filter(c => c.kind === 'switcher')
     .map(c => opt(c.id, `${rkChoiceIcon(c.id, 'switcher', '')}<span>${esc(t('apps.remoteKeys.inputSwitcher', 'Input switcher'))}</span>`)).join('') +
     // On webOS 11, Screen off only on the keys whose presses the TV logs.
     (k.noScreenOff ? '' : rkData.choices.filter(c => c.kind === 'action').map(c => opt(c.id, `${rkChoiceIcon(c.id, 'action', c.title)}<span>${esc(c.title)}</span>`)).join('')) +
-    // webOS 11: the Guide key, where Glasshouse can change LG's key handler for it.
+    // webOS 11: the Guide key, where Debloat-TV can change LG's key handler for it.
     (k.homeGuide ? rkData.choices.filter(c => c.kind === 'guide').map(c => opt(c.id, `${rkChoiceIcon(c.id, 'guide', c.title)}<span>${esc(c.title)}</span>`)).join('') : '') +
     // Only on a key whose presses Home Assistant receives.
     (k.homeAssistant ? rkData.choices.filter(c => c.kind === 'ha').map(c => opt(c.id, `${rkChoiceIcon(c.id, 'ha', c.title)}<span>${esc(c.title)}</span>`)).join('') : '');
@@ -706,7 +706,7 @@ window.addEventListener('resize', () => {
   toggleRemoteKey(list.querySelector(`.rk-key[data-key="${CSS.escape(key)}"]`));
 });
 
-// System apps hidden from LG's Home screen, and from Glasshouse Home, on the
+// System apps hidden from LG's Home screen, and from Debloat-TV Home, on the
 // Home tab (lgHomeOptions in lib/routes.js).
 function renderSystemTiles(d) {
   const appCount = n => n === 1 ? t('apps.count.one', '1 app') : t('apps.count', '{n} apps', { n });
@@ -1004,7 +1004,7 @@ function restoreHome() { return postHomeScreen('btn-home-restore', { restore: tr
 async function toggleHomeLayoutAllowed(btnId) {
   const b = q(btnId);
   const turnOn = !(b && b.dataset.on);
-  if (turnOn && !confirm(t('apps.home.exp.confirm', 'Switch on Home screen layout?\n\nOn webOS 10 Glasshouse lays its own Home screen layout over LG’s each time the TV starts, so LG’s can show for a moment first, and it has been tried on only a few TVs. Put back LG’s Home screen, or switching this off, undoes it.'))) return;
+  if (turnOn && !confirm(t('apps.home.exp.confirm', 'Switch on Home screen layout?\n\nOn webOS 10 Debloat-TV lays its own Home screen layout over LG’s each time the TV starts, so LG’s can show for a moment first, and it has been tried on only a few TVs. Put back LG’s Home screen, or switching this off, undoes it.'))) return;
   await postHomeScreen(btnId, { allow: turnOn });
   if (typeof loadUpdate === 'function') loadUpdate();
 }

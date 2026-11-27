@@ -26,7 +26,7 @@
  *
  * The keys set here are kept in /var/lib/tvweb/remotekeys.json and copied to
  * configd. The filter, the same file whatever is set, is put first in the chain
- * when a key is first set and stays there while Glasshouse is installed: a key
+ * when a key is first set and stays there while Debloat-TV is installed: a key
  * not set falls through to LG's filters untouched, so with every key as LG has
  * it the TV behaves as LG made it. A key that is set never reaches LG's
  * handler: pressed, it opens what was chosen, or nothing; its release is
@@ -46,14 +46,14 @@
  * through lib/guidepatch (blockCode) instead, since the native filters do not
  * carry them.
  *
- * Home: earlier builds of Glasshouse Home pointed it at their own app, kept
- * beside the keys as `home`; lib/home.js clears it. Glasshouse Home now runs
+ * Home: earlier builds of Debloat-TV Home pointed it at their own app, kept
+ * beside the keys as `home`; lib/home.js clears it. Debloat-TV Home now runs
  * under LG's Home's id, mounted by the boot hook about 25 s into a cold start,
  * so while it is on `starting` holds a message instead: until the app manager
- * reports LG's Home as Glasshouse Home's web app, the filter keeps the Home key
+ * reports LG's Home as Debloat-TV Home's web app, the filter keeps the Home key
  * from LG's filters and shows the message as a toast, and once it does it
- * opens Home. The filter loads from configd before any of Glasshouse's own
- * code runs, so this is the earliest Glasshouse can answer a key.
+ * opens Home. The filter loads from configd before any of Debloat-TV's own
+ * code runs, so this is the earliest Debloat-TV can answer a key.
  *
  * webOS 11 (a C5 on 11.2.0) has a Weston compositor whose key filters are
  * native libraries, named by com.webos.surfacemanager.keyFiltersCpp: there is
@@ -63,7 +63,7 @@
  * service's other.mapping_info, a list of { name: { app_id, launch_param,
  * isActive } } that LG's server sends, Guide and Home Hub from the configd
  * values com.webos.keyaction.*, and the ? button from LG's custom button
- * settings. What each held before Glasshouse changed it is
+ * settings. What each held before Debloat-TV changed it is
  * kept in remotekeys-lg.json and put back for As LG has it, beside what was
  * last written: a value found different from that is LG's own new one, as its
  * server resends mapping_info, and becomes the one to put back. With isActive
@@ -88,22 +88,22 @@ var MAP_KEY = 'glasshouse.remoteKeys';
 var LG_FILTERS_DIR = '/usr/lib/qt5/qml/KeyFilters';
 var HANDLER = 'handleGlasshouseKeys';
 /*
- * How long after the filter loads Home is held for Glasshouse Home. A cold
+ * How long after the filter loads Home is held for Debloat-TV Home. A cold
  * start on a G3 (webOS 9.2.2) has it in place by about 28 s. After this Home
  * goes on to LG's filters, which open whatever has LG's Home's id, so a TV
- * where Glasshouse no longer runs still reaches a Home. Counted with the
+ * where Debloat-TV no longer runs still reaches a Home. Counted with the
  * compositor's genericTimer: the clock jumps from 2023 when the TV sets it.
  */
 var HOLD_LIMIT_MS = 90000;
 var LIVE_TV = 'com.webos.app.livetv';
-// LG's Home, which opens Glasshouse Home while that holds its place. Not a tile
+// LG's Home, which opens Debloat-TV Home while that holds its place. Not a tile
 // on the Home screen, so not among the apps, and offered on its own.
 var HOME_APP = 'com.webos.app.home';
-// Glasshouse's input bar, an overlay app (assets/inputbar-app/).
+// Debloat-TV's input bar, an overlay app (assets/inputbar-app/).
 var INPUT_BAR = 'com.tvweb.inputbar';
 var HOME_BAR = 'com.tvweb.homebar';
 var INPUT_BAR_DIR = '/media/developer/apps/usr/palm/applications/' + INPUT_BAR;
-// The separate app earlier Glasshouse Home builds installed, now removed; a key
+// The separate app earlier Debloat-TV Home builds installed, now removed; a key
 // still set to it opened nothing, and is moved to HOME_APP at start.
 var LEGACY_HOME_APP = 'com.tvweb.home';
 // LG's input switcher, as the remote's Input and ? buttons open it (a C5,
@@ -121,7 +121,7 @@ var APP_PREFIX = 'com.webos.app.';
  * are the codes controls.js sends for one step, which a receiver on HDMI ARC
  * follows too; they repeat while the key is held, as the remote's own do.
  * Mute is KEY_MUTE, a toggle like the remote's. Each worked on a C3 (webOS
- * 10.2.2). OK is KEY_ENTER, which opened the tile in focus in Glasshouse Bar
+ * 10.2.2). OK is KEY_ENTER, which opened the tile in focus in Debloat-TV Bar
  * on a C2 (webOS 9.2.2): for a remote whose OK is the scroll wheel's press
  * (#1513). A play/pause toggle, asking acb what was playing first, did
  * nothing there, so none is offered. webOS 11's native filters launch apps
@@ -175,10 +175,10 @@ var POWER_OFF = 'action:powerOff';
  */
 var HOME_ASSISTANT = 'action:homeAssistant';
 /*
- * Glasshouse Home's Internet TV guide: the key opens Home as the Home key
+ * Debloat-TV Home's Internet TV guide: the key opens Home as the Home key
  * does, with { glasshouse: 'guide' }, and the view opens its guide. LG's
  * filters otherwise take the Guide key for LG's own broadcast guide, and the
- * page never sees it (G3, webOS 9.2.2). Offered while Glasshouse Home is on
+ * page never sees it (G3, webOS 9.2.2). Offered while Debloat-TV Home is on
  * with an IPTV playlist (lib/iptv), where the JavaScript filter runs.
  */
 var HOME_GUIDE = 'action:homeGuide';
@@ -319,7 +319,7 @@ var barAppFn = null;
 // Whether this TV is offered the input bar (lib/inputbar.js allowed).
 var barAllowedFn = function () { return false; };
 /*
- * Glasshouse Bar on a key, beside Glasshouse Home (#1499): its app installed
+ * Debloat-TV Bar on a key, beside Debloat-TV Home (#1499): its app installed
  * or removed as the input bar's, offered where the bars are, lib/homebar told
  * when a key is set to it so it keeps it loaded, and its app left on the TV
  * while the Bar is the launcher.
@@ -347,10 +347,10 @@ var SubscriptionCtor = null; // luna.Subscription, to follow LG's settings
 var servicesModule = null;  // to switch LG's voice assistant off and on
 // Whether MQTT is on, for the Home Assistant choice.
 var homeAssistantOn = function () { return false; };
-// Glasshouse Home on, with an IPTV playlist: its guide is a key's choice.
+// Debloat-TV Home on, with an IPTV playlist: its guide is a key's choice.
 /** @type {function(): boolean} */
 var homeGuideOn = function () { return false; };
-// Told when the compositor was restarted for a change to LG's key handler, so Glasshouse Home's view can be opened again.
+// Told when the compositor was restarted for a change to LG's key handler, so Debloat-TV Home's view can be opened again.
 var compositorRestartedFn = function () {};
 var messagesPath = MESSAGES_LOG;
 var reapplyDelayMs = 1000;
@@ -473,7 +473,7 @@ function keysOnTv() {
   return tvKeys;
 }
 
-// The app the Home key opens, set by Glasshouse Home, or ''.
+// The app the Home key opens, set by Debloat-TV Home, or ''.
 function readHome() {
   try {
     var j = JSON.parse(fs.readFileSync(mapFile(), 'utf8'));
@@ -498,7 +498,7 @@ function readMap() {
   }
 }
 
-// The toast for Home while Glasshouse Home is not yet in place, or ''.
+// The toast for Home while Debloat-TV Home is not yet in place, or ''.
 function readStarting() {
   try {
     var j = JSON.parse(fs.readFileSync(mapFile(), 'utf8'));
@@ -578,11 +578,11 @@ function writeMap(map, home, starting, step, style) {
  */
 function filterSource() {
   var lines = [
-    '/* Written by Glasshouse: the remote keys set on its Remote tab, read from the',
+    '/* Written by Debloat-TV: the remote keys set on its Remote tab, read from the',
     ' * configd value ' + MAP_KEY + '. First in ' + CONFIG_KEY + ',',
     ' * so a key set there never reaches LG\'s filters. */',
     'var glasshouseKeyIds = {};',
-    '// Glasshouse Home: the toast for Home until it is in place, and whether it is.',
+    '// Debloat-TV Home: the toast for Home until it is in place, and whether it is.',
     'var glasshouseStarting = "";',
     'var glasshouseHomeReady = false;',
     'var glasshouseHoldingHome = false;',
@@ -617,7 +617,7 @@ function filterSource() {
     '        for (var name in set) {',
     '            if (set.hasOwnProperty(name) && codes[name] !== undefined && typeof set[name] === "string") ids[codes[name]] = set[name];',
     '        }',
-    '        // Home, only while Glasshouse Home sets it.',
+    '        // Home, only while Debloat-TV Home sets it.',
     '        if (typeof value.home === "string" && value.home) ids[Qt.Key_Super_L] = value.home;',
     '        glasshouseKeyIds = ids;',
     '        glasshousePowerOffArmed = {};',
@@ -754,7 +754,7 @@ function filterSource() {
     '    if (glasshouseMediaCodes.hasOwnProperty(name)) glasshouseSendKey(glasshouseMediaCodes[name]);',
     '}',
     '',
-    '// Opens Home once the app manager runs Glasshouse Home under its id, and',
+    '// Opens Home once the app manager runs Debloat-TV Home under its id, and',
     '// says it is starting until then. The key has been kept from LG\'s filters.',
     'function glasshouseHomePressed() {',
     '    lunaCall.send("com.webos.applicationManager", "/getAppInfo", JSON.stringify({ "id": "com.webos.app.home" }), function (payload) {',
@@ -818,11 +818,11 @@ function filterSource() {
     '                glasshouseMedia(media);',
     '            }',
     '        } else if (id === ' + JSON.stringify(HOME_ASSISTANT) + ') {',
-    '            // Nothing on the TV: Glasshouse reads the press from the remote itself.',
+    '            // Nothing on the TV: Debloat-TV reads the press from the remote itself.',
     '        } else if (id === ' + JSON.stringify(HOME_GUIDE) + ') {',
     '            if (pressed && !autoRepeat) {',
-    '                console.info("glasshouse keyfilter: key", key, "opens Glasshouse Home\'s guide");',
-    // webOS 4 uses Glasshouse Home's standalone app, named by the Home key.
+    '                console.info("glasshouse keyfilter: key", key, "opens Debloat-TV Home\'s guide");',
+    // webOS 4 uses Debloat-TV Home's standalone app, named by the Home key.
     '                applicationManager.launch(glasshouseKeyIds[Qt.Key_Super_L] || ' + JSON.stringify(HOME_APP) + ', JSON.stringify({ "activateType": "home", "launchType": "homeKey", "glasshouse": "guide" }));',
     '            }',
     '        } else if (id === ' + JSON.stringify(SCREEN_OFF) + ') {',
@@ -845,8 +845,8 @@ function filterSource() {
     '            if (!autoRepeat) global.sendKeyToFocusWindow(Qt.Key_Right, pressed, 106);',
     '        } else if (pressed && !autoRepeat && id) {',
     '            console.info("glasshouse keyfilter: key", key, "opens", id);',
-    // Home opened as the Home key opens it, so Glasshouse Home opens as Home;
-    // Glasshouse Bar carries a per-press sequence number so duplicate relaunches
+    // Home opened as the Home key opens it, so Debloat-TV Home opens as Home;
+    // Debloat-TV Bar carries a per-press sequence number so duplicate relaunches
     // can be dropped without swallowing rapid open/close toggles.
     '            applicationManager.launch(id, id === ' + JSON.stringify(HOME_APP),
     '                ? JSON.stringify({ "activateType": "home", "launchType": "homeKey" })',
@@ -889,8 +889,8 @@ function writeKeys(map, cb, home, starting) {
 }
 
 /*
- * The keys as the filter is to act on them: one set to Glasshouse Home's
- * guide is left to LG while Glasshouse Home is off or has no playlist, as it
+ * The keys as the filter is to act on them: one set to Debloat-TV Home's
+ * guide is left to LG while Debloat-TV Home is off or has no playlist, as it
  * would only open Home. The choice stays saved, and acts again once both are
  * back (availabilityChanged).
  */
@@ -907,7 +907,7 @@ function inEffect(map) {
   return out;
 }
 
-// Glasshouse Home or its playlists came or went: a key set to its guide follows.
+// Debloat-TV Home or its playlists came or went: a key set to its guide follows.
 var lastHomeGuide = null;
 function availabilityChanged() {
   var on = homeGuideOn();
@@ -919,7 +919,7 @@ function availabilityChanged() {
   if (!set || !lunaFn) return;
   applyAny(function (ok) {
     if (first && on && ok) return;
-    console.log('remotekeys: Guide ' + (on ? 'opens Glasshouse Home\'s guide' : 'left to LG while Glasshouse Home\'s guide is unavailable') + (ok ? '' : ' (not applied)'));
+    console.log('remotekeys: Guide ' + (on ? 'opens Debloat-TV Home\'s guide' : 'left to LG while Debloat-TV Home\'s guide is unavailable') + (ok ? '' : ' (not applied)'));
   });
 }
 
@@ -943,7 +943,7 @@ function withoutOurs(list) {
  * Puts the TV as the map says. The keys go to configd, where the filter reads
  * them at once. The chain is written only when the filter has to go in (the
  * first key set, or after a configd reset) or its file has changed (a
- * Glasshouse update): each chain write reloads every filter, LG's included,
+ * Debloat-TV update): each chain write reloads every filter, LG's included,
  * which opens the Game Dashboard on a TV in Game mode. With no key set and the
  * filter not in the chain, it is not put in. cb(ok).
  */
@@ -1009,10 +1009,10 @@ function hasNativeFilters(cb) {
   });
 }
 
-// LG's values as they were before Glasshouse changed them, and what it last
+// LG's values as they were before Debloat-TV changed them, and what it last
 // wrote over each, by kind: mapping (the streaming buttons), actions (configd
 // key actions) and settings (the ? button), each beside its ...Written.
-// services holds each of LG's services Glasshouse has switched off, and
+// services holds each of LG's services Debloat-TV has switched off, and
 // blocks each app it has blocked, as true.
 var LG_KINDS = ['mapping', 'actions', 'settings', 'services', 'blocks'];
 
@@ -1081,7 +1081,7 @@ function writeSettings(settings, cb) {
   });
 }
 
-// The configd key actions Glasshouse can change, by name, or null.
+// The configd key actions Debloat-TV can change, by name, or null.
 function readActions(cb) {
   var names = Object.keys(NATIVE_ACTIONS).map(function (k) { return KEY_ACTION_PREFIX + NATIVE_ACTIONS[k]; });
   lunaFn('com.webos.service.config/getConfigs', { configNames: names }, function (r) {
@@ -1173,7 +1173,7 @@ function mappingWanted(map, key, lgEntry) {
  * would have done (a C5, webOS 10.3.0, Nothing set for LG Channels). With that
  * entry switched off the same press only woke the TV. So the list is set to
  * match: an app or an input the key opens is launched from it, and any other
- * choice (Nothing, an action, a media key, one of Glasshouse's bars) switches
+ * choice (Nothing, an action, a media key, one of Debloat-TV's bars) switches
  * the entry off.
  */
 function opensApp(id) {
@@ -1254,10 +1254,10 @@ function applyNext() {
 }
 
 /*
- * A Guide key set to Glasshouse Home's guide and an Input key set to an app,
+ * A Guide key set to Debloat-TV Home's guide and an Input key set to an app,
  * an input or the input bar need LG's key handler changed first (lib/guidepatch), which
  * restarts the compositor once, and again when one is set back. Where it
- * cannot be, or Glasshouse Home has no guide, the Guide key is left to LG.
+ * cannot be, or Debloat-TV Home has no guide, the Guide key is left to LG.
  */
 function applyNativeNow(cb, mapOverride, refresh) {
   var map = mapOverride || readMap();
@@ -1281,10 +1281,10 @@ function applyNativeNow(cb, mapOverride, refresh) {
  * the one the settings service holds: on a C6 (webOS 11, 43.11.77) a Netflix
  * button set to Nothing opened Netflix after some hours in standby, though
  * mapping_info still said Nothing, until the key was changed and changed back
- * (#1671). So the list is written twice: each button Glasshouse holds with its
+ * (#1671). So the list is written twice: each button Debloat-TV holds with its
  * launch_param changed, then as it should be, both changes the library is told
  * of. A button set to Nothing stays off in both. The list as first written, or
- * null where Glasshouse holds none of its buttons.
+ * null where Debloat-TV holds none of its buttons.
  */
 function nudgedList(list, lg) {
   var held = false;
@@ -1454,7 +1454,7 @@ function applyFilterTableNow(cb, mapOverride) {
 
 /*
  * Switches off each of LG's services a set key needs off, and back on each
- * one Glasshouse switched off that no set key needs now. lg.services records
+ * one Debloat-TV switched off that no set key needs now. lg.services records
  * which, so one the owner had off is never switched on. cb(ok, switched).
  */
 function switchServices(map, lg, cb) {
@@ -1487,7 +1487,7 @@ function switchServices(map, lg, cb) {
 
 /*
  * Blocks each app a set key needs kept from opening, and releases each one
- * Glasshouse blocked that no set key needs now. A block already in place is
+ * Debloat-TV blocked that no set key needs now. A block already in place is
  * answered "already blocked", which is as good; one sam will not make
  * (refusedBlocks) is left, and not asked again. cb(ok, switched).
  */
@@ -1832,9 +1832,9 @@ function screenOff(button, again) {
  * LG writes its own streaming buttons' list back as the TV goes into standby
  * (a C5 on 11.2.0, 60 ms after Active Standby, and twice more as it comes
  * back on), and the settings service tells its subscribers. While one of LG's
- * settings is changed, Glasshouse subscribes and puts its own back a second
+ * settings is changed, Debloat-TV subscribes and puts its own back a second
  * after any change. More than twelve such writes in a minute are left to the
- * half-hourly check, so Glasshouse and LG never take turns without end.
+ * half-hourly check, so Debloat-TV and LG never take turns without end.
  */
 var REAPPLY_LIMIT = 12;
 var REAPPLY_WINDOW_MS = 60000;
@@ -1934,7 +1934,7 @@ function actionChoices() {
     { id: BRIGHTNESS_DOWN, title: msg('srv.remoteKeys.brightnessDown', 'Brightness down'), kind: 'action' }
   ];
   if (homeAssistantOn()) out.push({ id: HOME_ASSISTANT, title: msg('srv.remoteKeys.homeAssistant', 'Home Assistant'), kind: 'ha' });
-  if (homeGuideOn()) out.push({ id: HOME_GUIDE, title: msg('srv.remoteKeys.homeGuide', 'Glasshouse Home\'s guide'), kind: 'action' });
+  if (homeGuideOn()) out.push({ id: HOME_GUIDE, title: msg('srv.remoteKeys.homeGuide', 'Debloat-TV Home\'s guide'), kind: 'action' });
   return out;
 }
 
@@ -1967,7 +1967,7 @@ function barChoices(native) {
   var out = [];
   if (!native && !!barAppFn && barAllowedFn()) out.push({ id: INPUT_BAR, title: msg('srv.remoteKeys.inputBar', 'Input bar'), kind: 'app' });
   // Opened as the Home key opens it when it is the launcher, with a press number.
-  if (!native && !!homeBarAppFn && homeBarAllowedFn()) out.push({ id: HOME_BAR, title: msg('srv.remoteKeys.homeBar', 'Glasshouse Bar'), kind: 'app' });
+  if (!native && !!homeBarAppFn && homeBarAllowedFn()) out.push({ id: HOME_BAR, title: msg('srv.remoteKeys.homeBar', 'Debloat-TV Bar'), kind: 'app' });
   return out;
 }
 
@@ -1980,11 +1980,11 @@ function dropBarIfUnused(hadBar) {
   });
 }
 
-// Glasshouse Bar's app, removed once no key opens it, unless it is the launcher.
+// Debloat-TV Bar's app, removed once no key opens it, unless it is the launcher.
 function dropHomeBarIfUnused(hadBar) {
   if (!hadBar || opensHomeBar() || !homeBarAppFn || homeBarLauncherFn()) return;
   homeBarAppFn('remove', function (r) {
-    if (!r || !r.ok) console.log('remotekeys: could not remove Glasshouse Bar\'s app: ' + ((r && r.error) || 'no answer'));
+    if (!r || !r.ok) console.log('remotekeys: could not remove Debloat-TV Bar\'s app: ' + ((r && r.error) || 'no answer'));
   });
 }
 
@@ -2028,11 +2028,11 @@ function getRemoteKeys(cb) {
   });
 }
 
-// webOS 11's Guide key opens Glasshouse Home's guide, and its Input key the input bar, where lib/guidepatch knows the key handler.
+// webOS 11's Guide key opens Debloat-TV Home's guide, and its Input key the input bar, where lib/guidepatch knows the key handler.
 function nativeChoices(def, native) {
   if (!native || !guidePatch.status().supported) return [];
   if (def.key === 'guide' && homeGuideOn()) {
-    return [{ id: HOME_GUIDE, title: msg('srv.remoteKeys.homeGuide', 'Glasshouse Home\'s guide'), kind: 'guide' }];
+    return [{ id: HOME_GUIDE, title: msg('srv.remoteKeys.homeGuide', 'Debloat-TV Home\'s guide'), kind: 'guide' }];
   }
   if (def.key === 'input') return [{ id: INPUT_BAR, title: msg('srv.remoteKeys.inputBar', 'Input bar'), kind: 'inputbar' }];
   return [];
@@ -2049,7 +2049,7 @@ function describeKeys(keys, inChain, cb, native) {
       var media = native ? loggedActionChoices() : actionChoices().concat(mediaChoices());
       var cc = country();
       titles[HOME_ASSISTANT] = msg('srv.remoteKeys.homeAssistant', 'Home Assistant');
-      titles[HOME_GUIDE] = msg('srv.remoteKeys.homeGuide', 'Glasshouse Home\'s guide');
+      titles[HOME_GUIDE] = msg('srv.remoteKeys.homeGuide', 'Debloat-TV Home\'s guide');
       titles[INPUT_BAR] = msg('srv.remoteKeys.inputBar', 'Input bar');
       switchers.concat(inputs, actionChoices(), loggedActionChoices(), mediaChoices(), homeChoices(false), barChoices(false)).forEach(function (c) { titles[c.id] = c.title; });
       var out = keys.map(function (k) {
@@ -2160,7 +2160,7 @@ function setOfferedKey(def, action, id, kind, cb) {
       }
       if (id === HOME_BAR && !homeBarLauncherFn()) {
         return homeBarAppFn('install', function (r) {
-          if (!r || !r.ok) return cb({ ok: false, error: msg('srv.remoteKeys.homeBarInstall', 'Glasshouse Bar could not be put on the TV. Try again in a moment.') });
+          if (!r || !r.ok) return cb({ ok: false, error: msg('srv.remoteKeys.homeBarInstall', 'Debloat-TV Bar could not be put on the TV. Try again in a moment.') });
           store();
         });
       }
@@ -2251,7 +2251,7 @@ function setBrightnessBarStyle(value, cb) {
 }
 
 /*
- * The app the Home key opens, for Glasshouse Home, or '' to give Home back to
+ * The app the Home key opens, for Debloat-TV Home, or '' to give Home back to
  * LG's filters. cb({ ok, error }).
  */
 function setHome(id, cb) {
@@ -2285,7 +2285,7 @@ function moveLegacyHome() {
   if (!moved.length) return;
   try {
     writeMap(map, readHome(), readStarting());
-    console.log('remotekeys: ' + moved.join(', ') + ' set to Home, from the Glasshouse Home app earlier builds installed');
+    console.log('remotekeys: ' + moved.join(', ') + ' set to Home, from the Debloat-TV Home app earlier builds installed');
   } catch (e) {
     console.error('remotekeys: could not move ' + moved.join(', ') + ' to Home: ' + e.message);
   }
@@ -2348,7 +2348,7 @@ function recheckNative(cb, refresh) {
 }
 
 /*
- * The toast for Home while Glasshouse Home is not yet in place after a cold
+ * The toast for Home while Debloat-TV Home is not yet in place after a cold
  * start, or '' while it is off. An unchanged map still reconciles configd:
  * the previous write may have failed after the map was saved. cb({ ok, error }).
  */
@@ -2367,7 +2367,7 @@ function restore(done) {
   // The input bar's app goes with the keys that opened it, where it is on the
   // TV. Best effort: an app left behind has no tile and nothing opens it.
   var barThere = opensInputBar() || fs.existsSync(INPUT_BAR_DIR);
-  // Glasshouse Bar's app stays while it is the launcher: lib/homebar removes it then.
+  // Debloat-TV Bar's app stays while it is the launcher: lib/homebar removes it then.
   var homeBarGoes = opensHomeBar() && !homeBarLauncherFn();
   function cb(ok) {
     if (!lunaFn || (!barThere && !homeBarGoes)) return done(ok);
@@ -2435,7 +2435,7 @@ function opensInputBar() {
   return Object.keys(map).some(function (k) { return needsBarApp(map[k]); });
 }
 
-// Whether a key is set to open Glasshouse Bar, which lib/homebar.js keeps loaded.
+// Whether a key is set to open Debloat-TV Bar, which lib/homebar.js keeps loaded.
 function opensHomeBar() {
   var map = readMap();
   return Object.keys(map).some(function (k) { return map[k] === HOME_BAR; });
@@ -2445,7 +2445,7 @@ module.exports = {
   init: init,
   opensInputBar: opensInputBar,
   nativeInputBar: function () { return guidePatch.status().supported; },
-  // Glasshouse Bar through the Home key of webOS 11, where the library is one lib/guidepatch lists.
+  // Debloat-TV Bar through the Home key of webOS 11, where the library is one lib/guidepatch lists.
   nativeHomeBar: function () { return guidePatch.status().bar; },
   nativeHomeBarOn: function () { return guidePatch.status().applied.bar; },
   opensHomeBar: opensHomeBar,

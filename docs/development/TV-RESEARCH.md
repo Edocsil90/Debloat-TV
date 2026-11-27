@@ -2,7 +2,7 @@
 
 Findings about how LG's webOS works, kept so the same ground is not covered
 twice. Each entry names the TV and webOS version it was found on. For how
-Glasshouse itself works, see [IMPLEMENTATION.md](../IMPLEMENTATION.md).
+Debloat-TV itself works, see [IMPLEMENTATION.md](../IMPLEMENTATION.md).
 
 ## Native DTS playback on the G5 (webOS 10.3.1)
 
@@ -199,7 +199,7 @@ set-up from the module's.
 ## Native DTS playback on the B4 (webOS 10.3.2)
 
 Probed on an `OLED77B46LA` running webOS `10.3.2` (firmware `33.31.75`, Realtek
-`rtd2885p`) connected to a Sonos Arc Ultra over eARC (Glasshouse issue #1379).
+`rtd2885p`) connected to a Sonos Arc Ultra over eARC (Debloat-TV issue #1379).
 
 - **EDID and GStreamer elements**: `tv.model.edidType` reports `TrueHD+dts`.
   GStreamer includes `dcaparse` and `omxdtsdec` / `omxdtsdec1` (`Rank primary + 1
@@ -241,7 +241,7 @@ OLED65C9PUA, firmware 05.50.00, reported in #1078 on 28 October 2026.
 - A Panasonic UB820 on HDMI 1 decoded DTS-HD Master Audio 5.1 to stereo PCM
   for a Sonos on eARC. With HDMI 1's EDID changed to declare six-channel PCM
   and a 5.1 speaker allocation, it sent PCM 5.1 instead. Writing the EDID is
-  elforeign's separate helper, not part of Glasshouse.
+  elforeign's separate helper, not part of Debloat-TV.
 
 ## Audio declarations and the negotiated link (G3, webOS 9.2.2)
 
@@ -292,7 +292,7 @@ QtQuick 2.4, with QtMultimedia, `WebOSServices` and `iLib` for the Aerial
 ones. aabytt's also takes over `com.webos.app.videoads` on webOS 11.
 
 On a B4 (webOS 10.3.2) with Aerial Screensaver 3.0.4, its boot hook runs
-before Glasshouse's and bind-mounts its whole `assets` folder over
+before Debloat-TV's and bind-mounts its whole `assets` folder over
 `com.webos.app.screensaver`, in the same shared peer group (`shared:40`) as
 the `/media/developer` and `/mnt/lg/appstore` mounts of the developer apps.
 A mount made on top of it propagates to that group, so it also lands over
@@ -316,7 +316,7 @@ screen playing" and "appId(%s) is manual mode" beside them. Aerial's web page
 for these TVs sends `manual` at every start, and its source says why:
 screenmanager ends the screen saver when it sees full-screen video, except for
 an app in manual mode, and keeps the mode in memory until it restarts. Its QML
-does not send it. Whether the mode outlasts a reboot was not seen: Glasshouse
+does not send it. Whether the mode outlasts a reboot was not seen: Debloat-TV
 sent it again 43 s after each of two boots, and the screen saver stayed up
 after both.
 
@@ -360,15 +360,15 @@ Play) updates it was not tested.
 On 20 October 2026, with the PS5 confirmed in rest mode, switching through
 HDMI 4 and Home then launching HDMI 2 with its device ID woke it. CEC history
 showed `Set Stream Path` to 2.4.0.0 and the PS5 replying `Report Power Status`
-with `On` (`80:90:00`). The patched Glasshouse Home tile also woke it from
+with `On` (`80:90:00`). The patched Debloat-TV Home tile also woke it from
 standby; LG's service sent the CEC Power key itself. No separate power key
-is needed in Glasshouse. A DISPLAY capture showed the receiver's logo even
+is needed in Debloat-TV. A DISPLAY capture showed the receiver's logo even
 while the PS5 reported On, so that picture alone does not establish console
 power state.
 
 ## LG's recent-input preview (G3, webOS 9.2.2)
 
-Read from the installed QML on 29 October 2026. With Glasshouse mounted over
+Read from the installed QML on 29 October 2026. With Debloat-TV mounted over
 LG's Home, the original app remained readable at
 `/var/palm/jail/com.webos.service.voice.performer/usr/palm/applications/com.webos.app.home`;
 no unmount was needed.
@@ -411,7 +411,7 @@ recognises `appViewRole: "appViewGuest"`; `DisplayInterfaces.qml` opens
 `{inputSourceType, options: {appId, windowId}}` and starts the port through
 `switchExternalInput {pipelineId, portId}`. The inspected Home path uses
 neither an `ext://` source nor `mediaOption`. This establishes LG's caller
-path, not that App View works unchanged with Glasshouse or avoids CEC,
+path, not that App View works unchanged with Debloat-TV or avoids CEC,
 picture-mode and audio side effects; those need a live trial.
 
 **Live TV uses the same App View with channel parameters.** The Recent Input
@@ -450,7 +450,7 @@ Input preview.
 
 ## An input or channel playing in a web page (G3, webOS 9.2.2)
 
-Measured on 29 October 2026 from a test web app and from Glasshouse Home, a
+Measured on 29 October 2026 from a test web app and from Debloat-TV Home, a
 muted `<video>` with one `<source>`:
 
 - `type="service/webos-external" src="ext://hdmi:4"`, the input behind Home
@@ -478,7 +478,7 @@ muted `<video>` with one `<source>`:
   `scanType: interlaced`, `frameRate: 2500` (hundredths of a hertz; an app's
   video reads 23.976) and `hdrType: none`; BBC ONE HD 1920x1080 interlaced
   at 2500. The format appears a moment after `playing`.
-- The test app on screen became Glasshouse Home's last source, as any app
+- The test app on screen became Debloat-TV Home's last source, as any app
   does.
 - Setting the element's `muted` on a channel playing this way reaches the
   tuner: on 10 November 2026 the page called
@@ -509,7 +509,7 @@ in the page reports no signal.
 
 ## IPTV streams in a web page (G3, webOS 9.2.2)
 
-Measured on 31 October 2026 on an OLED55G36LA from Glasshouse Home's page,
+Measured on 31 October 2026 on an OLED55G36LA from Debloat-TV Home's page,
 with an Xtream account that allows one stream (53,463 live channels behind
 Cloudflare) and a fake provider on the same network (`scripts/fake-iptv.js`):
 
@@ -530,18 +530,18 @@ Cloudflare) and a fake provider on the same network (`scripts/fake-iptv.js`):
   `legacy-log`, `dbg-log` and the rest), `/tmp`'s logs nor the journal held
   the provider's host, the user name or the password.
 - The provider answered Python's default `User-Agent` with 403 and curl's,
-  and `Glasshouse/<version>`, normally.
+  and `Debloat-TV/<version>`, normally.
 - Its `get_short_epg` left out the programme on now as it neared its end: at
   19:49 the first listed for one channel started at 20:00, where at 19:07
   it had listed 19:00 to 20:00. It also listed some programmes twice, with and
   without "Live:" in front.
 - While a stream plays full screen, videooutput's `MAIN` sink reads
   `connectedSource: VDEC` for `com.webos.app.home` with `contentType: movie`
-  and the stream's width, and the media state Glasshouse reads (as for an
+  and the stream's width, and the media state Debloat-TV reads (as for an
   app's video) is `playing`, full screen.
 - The TV's idle screen saver came on 13 minutes after the last key, after
   the player had been left showing a stream: panel care (eplmanager) refused
-  it and Glasshouse's idle screen saver handling (`lib/idlesaver.js`) lifted
+  it and Debloat-TV's idle screen saver handling (`lib/idlesaver.js`) lifted
   the hold and asked again, which it does only when the media state is not
   `playing`. Whether the stream had stopped by then was not seen.
 - `tvwebctl watch` killed the worker process reading a 200 MB guide three
@@ -556,8 +556,8 @@ Cloudflare) and a fake provider on the same network (`scripts/fake-iptv.js`):
   minute after it closed.
 - The remote's Guide button does not reach a web page: sent as evdev 362
   (`IR_KEY_GUIDE` 370 in `/usr/share/X11/xkb/keycodes/lg`, less xkb's 8)
-  with Glasshouse Home in front, webOS opened LG's own broadcast guide.
-  With Glasshouse's key filter set to launch `com.webos.app.home` with
+  with Debloat-TV Home in front, webOS opened LG's own broadcast guide.
+  With Debloat-TV's key filter set to launch `com.webos.app.home` with
   `{ "glasshouse": "guide" }` beside the Home key's own parameters, the
   page got them in `PalmSystem.launchParams` at its `webOSRelaunch`, from
   Home and from HDMI 4 alike. Info
@@ -593,7 +593,7 @@ Their other Irish channels in the list carried no key.
 ## Broadcast HDR and preview metadata (G3, webOS 9.2.2)
 
 Read on 29 October 2026 from the office OLED55G36LA, during an existing
-Glasshouse Home preview run. These probes did not open a pipeline or tune.
+Debloat-TV Home preview run. These probes did not open a pipeline or tune.
 
 LG's Live TV badge reads `com.webos.service.utp.broadcast/getVideoInfo`
 with the app's `broadcastId`. In inputcommon's
@@ -781,7 +781,7 @@ On an OLED65B8SLC (webOS 4.4.3) and an OLED42C24LA (webOS 9.2.2) set to the UK
 `key: "timeFormat"` lists `["HH12", "HH24"]` on both TVs, and
 `systemservice/setPreferences` with `timeFormat: "HH12"` or `"HH24"` updates
 `TimePrefsHandler` in `/usr/sbin/LunaSysService` and persists the choice in
-`systemprefs.db`. The clocks Glasshouse draws follow it, and a TV that answers
+`systemprefs.db`. The clocks Debloat-TV draws follow it, and a TV that answers
 without `timeFormat` is taken as 24-hour.
 
 ## The screen saver app's QML locale (C6, webOS 11.1)
@@ -797,7 +797,7 @@ English until the key was asked for without a category.
 
 ## Home input titles (G3, webOS 9.2.2)
 
-HDMI launch points added by Glasshouse are bookmarks with `systemApp: false`.
+HDMI launch points added by Debloat-TV are bookmarks with `systemApp: false`.
 LG's `HomeAppListComponent/View/AppTile.qml` hides a focused tile's title
 unless `titleVisible` is set; otherwise it defaults to `systemApp`.
 `applicationManager/updateLaunchPoint` accepts `titleVisible: true`, although
@@ -810,10 +810,10 @@ CEC names on LG's own Home screen. Long titles use LG's scrolling text.
 
 On a 55NANO756PR (webOS 6.5.3, firmware 03.53.46) with Quick Start+ and Open
 Home at power-on off, the boot hook's sam restart, which makes sam read
-Glasshouse Home, was followed by `SAM NL_APP_LAUNCH_BEGIN
+Debloat-TV Home, was followed by `SAM NL_APP_LAUNCH_BEGIN
 {"app_id":"com.webos.app.home","caller_app_id":"last_input_handler","mode":"last_input"}`
 at 43 s, over HDMI 1, which bootd had put in front at 20.5 s. LG's own Home
-stays hidden when launched that way; Glasshouse Home's page opened as a card
+stays hidden when launched that way; Debloat-TV Home's page opened as a card
 window over the input. A 48C11LB (6.5.3) showed the same (#1231).
 
 ## Taking over Home (G3, webOS 9.2.2)
@@ -823,14 +823,14 @@ window over the input. A 48C11LB (6.5.3) showed the same (#1231).
   opens it through SAM's `last_input_handler`, `mode: "last_input"`. Unlike
   webOS 10.3 (above), a replacement Home has to bring itself back after LG's
   appears: LG's showed for 0.17 s after Back and 0.31 s after Home before
-  Glasshouse Home replaced it.
+  Debloat-TV Home replaced it.
 - `defaultApps.home` was gone after each full restart, other entries kept.
   `defaultApps.idleApp` naming another app does not change where Back out of
   the last app goes: still `com.webos.app.home` through `last_input_handler`.
 - A compositor key filter ahead of LG's that accepts `Qt.Key_Super_L` (the
   Home key) and launches an app replaces LG's Home entirely: surface-manager
   launches that app in `hotKey` mode, and LG's Home never shows. The filter
-  is loaded from configd at boot, before any Glasshouse process runs.
+  is loaded from configd at boot, before any Debloat-TV process runs.
 - An app declaring `"appCategory": ["home"]` installs through the developer
   install service and is accepted as `defaultApps.home`.
 - The TV starts on the app `physicalLastInputApp` and `lastInputApp` name, and
@@ -854,11 +854,11 @@ window over the input. A 48C11LB (6.5.3) showed the same (#1231).
   `execFile`, it answers.
 
 
-### Cold start with Glasshouse Home as the start-up app (webOS 9.2.2, G3)
+### Cold start with Debloat-TV Home as the start-up app (webOS 9.2.2, G3)
 
 Measured on 17 October 2026 by rebooting over SSH with `lastInputApp` naming `com.tvweb.home`, capturing the screen with `com.webos.service.capture/executeOneShot` (method `DISPLAY`) about once a second:
 
-- SSH answers about 36 s after the reboot, and the Glasshouse server about 45 s after it.
+- SSH answers about 36 s after the reboot, and the Debloat-TV server about 45 s after it.
 - From about 36 s the application manager names `com.tvweb.home` as the foreground app, but the screen shows the input or channel the TV was last on (Live TV, or HDMI 4), and the app's page never loads the view: no heartbeat arrives, while the same page opened later loads it within a second.
 - `applicationManager/launch` of `com.tvweb.home` from the server after that (about 52 s) draws it.
 - The TV's own `defaultApps.home` is unset after each of these reboots.
@@ -870,8 +870,8 @@ Measured on 17 October 2026 by rebooting over SSH with `lastInputApp` naming `co
 Measured from bootd's log and each process's start time in `/proc/<pid>/stat`:
 
 - bootd signals `core-boot-done` at 16.1 s and Live TV is in front at 18 s, but the Homebrew Channel's service, which its `core-boot-done` activity starts, was started only at 27.5 s, and its `startup.sh` at about 29 s. It sleeps 2 s, then runs `init.d` with `run-parts`, one hook after the other.
-- `20-tvweb-services` took 7.2 s, almost all of it `systemctl daemon-reload`. With another hook that sleeps 5 s before its own work, `50-tvweb` started at about 50 s and Glasshouse Home was in front at 53.5 s.
-- With both hooks doing their work in the background, `50-tvweb` started at 32 s, Glasshouse Home was in place at 35 s, and bootd had it in front at 43.7 s.
+- `20-tvweb-services` took 7.2 s, almost all of it `systemctl daemon-reload`. With another hook that sleeps 5 s before its own work, `50-tvweb` started at about 50 s and Debloat-TV Home was in front at 53.5 s.
+- With both hooks doing their work in the background, `50-tvweb` started at 32 s, Debloat-TV Home was in place at 35 s, and bootd had it in front at 43.7 s.
 
 ## Replacing LG's Home under its id (webOS 9.2.2, G3)
 
@@ -926,7 +926,7 @@ bind-mounted over `/usr/palm/applications/com.webos.app.home`, its
   pressed at 32.8 s showed LG's Home, black (every captured pixel 0), until the
   mount at about 53 s. Its wallpaper comes only from its own bundled images
   (`backgroundImageId` opt1 to opt3), so the layout cannot show anything else.
-- **The key filter can answer Home before any hook.** Glasshouse's filter,
+- **The key filter can answer Home before any hook.** Debloat-TV's filter,
   loaded by surface-manager from configd, called
   `lunaCall.send("com.webos.applicationManager", "/getAppInfo", ...)` and
   `lunaCall.send("com.webos.notification", "/createToast", ...)` with
@@ -944,7 +944,7 @@ bind-mounted over `/usr/palm/applications/com.webos.app.home`, its
   it to stop never came. `com.palm.webappmanager/killApp` with its id closed
   it; sam stopped listing it, and its removal went through.
 
-Checked on 18 October 2026 on the same TV, with Glasshouse Home in the place:
+Checked on 18 October 2026 on the same TV, with Debloat-TV Home in the place:
 
 - **LG's other screens still work over it.** The Input picker
   (`com.webos.app.inputcommon`) opened over it and switched to HDMI 4. A toast
@@ -958,7 +958,7 @@ Checked on 18 October 2026 on the same TV, with Glasshouse Home in the place:
   result opened HBO Max at the title. Quick settings (the Settings key) opened
   over it.
 - **LG's apps that name the id launch it.** First-use setup and the on-timer
-  in Settings launch `com.webos.app.home`, so open Glasshouse Home. Settings
+  in Settings launch `com.webos.app.home`, so open Debloat-TV Home. Settings
   and the weather location app keep the weather location under `appId`
   `com.webos.app.home`, key `location`, in the settings service, not in the
   app.
@@ -971,13 +971,13 @@ Checked on 18 October 2026 on the same TV, with Glasshouse Home in the place:
   `homeAutoLaunch` on and HDMI 4 last, the screen stayed on HDMI 4 from 26 s;
   the mount was in place at 30 s, and `com.webos.service.preloadmanager`
   launched `com.webos.app.home` at 53 s, after it.
-- **The empty layout outlives Glasshouse.** With it in place, the server killed
+- **The empty layout outlives Debloat-TV.** With it in place, the server killed
   without releasing and `/var/lib/tvweb` moved aside, Home after a reboot drew
   black. `rm -rf /mnt/lg/cmn_data/manifest /tmp/checkpoint/*com.webos.app.home*
   /mnt/lg/cmn_data/checkpoint/*com.webos.app.home* && reboot` brought LG's
   Home back on its default layout.
 
-## Glasshouse Home on webOS 7 (65UQ801C0SB, webOS 7.6.0)
+## Debloat-TV Home on webOS 7 (65UQ801C0SB, webOS 7.6.0)
 
 Measured on 22 October 2026 on an LCD 65UQ801C0SB, firmware 04.60.90.
 
@@ -999,7 +999,7 @@ Measured on 22 October 2026 on an LCD 65UQ801C0SB, firmware 04.60.90.
   unchanged and `IND.json` untouched.
 - **The takeover works as on webOS 9.** Mounted and nudged, `getAppInfo` reported
   `com.webos.app.home` as `web`, LG's process was stopped, and the Home button
-  (evdev 773, `IR_KEY_HOME`) opened Glasshouse Home, which drew its rows and
+  (evdev 773, `IR_KEY_HOME`) opened Debloat-TV Home, which drew its rows and
   opened apps from its tiles.
 - **No `defaultApps`.** `getSystemSettings` in `general` for `defaultApps`,
   `lastInputApp` and `physicalLastInputApp` answers `returnValue: false` with
@@ -1054,7 +1054,7 @@ Checked on an OLED42C24LA, webOS 9.2.2, with the screen saver started by tvpower
 - Its `com.webos.service.tv.systemproperty/getSystemProperties` has neither `panelUsageTime` nor `lastCompensationTimestamp` ("Not found any keys"), and a C2 (webOS 9.2.2) answers `{"errorCode":"ERROR_06","returnValue":false,"errorText":"Invalid argument"}` for the same keys. Both give the panel hours from `com.webos.service.panelcontroller/getPanelUsageTime`.
 - On webOS 5 and 6, a child aborted with libuv's `uv_close: Assertion '!uv__is_closing(handle)'` before running luna-send while another handle was closing; the A1 logged 314 of these over three days on 0.139 to 0.141 and none in the four days after 0.142.0, which starts each child from a timer (#1215).
 
-## Glasshouse Home on webOS 6.4.0 (OLED55C14LB, firmware 03.41.00)
+## Debloat-TV Home on webOS 6.4.0 (OLED55C14LB, firmware 03.41.00)
 
 Reported on PR #910 on 27 October 2026.
 
@@ -1078,13 +1078,13 @@ Reported on PR #910 on 27 October 2026.
   window went at 8932.21 s and `last_input_handler` launched
   `com.webos.app.home` (`mode: "last_input"`) at 8933.23 s, with
   `lastInputApp` at `com.webos.app.hdmi1`.
-- **sam skips it when another full-screen app is starting.** Glasshouse Home
+- **sam skips it when another full-screen app is starting.** Debloat-TV Home
   launched on the closing app's `close` event from
   `applicationManager/getAppLifeEvents` was in front 0.12 s after it, and
   `last_input_handler` launched nothing in 10 of 10 closes. sam's strings
   name the case `skip_launching_last_input_app`.
 - **An app left for another gets `background`, not `close`.** Opening NPO
-  Start over the Glasshouse app gave the Glasshouse app `background`; `close`
+  Start over the Debloat-TV app gave the Debloat-TV app `background`; `close`
   came only from closing it. Switching inputs (Live TV to HDMI 1, HDMI 1 to
   HDMI 3 and back) gave the input left `background` each time.
 - **An app opening another and exiting sends `close` while the other
@@ -1097,7 +1097,7 @@ Reported on PR #910 on 27 October 2026.
   Standby`, `Request Suspend` and `Prepare Suspend`, each with state `Active`
   and `onOff: "off"`, within 0.14 s. sam's closes followed 0.2 to 0.5 s after
   the first: `windowPolicy` for inputs behind the app in front, `powerOff`
-  for Glasshouse Home, none for AirPlay. State `Suspend` came 1.74 s after
+  for Debloat-TV Home, none for AirPlay. State `Suspend` came 1.74 s after
   the first step. LG's YouTube in front got `background`; a sideloaded
   YouTube build got `close`, 1.5 s before `Suspend`.
 - **LG's Home takes the screen back while it starts.** Covered about 0.1 s
@@ -1111,7 +1111,7 @@ Reported on PR #910 on 27 October 2026.
   Its own `printLog` lines go to a `com.webos.app.home` PmLog context that
   the firmware does not register, so they are not in `/var/log/messages`.
 
-## Glasshouse Home's frames (C2, webOS 9.2.2; B8, webOS 4.4.3)
+## Debloat-TV Home's frames (C2, webOS 9.2.2; B8, webOS 4.4.3)
 
 Measured with `scripts/tv.sh <tv> frames` (testing.md), in Alternative View:
 
@@ -1129,7 +1129,7 @@ Measured with `scripts/tv.sh <tv> frames` (testing.md), in Alternative View:
 
 ## Home pressed with Home in front (C2, webOS 9.2.2)
 
-- **The TV does nothing.** With Glasshouse Home in LG's Home's place and on
+- **The TV does nothing.** With Debloat-TV Home in LG's Home's place and on
   screen, a Home key press (code 773 on `/dev/input/event1`) logged
   `IM NL_RCU_CONTROL_USE {"key_code":773}` from surface-manager and launched
   nothing, so the page never heard of it and its folder stayed open (#1254).
@@ -1150,7 +1150,7 @@ Measured with `scripts/tv.sh <tv> frames` (testing.md), in Alternative View:
 
 ## LG Home's recent apps (G3, webOS 9.2.2)
 
-Read on 19 October 2026 from LG's Home's QML under the Glasshouse Home
+Read on 19 October 2026 from LG's Home's QML under the Debloat-TV Home
 mount, and tried over SSH.
 
 - **The panel is part of LG's Home.** Back on LG's Home's first page sets
@@ -1166,7 +1166,7 @@ mount, and tried over SSH.
 - **Removing closes.** LG's Close and Close all call only `removeRecent
   { appId }` and `removeAllRecents {}`. Each closed the apps it removed:
   Netflix left `applicationManager/running` within 2 s, and Close all took
-  Netflix and the Glasshouse app with it while YouTube and the browser,
+  Netflix and the Debloat-TV app with it while YouTube and the browser,
   unlisted, kept running.
 - A launched app joins the list once it has been left; launching Home over it
   is enough.
@@ -1286,7 +1286,7 @@ G3 in the UK.
   on, including one reached with the remote's Channel Up within Live TV, which
   changes nothing in sam's foreground. Measured on 18 October 2026.
 
-## Glasshouse Home's view and the foreground (G3, webOS 9.2.2)
+## Debloat-TV Home's view and the foreground (G3, webOS 9.2.2)
 
 Measured on 18 October 2026 by launching apps over SSH and logging
 `applicationManager/getForegroundAppInfo`'s subscription.
@@ -1425,7 +1425,7 @@ hashes are different !!.. will be deleted` in `dmesg`. So:
 brings back LG's layout. Launch points added with `addLaunchPoint` are removed
 with `removeLaunchPoint`.
 
-**Which TVs have this home app.** Glasshouse's Home screen layout is offered
+**Which TVs have this home app.** Debloat-TV's Home screen layout is offered
 only on webOS 9. webOS 3 and 4 have a different, plainer home app, and webOS 10
 and later have a Flutter one (its log lines come from `flutter-client`). The
 QML has code for LG's webOS 23 (`webOS23Test`, the `webOS23` app list style),
@@ -1451,7 +1451,7 @@ With Quick Start, the B8 suspends in standby, and `/proc/uptime` and `/proc/stat
 ## Timers stop in suspend (webOS 10.3.2, 75QNED80ARA)
 
 Node's timers stop while the TV is suspended, and the wall clock runs on. With
-Quick Start+, Glasshouse Home's page kept sending its heartbeat in Active
+Quick Start+, Debloat-TV Home's page kept sending its heartbeat in Active
 Standby, so a heartbeat check was pending at the suspend. After five minutes
 off it fired as the TV resumed, 250 ms after the server saw the screen on in
 one wake and before it did in another, and took the view, which had not yet
@@ -1460,7 +1460,7 @@ had a chance to beat, for hung (#1277).
 ## Switching off without Active Standby (webOS 4.4.3, 49SK8500PLA; webOS 5.6.2, OLED48CX8LC)
 
 An LCD, and an OLED that is not running panel care, go from Active to Suspend
-at once. Glasshouse logs `Active -> Suspend` and `TV switched off` 10 to 25 ms
+at once. Debloat-TV logs `Active -> Suspend` and `TV switched off` 10 to 25 ms
 apart, and the system is asleep after that: the clock since boot moved 2 s
 across a 140 s standby, and the watchdog reported `resumed after 140s
 suspended`. Home Assistant saw nothing of the "off" status published in those
@@ -1517,13 +1517,13 @@ reads Active Standby), an OLED42C24LA drew 11.9 to 12.2 W at the wall. The
 processor is fixed at 1.4 GHz (the only frequency offered, `performance`
 governor), and LG runs three of its four cores, switching cores on and off
 itself (224 core starts in five hours). About 40% of those three cores was in
-use: `ls-hubd`, `iconnectivity`, Glasshouse's server and YouTube kept ready.
+use: `ls-hubd`, `iconnectivity`, Debloat-TV's server and YouTube kept ready.
 None of it showed at the wall:
 
 | Change | Draw |
 |---|---|
 | None | 12.0 W |
-| Glasshouse's server and watchdog stopped | 11.9 to 12.2 W |
+| Debloat-TV's server and watchdog stopped | 11.9 to 12.2 W |
 | Also down to two cores (LG kept bringing a third back) | 11.9 to 12.1 W |
 
 `iconnectivity` cannot be stopped: `ls-hubd` starts it again on demand within
@@ -1607,7 +1607,7 @@ With the TV's language set to Russian, the web app browser (Chrome 120)
 reports `navigator.language` as `ru-RU`, but `Intl.DateTimeFormat()` resolves
 to `en-US`, so `toLocaleDateString()` without a locale gives `Saturday` and
 `October`. Given `ru` it gives `суббота`, and with a day `24 октября`.
-Glasshouse Home names the page's language when it writes the date.
+Debloat-TV Home names the page's language when it writes the date.
 
 ## Toasts as the screen comes on (C4, webOS 10.3.1)
 
@@ -1698,7 +1698,7 @@ temperature and gyro, beside a `ManualDevice-<remote MAC>-rawInput.dsf`. A new
 `mrcu_LS2` thread started with it and used a whole core until the TV was
 rebooted, through a night in standby. lginput2's luna methods include
 `enableLoggingMotion`, `getSensorData` and `enablePrintRfStatus`, none of which
-Glasshouse calls; `getConnectionStatus` and `getDeviceInfo` left it at 0%.
+Debloat-TV calls; `getConnectionStatus` and `getDeviceInfo` left it at 0%.
 
 ## The ?, 123 and Home Hub buttons in the key filters (C5, webOS 10.3.0)
 
@@ -1782,7 +1782,7 @@ ThinQ adapters, and `wap`.
   manager's own relaunches in the background after the app was killed. The
   jail's other directories persist between launches.
 - **The hosts copy can predate the ad blocker.** After a reboot, YouTube's jail
-  was reset at 21:47:58 and Glasshouse mounted its table over `/etc/hosts` at
+  was reset at 21:47:58 and Debloat-TV mounted its table over `/etc/hosts` at
   21:48:17, so YouTube had LG's 237-byte file until its next launch, which
   copied the 5617-byte table.
 - **Cobalt uses the jail's resolver.** Its binary calls `getaddrinfo` (glibc
@@ -1799,7 +1799,7 @@ ThinQ adapters, and `wap`.
   came 1.5 s before YouTube's first lookup. Rewriting it while YouTube ran
   brought no lookups to the new server in 70 s, so a running app is not
   counted on to read it again.
-- **An app can open before the server.** In one boot, Glasshouse's boot hook
+- **An app can open before the server.** In one boot, Debloat-TV's boot hook
   ran 34 s in, YouTube was opened from Home at 36 s (its jail reset then), and
   the server was listening at 48 s. That YouTube kept the TV's DNS until it
   left the screen 7 minutes later and a new YouTube process started.
@@ -1819,7 +1819,7 @@ app in front. Remote Keys puts its own filter first.
   unchanged, so a filter file changed in place needs the entry taken out and
   put back.
 - **Read at boot.** configd keeps the value, and the compositor loads the chain
-  before Glasshouse starts: after a reboot, a key mapped there opened its app
+  before Debloat-TV starts: after a reboot, a key mapped there opened its app
   35 s (C2) and 40 s (B8) in, with the server not yet running.
 - **A missing file is skipped.** With the first entry naming a deleted file,
   after a reboot the next filters still ran: the TV key opened Live TV through
@@ -1872,7 +1872,7 @@ app in front. Remote Keys puts its own filter first.
   filter `genericTimer` (`set(ms, callback)`, `cancel`, `isRunning`), as LG's
   `appLaunch.js` uses it. On a change to the key it cancels every
   `genericTimer`, destroys the filters and loads them again, running each
-  `init()`. On a G3 (webOS 9.2.2), a 90 s timer set in Glasshouse's `init()`
+  `init()`. On a G3 (webOS 9.2.2), a 90 s timer set in Debloat-TV's `init()`
   ended its hold on Home: with `starting` set and nothing mounted, Home 5 s
   and 30 s after a reload showed the toast and stayed where it was, and 96 s
   after it opened LG's Home. `Date.now()` cannot time this: the system log starts at
@@ -1896,7 +1896,7 @@ codes 428 (the microphone) and 1117 (Google Assistant), LG's xkb codes 436 and
 webOS 4.10.2 reports 428 for the microphone too. With either set in Remote keys,
 the compositor's filter keeps the press from LG and the device still delivers it.
 
-## Typing into apps that ignore LG's input method (55UM7290PTD, webOS 4.10.2, Glasshouse 0.132.0)
+## Typing into apps that ignore LG's input method (55UM7290PTD, webOS 4.10.2, Debloat-TV 0.132.0)
 
 The dashboard's keyboard box types through `com.webos.service.ime`
 (`insertText`, `deleteCharacters`, `sendEnterKey`), which only reaches LG's own
@@ -1929,10 +1929,10 @@ read on this TV.
   1.1. `devtools.js` only drops port 9998 for traffic that is not on loopback,
   so this is not affected by closing the debugger to the network.
 
-Glasshouse picks between these by the app in front; docs/IMPLEMENTATION.md has
+Debloat-TV picks between these by the app in front; docs/IMPLEMENTATION.md has
 the order.
 
-## LG's Home started again behind Glasshouse Home (G3, webOS 11.2.0)
+## LG's Home started again behind Debloat-TV Home (G3, webOS 11.2.0)
 
 Reported in #1042 by BlueSink from an OLED77G3PUA, firmware 43.21.71. A minute
 or two after the takeover stopped LG's Home, with sam already reporting
@@ -1948,7 +1948,7 @@ reboots.
 
 ## The preload manager launching Home during playback (B4, webOS 10.3.2)
 
-Reported in #1372 from an OLED77B46LA, with Glasshouse Home in LG's Home's
+Reported in #1372 from an OLED77B46LA, with Debloat-TV Home in LG's Home's
 place. While Jellyfin played a 4K Dolby Vision file at 94 Mbps, with
 `MemAvailable` under 200 MB, `com.webos.service.preloadmanager` launched
 `com.webos.app.home` three times in 90 s (`preloadType` `periodic`,
@@ -1967,7 +1967,7 @@ after the press sam logs `NL_APP_LAUNCH_BEGIN` for the button's app, with
 as `tvpowerd` moves `Screen Off` to `Active`. A launch from the filter has
 `com.webos.surfacemanager` as its caller. Netflix (`netflix`), Prime Video
 (`amazon`), Disney+ (`com.disney.disneyplus-prod`), LG Channels
-(`com.webos.app.lgchannels`) and Rakuten TV (`ui30`) all did it, with Glasshouse
+(`com.webos.app.lgchannels`) and Rakuten TV (`ui30`) all did it, with Debloat-TV
 holding the key as Nothing or as Screen off; with the screen on the same keys
 opened nothing. The Alexa button (`KEY_ALEXAVOICE`) only woke the screen.
 
@@ -2085,10 +2085,10 @@ woke.
   of its own.
 - **An app already in front is not launched again.** The same branch asks
   `isForegroundApp` for the app it opens and ends the key if it is in front, so
-  with Glasshouse Home in front the key did nothing at all.
+  with Debloat-TV Home in front the key did nothing at all.
 - **Two changes make the key work.** The literal of the Guide branch pointing at
   `{"glasshouse":"guide"}` in padding at the end of `.rodata` instead of `{}`, and
-  the `bne` after `isForegroundApp` a `nop`. Glasshouse Home reads the parameter
+  the `bne` after `isForegroundApp` a `nop`. Debloat-TV Home reads the parameter
   from `PalmSystem.launchParams` at a relaunch, closes its player, and opens its
   guide. A change to the file on disk is not needed: the library is read when
   `surface-manager` starts, and a copy bind mounted over it, with the service
@@ -2097,7 +2097,7 @@ woke.
   `mount --bind` of a file over `/usr/lib/libappLaunch.so.1` (a link to
   `libappLaunch.so.1.0.0`) worked, and a second one over the first, while an
   `umount` of the first answered "target is busy".
-- **After the restart the screen shows LG's Home first.** Glasshouse Home had the
+- **After the restart the screen shows LG's Home first.** Debloat-TV Home had the
   place again 33 to 37 s after each of two restarts of the service.
 
 ## The Input key's launch, native key filters (OLED48C31LA, webOS 11.2.0, firmware 44.00.92)
@@ -2110,7 +2110,7 @@ woke.
   `handleHotkeys` use. Nothing in configd or `other.mapping_info` names the key.
 - **One text, both launches.** The text replaced, in a copy of the library, by
   `{"id": "com.tvweb.inputbar"}` (shorter, with zeros after it) made the Input key
-  open Glasshouse's input bar, with the bar's app installed and nothing else
+  open Debloat-TV's input bar, with the bar's app installed and nothing else
   changed. The text is 41 bytes with its end, so an id of up to 30 characters
   fits, which takes all but two of the 30 apps and inputs a C5 offers.
 - **It is the picker's id, not the key's.** With the text changed the picker also
@@ -2141,16 +2141,16 @@ woke.
   (`{"target":"LightingSettings"}`, 29) it builds from literals. With the id and
   parameters made `com.tvweb.homebar` and `{"glasshouse":"bar"}` (their lengths
   set in the code and the literals pointed at padding after `.eh_frame`) and
-  `launchHomeApp` made to call it and return, the Home key opened Glasshouse
+  `launchHomeApp` made to call it and return, the Home key opened Debloat-TV
   Bar from an app, and LG's Home showed when the app closed.
 - **With the home app in front the key is not launched.** `handleHomeKeys`
   compares the id of the app in front with the home app's, and where they are
   the same sends the key to that app (LG's Home scrolled to the top) and does
   not call `launchHomeApp`. The branch is a `beq.w` after a `memcmp`, 4 bytes
   that a `nop.w` makes fall through, and then the Home key from LG's Home opens
-  the bar too, 57 bytes changed in all. With Glasshouse Home in front the bar's
+  the bar too, 57 bytes changed in all. With Debloat-TV Home in front the bar's
   own check closes it unseen.
-- **The compositor's restart leaves no app.** With Glasshouse Home off nothing
+- **The compositor's restart leaves no app.** With Debloat-TV Home off nothing
   opens LG's Home after it, and the screen stays black until an app is launched.
 
 ## The channel keys, native key filters (OLED48C54LA, webOS 11.2.0, firmware 43.21.77)
@@ -2174,7 +2174,7 @@ woke.
   turns into codes (`IR_KEY_CH_UP` 402). No feature lists the channel keys, and
   a feature named only in an override is ignored too. `debug/rescan` runs the
   generator again; `getProfiles` returns the new value within a few seconds.
-- **Two 11-character names make the list Glasshouse's.** The filter's request
+- **Two 11-character names make the list Debloat-TV's.** The filter's request
   `{"names":["blockedKeys"]}` (at 0x1533f) and the name it reads in the answer
   (0x152a8, only used there) both made `tvwebBlocks`, an override value, and
   the filter took 402 and 403, nothing of LG's acting on them, Live TV
@@ -2213,7 +2213,7 @@ and `com.miniclip.eightballpool` (8 Ball Pool). Both have `type: "stub"`,
 `/media/cryptofs/apps/usr/palm/applications`. Their image files were dated
 14 September and 6 October, their `appinfo.json` the minute they arrived. The
 notification list showed "Some apps are available for update" the same
-minute. Neither name is on Glasshouse's ad-blocking list.
+minute. Neither name is on Debloat-TV's ad-blocking list.
 
 ## LG's placeholder for YouTube (UM7290, webOS 4.10.2)
 
@@ -2312,7 +2312,7 @@ and others' work on webOS 10
   for a stub app. No card here set `launchParam`. Netflix, Prime Video and
   YouTube's `deeplinkingParams` are `{"contentTarget":"$CONTENTID"}`; Disney+
   adds `"handledBy":"app"`.
-- Launched with only `contentTarget`, as Glasshouse Home does, a Netflix card
+- Launched with only `contentTarget`, as Debloat-TV Home does, a Netflix card
   opens that title's page and a YouTube card plays that video, after YouTube's
   account picker where it shows one. The cards are listed with no account signed
   in to YouTube, Prime Video or Disney+.
@@ -2339,7 +2339,7 @@ and others' work on webOS 10
 Run over `ssh` without a terminal, `luna-send -n 1` exits 0 at once and
 prints nothing, for any service; with `ssh -tt` it prints the reply, with
 `\r\n` line ends. `getForegroundAppInfo` answers an empty `appId` while LG's
-Home or Glasshouse Home is in front and in standby, and the input's app
+Home or Debloat-TV Home is in front and in standby, and the input's app
 (`com.webos.app.hdmi2`) while an input is.
 
 ## Services a TV does not have (webOS 3.9.3, 43UJ750V; webOS 9.2.2, C2)
@@ -2372,7 +2372,7 @@ stub from another scanning process.
 The owner's later Pi-hole log recorded 253 PTR queries at 11:40:17–18 CET on
 13 November. The TV's boot-hook log started at 11:40:14, the server listened at
 11:40:24 and its clock gate closed at 11:40:25. A later read-only check found
-the scanner executable byte-for-byte equal to Glasshouse's stub. That snapshot
+the scanner executable byte-for-byte equal to Debloat-TV's stub. That snapshot
 does not identify the process responsible for the earlier sweep. A
 `de.nextlgsdp.com` query at 11:41:17 was after the gate closed; its originating
 process and resolver path remain unidentified.
@@ -2513,7 +2513,7 @@ about:blank`) in front.
   compositor's 120 s timer closes a Home window with nothing under it, sam
   launches the last app (`LAUNCH_LASTAPP on_foreground_null`). A Home that
   comes back that way closes the screen saver as it opens.
-- **G3 (webOS 10.3):** with `option.screenSaverTimer` at 10, Glasshouse
+- **G3 (webOS 10.3):** with `option.screenSaverTimer` at 10, Debloat-TV
   Home's video background let go 5 s before 10 minutes after the last key
   brought no screen saver in the minute after: the timer had not run while
   the video played. Started from Home at that time instead, the screen saver
@@ -2560,8 +2560,8 @@ list, leaving only oledepl and screenmanager, and with:
 - every other app closed and nothing in `com.webos.media/getActivePipelines`
   or `getForegroundVideoWindow`,
 - screenmanager restarted (`systemctl restart screenmanager`),
-- LG's own Home back in its place and Glasshouse stopped,
-- Glasshouse's ad blocking off and screenmanager restarted after it,
+- LG's own Home back in its place and Debloat-TV stopped,
+- Debloat-TV's ad blocking off and screenmanager restarted after it,
 - settings `general.screenSaverEnabled` written off and on again,
 - oledepl's `setPcScreenSaverResponse` set to `ack: true` (its
   `getPcScreenSaverResponse` had read false).
@@ -2654,7 +2654,7 @@ The webOS 9 entries above describe the home app's CRIU checkpoint. On a CX:
   Home, a separate native app (`appCategory: ["home"]`, window type `home`)
   from `com.webos.app.home`. surfacemanager launches it for a Home press
   (`NL_APP_LAUNCH_BEGIN`, caller `com.webos.surfacemanager`, then `NL_VSC` with
-  `_WEBOS_WINDOW_TYPE_HOME`). With Glasshouse Home in `com.webos.app.home`'s
+  `_WEBOS_WINDOW_TYPE_HOME`). With Debloat-TV Home in `com.webos.app.home`'s
   place, the first press showed LG's Home and only the second the view.
 - Releasing the overlay to open `com.webos.app.home` again restarts sam, and
   about 1 s after the launch `last_input_handler` (mode `last_input`)
@@ -2673,11 +2673,11 @@ The webOS 9 entries above describe the home app's CRIU checkpoint. On a CX:
 
 ## Widevine DRM and ESN with SAM takeover (webOS 5.6.2, CX)
 
-- Restarting `sam.service` (`killall -9 LunaExecutable` and `systemctl kill -s 9 sam.service`) or bind-mounting over `/usr/palm/applications/com.webos.app.home` breaks Widevine DRM and ESN initialization: Widevine and ESN show as "Unknown" in TV Information, and DRM streaming playback fails. Running Glasshouse Home as a standalone app (`com.tvweb.home`) directed by `remotekeys-filter.js` leaves `com.webos.app.home` and sam untouched, keeping Widevine DRM and ESN functional.
+- Restarting `sam.service` (`killall -9 LunaExecutable` and `systemctl kill -s 9 sam.service`) or bind-mounting over `/usr/palm/applications/com.webos.app.home` breaks Widevine DRM and ESN initialization: Widevine and ESN show as "Unknown" in TV Information, and DRM streaming playback fails. Running Debloat-TV Home as a standalone app (`com.tvweb.home`) directed by `remotekeys-filter.js` leaves `com.webos.app.home` and sam untouched, keeping Widevine DRM and ESN functional.
 
 ## Widevine DRM and ESN with the bind mount (webOS 10.3.2, B4)
 
-Reported on an OLED77B46LA, webOS 10.3.2 (33.31.75), Glasshouse 0.146.2, with Glasshouse Home on (#1421).
+Reported on an OLED77B46LA, webOS 10.3.2 (33.31.75), Debloat-TV 0.146.2, with Debloat-TV Home on (#1421).
 
 - With `/var/lib/tvweb/home-takeover` bind-mounted over `/usr/palm/applications/com.webos.app.home`, `com.webos.service.sm/crypto/checkSeStore` with `{"id":["esn","widevine"]}` reported both keys with `isOk: true`, and TV Information showed an ESN and a Widevine ID rather than "UNKNOWN", which it shows for a key that call does not return.
 - With the same mount on 0.143.1, Netflix, Prime Video and the Apple TV app played (#1315).
@@ -2685,9 +2685,9 @@ Reported on an OLED77B46LA, webOS 10.3.2 (33.31.75), Glasshouse 0.146.2, with Gl
 
 ## IPTV after Active Standby (webOS 5.6.2, CX)
 
-Measured on an OLED65CX9LA, Glasshouse 0.143.0, Quick Start+ off. Active Standby, for 8 seconds and for about 3.5 hours, left the server running. The power state went Active Standby to Active, on by `remoteKey`.
+Measured on an OLED65CX9LA, Debloat-TV 0.143.0, Quick Start+ off. Active Standby, for 8 seconds and for about 3.5 hours, left the server running. The power state went Active Standby to Active, on by `remoteKey`.
 
-- Wake put `com.webos.app.livetv` in front (`bootManager`), and Glasshouse opened `com.webos.app.home` over it 4.5 s later. Both windows are `_WEBOS_WINDOW_TYPE_CARD`. Live TV was hidden as Home was shown. The view answered in 1 s, so it was the page that had stayed up.
+- Wake put `com.webos.app.livetv` in front (`bootManager`), and Debloat-TV opened `com.webos.app.home` over it 4.5 s later. Both windows are `_WEBOS_WINDOW_TYPE_CARD`. Live TV was hidden as Home was shown. The view answered in 1 s, so it was the page that had stayed up.
 - An IPTV channel then received an MPEG-TS URL and gave up after 12 s with no picture and no media error (`why=nopicture`, `tries=0`). Further channels did the same, including after the screen saver. Another app on the TV played, and the same stream played on another device at the same time.
 - `killApp` of `com.webos.app.home` and a launch loaded a new page. The next channel started in 1.2 s at 1920×1080. A reboot does the same. Closing the app while it was in front made `last_input_handler` open Live TV.
 
@@ -2719,7 +2719,7 @@ Measured on an OLED65CX9LA, Glasshouse 0.143.0, Quick Start+ off. Active Standby
   permissions, and its luna calls never reach the bus, so a separate app
   cannot stand in for Home.
 
-## Glasshouse Home on webOS 10 (G5, webOS 10.3.1)
+## Debloat-TV Home on webOS 10 (G5, webOS 10.3.1)
 
 - LG's Home's `appinfo.json` declares `"appCategory": ["home"]`. sam answers
   `launchDefaultApp { category: "home" }` with the app that declares it, with
@@ -2741,17 +2741,17 @@ Measured on an OLED65CX9LA, Glasshouse 0.143.0, Quick Start+ off. Active Standby
 ## The first Home press after a reboot (CX, webOS 5.6.2)
 
 Reported on 26 October 2026 from an OLED55CXPUA (firmware 4.64.00), with
-Glasshouse Home on behind `allowExperimentalHome`.
+Debloat-TV Home on behind `allowExperimentalHome`.
 
 - **The view took up to 13 s to answer** the first Home press after a reboot,
   with WebAppMgr running: its page was loading from cold. A 5 s wait for its
-  first heartbeat gave LG's Home the place every time, so Glasshouse Home
+  first heartbeat gave LG's Home the place every time, so Debloat-TV Home
   never opened. With the wait at 20 s it opened.
 
-## Glasshouse Home without the remote after a wake (C5, webOS 11.2.0)
+## Debloat-TV Home without the remote after a wake (C5, webOS 11.2.0)
 
 On an OLED65C5PSA (firmware 43.21.77) with an MR25GA, after every wake from
-standby Glasshouse Home was drawn and kept beating, but arrows, OK and the
+standby Debloat-TV Home was drawn and kept beating, but arrows, OK and the
 pointer did nothing, while `lginput2` logged each press as `NL_BUTTON_CLICK`
 (#1122). It happened after a full restart too. Stuck, surface-manager's
 `getFocusedWindowInfo` named `com.webos.app.home` (`fullscreen`) and
@@ -2763,14 +2763,14 @@ every time. On that TV `preloadmanager/setPreloadPolicy` failed each time it
 was asked.
 
 The same wake on an OLED48C31LA (C3, webOS 11.2.0, firmware 44.00.92) kept the
-remote working with Glasshouse Home left as it was, so the close and open
+remote working with Debloat-TV Home left as it was, so the close and open
 shown as Home going and coming back after each wake was only a cost there.
 LG numbers firmware per model year, so no number tells which TVs need it, and
 the dashboard's Reopen Home after a wake switch skips it.
 
 ## WebAppMgr stopped (G4, webOS 11.2.0)
 
-Seen on 23 October 2026 on an OLED65G4KNA with Glasshouse Home switched on.
+Seen on 23 October 2026 on an OLED65G4KNA with Debloat-TV Home switched on.
 
 - **WebAppMgr can stop for good.** `webapp-mgr.service` (in
   `/etc/systemd/system`, `Type=simple`, `Restart=on-failure`,
@@ -2787,18 +2787,18 @@ Seen on 23 October 2026 on an OLED65G4KNA with Glasshouse Home switched on.
   either: launched by the server and then by a Home press 21 s later, it got
   no window.
 - **sam goes on naming the dead view in front.** With WebAppMgr stopped while
-  the view was in front (under the screen saver), Glasshouse's foreground
+  the view was in front (under the screen saver), Debloat-TV's foreground
   stayed `com.webos.app.home` through later presses, so only the view's
   heartbeat tells whether a press opened it.
 - **`systemctl start webapp-mgr.service` brings it back** without a restart.
 - **The remote's Home reaches `/dev/input` on this TV.** Unlike the C5's
-  MR25GA (above), Glasshouse's reader saw Home go down on the MR24N and
+  MR25GA (above), Debloat-TV's reader saw Home go down on the MR24N and
   held it past its 1.2 s; LG's filter opened the screen magnifier at 2.5 s,
   as on webOS 10.
 
 ## Home's button does not change the foreground app (webOS 4.10.2, 55UM7100PLB)
 
-`supported()` already refuses Glasshouse Home on webOS 4 and nothing here
+`supported()` already refuses Debloat-TV Home on webOS 4 and nothing here
 changes that; this is what was found trying anyway, for whoever looks at
 webOS 4 next.
 
@@ -2841,18 +2841,18 @@ webOS 4 next.
   `core_os_kernel_version` `4.4.84-p.649.grampians.k5lp.1`, `core_os_name`
   `Rockhopper`, `webos_imagename` `starfish-dvb-secured`.
 
-## Glasshouse Home on webOS 4 (webOS 4.4.3, B8)
+## Debloat-TV Home on webOS 4 (webOS 4.4.3, B8)
 
 Tested on an OLED65B8SLC (webOS 4.4.3, firmware 05.50.70) in October 2026.
 
-- **Standalone app rather than takeover:** On webOS 4 LG's launcher is an in-compositor ribbon rendered directly by LSM, triggered by Linux evdev 125 (`Qt.Key_Super_L`). Rather than mounting over an app, Glasshouse Home runs as a standalone web app `com.tvweb.home`.
-- **Compositor key filter:** Directing the remote's Home button to Glasshouse Home sets `glasshouse.remoteKeys.home` in configd. LSM's key filter (`remotekeys-filter.js`) intercepts `Qt.Key_Super_L` and launches `com.tvweb.home`.
+- **Standalone app rather than takeover:** On webOS 4 LG's launcher is an in-compositor ribbon rendered directly by LSM, triggered by Linux evdev 125 (`Qt.Key_Super_L`). Rather than mounting over an app, Debloat-TV Home runs as a standalone web app `com.tvweb.home`.
+- **Compositor key filter:** Directing the remote's Home button to Debloat-TV Home sets `glasshouse.remoteKeys.home` in configd. LSM's key filter (`remotekeys-filter.js`) intercepts `Qt.Key_Super_L` and launches `com.tvweb.home`.
 - **Escaping to LG ribbon:** Escaping to LG's native launcher (via the "LG Home" tile or holding Home) clears `glasshouse.remoteKeys.home` in configd and injects evdev key 125 after a 300 ms delay, and the ribbon opens over `com.tvweb.home`. If key 125 is injected while the filter is active, LSM catches it and relaunches `com.tvweb.home`. The app is not closed from outside: on 22 September 2026, closing the app in front from outside made this B8 relaunch the last input mid-teardown, after which HDMI opened no more until a reboot.
-- **Rearming:** the ribbon opens over the view, so sam's foreground stays `com.tvweb.home` while it is open, and whatever is picked from it, an input included, comes to the front after it. That change rearms the key filter, so the next Home press opens Glasshouse Home.
+- **Rearming:** the ribbon opens over the view, so sam's foreground stays `com.tvweb.home` while it is open, and whatever is picked from it, an input included, comes to the front after it. That change rearms the key filter, so the next Home press opens Debloat-TV Home.
 - **Switching off:** the view closes itself with `window.close()` when its heartbeat answers `enabled: false`, as Back closes it.
 - **Under the screen saver:** it opens over the standalone view without hiding it, so the page went on drawing its drifting wallpaper: the web app manager at 22% and the page at 12%, the screen saver's `qml-runner` at 2% and stuttering. With the page resting while covered (wallpaper hidden and paused), they read 0.7%, 0.3% and 9.2%. With the view in front and idle, the two took about 40% between them.
-- **After a boot:** the remote key filter holds the Home key for 90 s while its `starting` notice is set, until `com.webos.app.home` is Glasshouse Home's web app, which on webOS 4 it never is; Home only showed the notice. The server then took the unanswered press for a stopped WebAppMgr, found no `systemctl` to start it with (webOS 4 runs upstart), and gave LG's ribbon the Home key. The notice is not set on webOS 4, and a press the view does not answer opens it once more before LG's ribbon is used. The boot hook opens the page before the server, which takes about a minute to answer on a B8 (4.4.3): the page's first load failed, it showed "not answering" and asked for LG's ribbon, which came up over it once the server did. On webOS 4 that request is ignored, and the page shows the fault only after a minute without the server.
-- **Which ports are plugged in:** `eim/getAllInputStatus` gives each HDMI port `activate`, `chosen`, `subCount` and `lastUniqueId`, but neither `hdmiPlugIn` nor `connected`, so Glasshouse Home showed all four as Connected with only HDMI 2 in use. The Metrics tab's reading, a CEC device behind the port (`lastUniqueId` other than 255, or `subCount`) or a link on its receiver, is used instead.
+- **After a boot:** the remote key filter holds the Home key for 90 s while its `starting` notice is set, until `com.webos.app.home` is Debloat-TV Home's web app, which on webOS 4 it never is; Home only showed the notice. The server then took the unanswered press for a stopped WebAppMgr, found no `systemctl` to start it with (webOS 4 runs upstart), and gave LG's ribbon the Home key. The notice is not set on webOS 4, and a press the view does not answer opens it once more before LG's ribbon is used. The boot hook opens the page before the server, which takes about a minute to answer on a B8 (4.4.3): the page's first load failed, it showed "not answering" and asked for LG's ribbon, which came up over it once the server did. On webOS 4 that request is ignored, and the page shows the fault only after a minute without the server.
+- **Which ports are plugged in:** `eim/getAllInputStatus` gives each HDMI port `activate`, `chosen`, `subCount` and `lastUniqueId`, but neither `hdmiPlugIn` nor `connected`, so Debloat-TV Home showed all four as Connected with only HDMI 2 in use. The Metrics tab's reading, a CEC device behind the port (`lastUniqueId` other than 255, or `subCount`) or a link on its receiver, is used instead.
 - **Dismissal on Back:** `window.PalmSystem.platformBack()` is a no-op on standalone web apps on webOS 4; `window.close()` cleanly dismisses the app.
 - **Chromium 53 ICU locale:** `Date#toLocaleDateString(undefined, ...)` defaults to Korean (`ko`) in Chromium 53 on webOS 4; passing `'en-US'` explicitly produces English date strings.
 
@@ -2878,7 +2878,7 @@ Measured on 19 October 2026 on an OLED55G56LS, Quick Start+ off.
   logged `homeAutoLaunch(off)`, showed no boot logo and had Live TV in front
   at 14.2 s; nothing launched `com.webos.app.home` until
   `com.webos.service.preloadmanager` preloaded it at 67 s, after the boot hook
-  had mounted Glasshouse Home over it.
+  had mounted Debloat-TV Home over it.
 - **A restart from the menu or `reboot` is `micomPower`.** Not in the list:
   with `homeAutoLaunch` `on`, bootd still put Live TV in front at 14.9 s.
 - **Writing `homeAutoLaunch`** through the settings service turns
@@ -2897,7 +2897,7 @@ Measured on 19 October 2026 on an OLED55G56LS, Quick Start+ off.
 - **With Quick Start+ on**, a `powerOff` went to Suspend 5 s after Active
   Standby (`PowerOffReason` `oslbSaving`). Woken by the remote from Suspend,
   uptime carried on and the mount was still in place; bootd logged
-  `homeAutoLaunch(on)`, launched `com.webos.app.home`, and Glasshouse Home
+  `homeAutoLaunch(on)`, launched `com.webos.app.home`, and Debloat-TV Home
   was in front 0.76 s later.
 
 ## What the TV opens as it starts (G3, webOS 9.2.2)
@@ -2906,7 +2906,7 @@ Measured on 19 October 2026 on an OLED55G36LA.
 
 - **With Quick Start+ on, a wake runs bootd too.** Woken by the remote from
   Suspend, it logged `homeAutoLaunch(on)` and launched `com.webos.app.home`
-  with `{"boot": true}`: Glasshouse Home, still mounted, in front 1.3 s later.
+  with `{"boot": true}`: Debloat-TV Home, still mounted, in front 1.3 s later.
   With auto launch `off`, bootd put the last input (HDMI 4) in front instead.
 - **Wake-on-LAN is `wakeOnLan`,** and bootd stayed on HDMI 4 with auto launch
   `on`.
@@ -2924,7 +2924,7 @@ Measured on 19 October 2026 on an OLED55G36LA.
   Standby, wakes it as the remote does: tvpower and bootd log `remoteKey`.
 - **Writing `homeAutoLaunch`** left `checkHomeAutoLaunchValue` at `default`,
   unlike the G5.
-- **With Glasshouse Home first, the boot hook** started 30 s in and had it in
+- **With Debloat-TV Home first, the boot hook** started 30 s in and had it in
   place at 34 to 39 s, the screen saver mount after it.
 
 ## What the TV opens as it starts (C4, webOS 10.3.1)
@@ -2941,7 +2941,7 @@ Quick Start+ on, Always Ready on, `homeAutoLaunch` `on`
   `'com.webos.app.hdmi3' is foreground` at 15 s, and launched no
   `com.webos.app.home`. Woken after 8 s in Active Standby, it logged
   `auto_home_launch(on) homeAutoLaunch(on)` and again launched only HDMI 3.
-- **The boot hook** started about 41 s into the cold start and had Glasshouse
+- **The boot hook** started about 41 s into the cold start and had Debloat-TV
   Home in place 3 s later.
 - **Switched on by Always Ready** the power-on reason is `alwaysOn`, which is
   not in `fullHomeBootingPowerOnReasons`.
@@ -2954,15 +2954,15 @@ Measured on 26 October 2026 on a 50QNED72B6B (43.11.85), Quick Start+ off.
   foreground`), with `general.homeAutoLaunch` `off` and the power-on reason
   `remoteKey`.
 - **The boot hook ran 41 s in**, after `rest-boot-done` at 39.6 s, and had
-  Glasshouse Home mounted 4 to 9 s later.
+  Debloat-TV Home mounted 4 to 9 s later.
 - **LG's Home's id is reported in front once the hook has stopped it.** At
   44 s, while the hook had sam reread the mounted app, bootd logged `'com.webos.app.home'
   is foreground`, and `getForegroundAppInfo` gave `com.webos.app.home`, with
   Live TV still on screen and nothing of Home drawn. A check that the input
   bootd started on is still in front then opens nothing. Launching
-  `com.webos.app.home` from there brought Glasshouse Home to the front.
+  `com.webos.app.home` from there brought Debloat-TV Home to the front.
 - **With Quick Start+ on**, a wake by the remote from Active Standby or
-  Suspend had Glasshouse Home in front with no Live TV before it.
+  Suspend had Debloat-TV Home in front with no Live TV before it.
 
 ## What the TV opens after Wake-on-LAN (G3, webOS 10.3.0)
 
@@ -3160,7 +3160,7 @@ name.
 
 ## Stale hosts copies across clock sync (C4, webOS 10.3.1)
 
-On 12 November 2026, an OLED65C43LA running Glasshouse 0.143.1 with Everything
+On 12 November 2026, an OLED65C43LA running Debloat-TV 0.143.1 with Everything
 enabled held a correct 9,799-byte `/etc/hosts`. `getent hosts` answered `::`
 for `de.nextlgsdp.com`, `eic.tv.wiselg.com` and `ngfts.tv.wiselg.com`.
 Chromecast's running jail held an 8,104-byte ordinary copy, byte-for-byte the
@@ -3282,10 +3282,10 @@ all WiseLG subdomains has been established.
 [Life's Good Without Spying's domain lists at `0057ce44`](https://github.com/lewisdoesstuff/lifesgoodwithoutspying/tree/0057ce44d5b4494ad85cf5975d599c58d5f25871/app/init/blocklist.d)
 identify additional SmartAd, ACR, APM, Home, ThinQ, SDP and LG Channels endpoints.
 This is upstream classification and reported resolution testing, not a capture
-establishing the payloads or users of every name on a Glasshouse test TV. The
+establishing the payloads or users of every name on a Debloat-TV test TV. The
 upstream [MIT notice](../licenses/lifesgoodwithoutspying-MIT.txt) is retained.
 
-Glasshouse adds SmartAd's country family, regional ad/video-ad and second beacon
+Debloat-TV adds SmartAd's country family, regional ad/video-ad and second beacon
 families, the legacy `lgad.cjpowercast.com`, Alphonso's `ad-inserter` and
 `config-overlay-ads`, `lgads.tv`, `tracking.lgtvsdp.com` and dedicated APM names
 to Ads & telemetry. Home configuration/recommendations, additional ThinQ
@@ -3303,7 +3303,7 @@ Firmware-update names remain under the existing separate update-block switch.
 
 The SDP list documents `af`, `as`, `la`, `me`, `na` and `eu7` macro-region names
 and these `country7` names: `au`, `br`, `cn`, `hk`, `id`, `il`, `jp`, `kr`, `my`,
-`sg`, `tw`, `us`, `vn` and `za`. Glasshouse includes only the saved country's
+`sg`, `tw`, `us`, `vn` and `za`. Debloat-TV includes only the saved country's
 documented variant, or applicable fallback countries before it is known.
 It does not infer a variant for every country: no `de7` or `gb7` is listed.
 Those names and the exact `ruc.tv.wiselg.com` also remain reachable until the
@@ -3313,7 +3313,7 @@ SDP delay, this gate requires valid time.
 The C4 owner subsequently reported testing the expanded coverage with no
 functional problems observed so far. Domains and the LAN-wide scan still
 appeared in Pi-hole during boot; no further queries were observed after
-Glasshouse was fully started during that test. This does not identify the
+Debloat-TV was fully started during that test. This does not identify the
 requesting processes or establish the behavior of other TVs and webOS versions.
 
 ## Report and store log hosts (C4, webOS 10.3.1)
@@ -3358,7 +3358,7 @@ requesting processes or establish the behavior of other TVs and webOS versions.
   was still running 5 minutes 20 seconds later: no CPU time, 3.5 MB, 8 sockets,
   no `/tmp/acr.xml`. A SIGTERM ended it, and nothing started it again within
   30 s. So a status query undoes what switching Live Plus off achieves until
-  the next reboot; Glasshouse's Privacy panel asks it only while it runs.
+  the next reboot; Debloat-TV's Privacy panel asks it only while it runs.
 - **Started that way, it collects nothing.** With Live Plus and
   `acrOnAllowed` off, an `acr2` started by `getACRSolutionStatus` was watched
   for 2 minutes: no CPU time, 5 threads throughout, `libvtcapture` mapped and
@@ -3403,8 +3403,8 @@ others start whatever the consents say, and sit idle:
 None had a network socket open. None of their start activities names a
 consent, so there is no consent to switch off that stops them; what keeps
 `uploadd`, `rdxd`, `nudge`, `contentminer` and `remotelogger` stopped is
-Glasshouse's background services switch, which masks their units.
-Glasshouse calls only `admanager` (the advertising ID, its reset and cookies)
+Debloat-TV's background services switch, which masks their units.
+Debloat-TV calls only `admanager` (the advertising ID, its reset and cookies)
 and `voiceinput.sound` (the microphone switch), and asks either only while
 it runs.
 
@@ -3441,21 +3441,21 @@ after the server was updated, until the TV restarted: it came back without the
 `/api/caps` reports a server version other than the one it loaded with.
 
 
-## Installing Glasshouse's own package (G3, webOS 9.2.2)
+## Installing Debloat-TV's own package (G3, webOS 9.2.2)
 
 - `appInstallService/dev/install` with `ipkUrl` set to a local `.ipk` of
-  `io.github.rorygallagher2024.lg-webos-dashboard` replaced the app in about
+  `io.github.edocsil90.debloat-tv` replaced the app in about
   1.5 s, with the server, run from `/var/lib/tvweb`, left running. The package
   has no services, so nothing lost root.
 - The app was open at the time and the install closed it; the TV went back to
   Home.
 - Network-input key codes (`networkinput/test/sendKeyCode`) did not reach the
-  Glasshouse app's page; key events written to the remote's input device
+  Debloat-TV app's page; key events written to the remote's input device
   (`LGE RCU`) did.
 
-## Glasshouse Home's first load after a cold start (C2, webOS 9.2.2)
+## Debloat-TV Home's first load after a cold start (C2, webOS 9.2.2)
 
-Opened as the boot hook opens it, 30 s after a reboot, Glasshouse Home's page
+Opened as the boot hook opens it, 30 s after a reboot, Debloat-TV Home's page
 waited for the server, which answered at 41 s, and the view's first heartbeat
 came at 50 s: about 9 s from the server answering to the view drawn. The
 first Home press after a reboot took up to 13 s on a CX (webOS 5.6.2), so a
@@ -3573,8 +3573,8 @@ Uptime in seconds from LG's `NL_APP_LAUNCH_BEGIN` and `NL_VSC` lines in
 | Server listening, without it (#1171) | 43 | 29 |
 
 On webOS 4 the Home key opens the view before webosbrew runs the hook, and the
-view only shows the Glasshouse mark until the server answers. webosbrew's own
-start-up script decides when the hook runs; Glasshouse cannot move it.
+view only shows the Debloat-TV mark until the server answers. webosbrew's own
+start-up script decides when the hook runs; Debloat-TV cannot move it.
 
 Once the server answered, the view's first catalogue took 7.9 s on the B8
 and 6.6 s on the C2, against 0.75 s and 0.35 s on later requests. Every
@@ -3649,7 +3649,7 @@ with that wait. execFile reports such a child with `err.signal` set and
 `err.killed` false, which tells it apart from one killed by its own timeout.
 The debugger rule in `devtools.js` tries an aborted call once more.
 
-Issue [#1248](https://github.com/rorygallagher2024/glasshouse/issues/1248)
+Issue [#1248](https://github.com/Edocsil90/Debloat-TV/issues/1248)
 shows the same assertion on an OLED65CX9LA, from the curl or wget the
 Internet TV worker starts: the worker itself goes on and reports the failed
 download. A job's later downloads start from the previous one's exit
@@ -3690,7 +3690,7 @@ the service subscribed, the same change logged `Convert HDMI port index :
 Bitstream EDID changed from checksum `(48,ba)` to `(48,2b)`; PCM stayed
 `(48,8e)`.
 
-With Glasshouse Home's boot hook restarting sam (webOS 5 and 6), an Apple TV
+With Debloat-TV Home's boot hook restarting sam (webOS 5 and 6), an Apple TV
 on HDMI 1 sent only PCM all day, which the TV passed on as PCM to an eARC
 soundbar (`KHAL_AUDIO_SNDOUT_eARC_OutputType ... codec_type 1`). After
 `systemctl restart extinput-integration` it sent MAT (`StartDecoding ADEC1
@@ -3710,8 +3710,8 @@ re-wrote that input's EDID and hot-plugged it, and the app stayed in front.
 - On a B8 (webOS 4.4.3), 773 written to the remote's input device
   (`LGE RCU`, `event1`) reaches a reader of that device but opens nothing in
   the compositor; 125 written there opens LG's ribbon.
-- Read from the remote, a press opens Glasshouse Home about a second after
-  LG's ribbon, which shows each time, Glasshouse Home open or not; its tiles
+- Read from the remote, a press opens Debloat-TV Home about a second after
+  LG's ribbon, which shows each time, Debloat-TV Home open or not; its tiles
   were up 3.3 s after the ribbon (0.142.0, #1222).
 - `surface-manager` holds `/dev/input/event0` to `event8` open, and
   `/dev/uinput` for writing. The input devices are `CHECK INPUT` (`event0`),
@@ -3728,7 +3728,7 @@ re-wrote that input's EDID and hot-plugged it, and the app stayed in front.
 ## A web app as the screen saver (OLED65C5PUA, webOS 10.3.1)
 
 Measured on 5 November 2026, with LG's screen saver app's folder bind-mounted
-over by Glasshouse's staged copy, its `appinfo.json` changed from `type: qml`
+over by Debloat-TV's staged copy, its `appinfo.json` changed from `type: qml`
 to `type: web` and `main` to `web/index.html`, `defaultWindowType:
 screenSaver` kept.
 
@@ -3764,7 +3764,7 @@ screenSaver` kept.
 - **Rereading the app under a showing screen saver breaks tvpower.** A
   block and release of `com.webos.app.screensaver` while one was on screen
   killed it (`Screen Saver` to `Active` at once), and a `turnOnScreenSaver`
-  about 3 s later, from the Back, close and request Glasshouse then made,
+  about 3 s later, from the Back, close and request Debloat-TV then made,
   launched the new one, whose window showed for under half a second. tvpower
   then read `Active` with `processing: "Screen Saver Ready"` and answered
   every `turnOnScreenSaver` with `Invalid State change Request` and
@@ -3790,7 +3790,7 @@ HDMI 3 in front.
 - Without `"noSplashOnLaunch": true` and `"spinnerOnLaunch": false`, sam shows
   its grey splash with a spinner over the picture until the page draws.
 - A page that goes on to another with `location.replace` (the
-  `http://localhost` page Glasshouse serves, as Glasshouse Home's app does)
+  `http://localhost` page Debloat-TV serves, as Debloat-TV Home's app does)
   was suspended after that load (`handleLoadFinished; m_suspendAtLoad : true`),
   and its window was mapped 4.1 s later. The app's own page was mapped 0.3 to
   0.4 s after it loaded, with its first frame: one that drew nothing until its
@@ -3813,7 +3813,7 @@ HDMI 3 in front.
   a `"preload": "full"` launch emits no `webOSRelaunch`. On the same B8, a single
   relaunch with `params` dispatches duplicate `webOSRelaunch` events 1–19 ms
   apart, each carrying `ev.detail` populated from `params`.
-- Launching a card window already on screen, as Glasshouse Home is, redraws
+- Launching a card window already on screen, as Debloat-TV Home is, redraws
   it, which shows as a flash on each press.
 - In the compositor's key filters, `global.isForegroundApp(id)` is true for
   the overlay while it is up, and `global.sendKeyToFocusWindow(Qt.Key_Right,
@@ -3822,7 +3822,7 @@ HDMI 3 in front.
   `com.webos.app.quickinputpicker` through `systemUIManager/launch`; the IR
   remote (`LGE RCU`) sends it as key code 241.
 - From the app's `file://` page, a GET to `http://localhost:8080` reads its
-  answer; Glasshouse's POSTs refuse it on its `Origin` (`null`).
+  answer; Debloat-TV's POSTs refuse it on its `Origin` (`null`).
   `PalmServiceBridge` calls `applicationManager/launch` for
   `com.webos.app.hdmiN` with the app's default trust level.
 - `applicationManager/running` with `"subscribe": true` answers at once and
@@ -3867,7 +3867,7 @@ channel recorded by curl to a USB stick and served from the TV to a page in
 - A process started over SSH died when the session closed unless started
   with `setsid nohup ... </dev/null &`.
 
-In Glasshouse Home on the same TV, the Magic Remote's (MR20) Pause and Play
+In Debloat-TV Home on the same TV, the Magic Remote's (MR20) Pause and Play
 reached the page and paused and resumed a channel played from the
 recording; the page takes 19 as Pause and 415 as Play, and which code each
 key sent was not logged. The MR20 has no Stop key.
@@ -3895,7 +3895,7 @@ present, falling back to HDMI 2.
 
 Read on 11 November 2026 on an OLED77C3RLA, firmware 43.21.71.
 `com.webos.service.networkinput/getPointerInputSocket`, called from the
-Glasshouse server, returned `/tmp/netinput.pointer.sock`. Its interface declares
+Debloat-TV server, returned `/tmp/netinput.pointer.sock`. Its interface declares
 `LENGTH_PREFIX_32`; `InputSocketConnection::handleData` in the 32-bit ARM
 `network-input-service` reads a four-byte big-endian payload length, rejects a
 payload over 4096 bytes, then hands the bytes to the text-command parser. A move
@@ -3946,7 +3946,7 @@ Reported in #1359 from a 55NANO756PR (webOS 6.5.3, firmware `03.53.46`) with a
 Processes started by the Homebrew Channel's start-up (`/var/lib/webosbrew/startup.sh`
 and the hooks it runs) inherit the systemd cgroup of the LG service that ran it.
 On a 50NANO756PR (webOS 6, #1355) that was `webapp-mgr.service`, holding the
-Glasshouse server, dropbear and telnetd; changing some settings, background
+Debloat-TV server, dropbear and telnetd; changing some settings, background
 services and Promotions & tips among them, restarted it, which killed all three
 until the TV was unplugged. On a C2 (webOS 9.2.2) they are in
 `ls-hubd.service`, the Luna hub. `systemd-run --scope` (systemd 250 on the C2)
@@ -4004,7 +4004,7 @@ and Apple Home, which holds its settings.
 
 `com.webos.app.miracast` ("Screen Share", a web app, `visible: false`) is
 LG's Miracast receiver. Launched on its own it came to the front and closed
-itself within 3 s, as owners saw from Glasshouse's tiles on a CX (webOS 5.6.2,
+itself within 3 s, as owners saw from Debloat-TV's tiles on a CX (webOS 5.6.2,
 #1500) and a C5 (webOS 10.3.1, #1502): its script closes the window when no
 connection comes. LG's Home Hub (`com.webos.app.homeconnect`) does not launch
 it either; its Screen Share entry is its own mobile guide panel, which a
@@ -4025,7 +4025,7 @@ There is no `hdmiPlugIn` and no `subList` for them.
 LG's settings screen offers no way to change Quick Access key 9, which opens
 Quick Help: `magicNum9` holds `{ "override": true, "id":
 "com.webos.app.self-diagnosis", "params": { "from": "magicNum" } }`. Once
-written empty, as Glasshouse's None does, nothing offered puts it back (#1539).
+written empty, as Debloat-TV's None does, nothing offered puts it back (#1539).
 `settingsservice/resetSystemSettings` with `{ "category": "option", "keys":
 ["magicNum9"] }` does: the key read back as that same value at once.
 
@@ -4041,7 +4041,7 @@ one that is not running fails at once. The C2 has neither file. On the C2 the
 hub starts `/usr/sbin/accountmanager` on demand, and with a program that exits
 at once mounted over it, the same call was still waiting after 90 s.
 
-## LG Guide covering Glasshouse Home (C3, webOS 10.2.2)
+## LG Guide covering Debloat-TV Home (C3, webOS 10.2.2)
 
 On 16 November 2026, LG's broadcast Guide was visible while
 `applicationManager/getForegroundAppInfo` still named `com.webos.app.home`,
@@ -4051,7 +4051,7 @@ with category `home`. `surfacemanager/getForegroundWindowInfo` listed Home as
 `_WEBOS_WINDOW_TYPE_VOLUME`. `getFocusedWindowInfo` named `livemenu`, with
 `type: overlaySurface`.
 
-That evening's Glasshouse log recorded three “view not answering” recoveries
+That evening's Debloat-TV log recorded three “view not answering” recoveries
 which gave LG's Home its place. Checking only for a different foreground card
 does not recognise this Guide state. Recovery checks match a focused overlay
 to the foreground window list and keep checking after it closes; an unfocused
@@ -4098,7 +4098,7 @@ Measured on 22 November 2026 on an OLED65B8SLC (`05.50.70`) while Spotify (`spot
 
 On an OLED48C56LB (webOS 10.3.0, firmware 33.30.80), `appLaunch.js` and
 `systemUi.js` name `WebOS.Key_webOS_ChannelUp` and `WebOS.Key_webOS_ChannelDown`,
-so Glasshouse offers the channel keys on webOS 10 and below: a key that is set is
+so Debloat-TV offers the channel keys on webOS 10 and below: a key that is set is
 accepted by the filter, so LG's channel change no longer happens for it. On webOS
 11 the filters no longer carry them (see the OLED48C54LA section above); they are
 offered through `lib/guidepatch` instead.
@@ -4106,7 +4106,7 @@ offered through `lib/guidepatch` instead.
 On a B8 (OLED65B8SLC, webOS 4.4.3), no filter names a channel key (only
 `Key_webOS_ChannelDash`), but the WebOS module
 `/usr/lib/qt5/qml/WebOS/Global/libwebosglobalplugin.so` defines
-`Key_webOS_ChannelUp` and `Key_webOS_ChannelDown`, so Glasshouse's own filter
+`Key_webOS_ChannelUp` and `Key_webOS_ChannelDown`, so Debloat-TV's own filter
 can name them. With CH+ set to open the browser, a CH+ press written to the
 remote's input device (`LGE RCU`, event1) brought the browser to the front over
 HDMI 2; set back to As LG has it, the same press left HDMI 2 in front.

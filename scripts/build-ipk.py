@@ -33,11 +33,11 @@ SERVER = os.path.join(ROOT, 'server')
 HBC = os.path.join(ROOT, 'hbc')
 DIST = os.path.join(ROOT, 'dist')
 
-APP_ID = 'io.github.rorygallagher2024.lg-webos-dashboard'
-TITLE = 'Glasshouse'
+APP_ID = 'io.github.edocsil90.debloat-tv'
+TITLE = 'Debloat-TV'
 DESCRIPTION = 'Own the glass. Dashboard, privacy controls and Home Assistant bridge for rooted LG TVs'
-REPO = 'https://github.com/rorygallagher2024/glasshouse'
-ICON_URI = ('https://raw.githubusercontent.com/rorygallagher2024/glasshouse/'
+REPO = 'https://github.com/Edocsil90/Debloat-TV'
+ICON_URI = ('https://raw.githubusercontent.com/Edocsil90/Debloat-TV/'
             'main/server/assets/dashboard-app/assets/icon130.png')
 
 EXECUTABLE = re.compile(r'(\.sh$|/tvwebctl$|^tvwebctl$)')
@@ -97,7 +97,7 @@ def stage(app, ver):
     """Lay out the app directory ares-package is given."""
     icons = os.path.join(SERVER, 'assets', 'dashboard-app', 'assets')
     appinfo = {
-        'id': APP_ID, 'version': ver, 'vendor': 'lg-webos-dashboard', 'type': 'web',
+        'id': APP_ID, 'version': ver, 'vendor': 'Edocsil90', 'type': 'web',
         'main': 'index.html', 'title': TITLE, 'appDescription': DESCRIPTION,
         'icon': 'icon80.png', 'largeIcon': 'icon130.png',
         'splashBackground': 'splash.png', 'spinnerOnLaunch': False,

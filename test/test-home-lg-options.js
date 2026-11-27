@@ -1,8 +1,8 @@
 /**
  * test/test-home-lg-options.js - the Home tab is offered for LG's Home's own
  * options (its layout, system apps hidden from it, and Open Home at power-on)
- * on a TV without Glasshouse Home (lib/compat given a limit it is under), and ?with=lghome
- * carries them. Under Glasshouse Home, hiding system apps is left out.
+ * on a TV without Debloat-TV Home (lib/compat given a limit it is under), and ?with=lghome
+ * carries them. Under Debloat-TV Home, hiding system apps is left out.
  *
  * Strict ES5: runs on node 0.12.
  */
@@ -20,7 +20,7 @@ var dir = path.join(os.tmpdir(), 'home-lg-options-' + process.pid);
 fs.mkdirSync(dir);
 // The TV has LG's Open Home at power-on only where powerOn is set.
 var powerOn = false;
-// No version is known not to run Glasshouse Home: one is made so here.
+// No version is known not to run Debloat-TV Home: one is made so here.
 var compat = require('../server/lib/compat');
 compat.FEATURES.home.from = 3;
 compat.FEATURES.home.tooOld = function () { return 'needs webOS 3'; };
@@ -39,7 +39,7 @@ var apps = {
       systemTiles: [{ id: 'com.webos.app.music', title: 'Music', hidden: true }] });
   }
 };
-// webOS 4.4 has no layout Glasshouse can change.
+// webOS 4.4 has no layout Debloat-TV can change.
 var homeScreen = { supported: function () { return false; }, getHomeScreen: function (cb) { cb(null); } };
 routes.init({ config: { allowControl: true }, home: home, apps: apps, homeScreen: homeScreen,
   fromHomebrewChannel: function () { return false; } });
@@ -67,7 +67,7 @@ function post(url, body, cb) {
 server.listen(0, '127.0.0.1', function () {
   port = server.address().port;
   get('/api/home', function (st) {
-    assert.strictEqual(st.supported.ok, false, 'no Glasshouse Home where lib/compat refuses it');
+    assert.strictEqual(st.supported.ok, false, 'no Debloat-TV Home where lib/compat refuses it');
     assert.strictEqual(st.available, true, 'the tab is there for LG\'s Home\'s options');
     assert.strictEqual(st.lgHomeAvailable, true);
     assert.strictEqual(st.lgHome, undefined, 'the options themselves only when asked for');
@@ -75,7 +75,7 @@ server.listen(0, '127.0.0.1', function () {
       assert.deepEqual(st2.lgHome.systemTiles.map(function (x) { return x.id; }), ['com.webos.app.music']);
       assert.strictEqual(st2.lgHome.tileHidingEnabled, true);
       assert.strictEqual(st2.lgHome.homeScreen, null);
-      console.log('  ✓ a TV without Glasshouse Home has the Home tab for hiding system apps');
+      console.log('  ✓ a TV without Debloat-TV Home has the Home tab for hiding system apps');
       tileHiding = false;
       get('/api/home', function (st3) {
         assert.strictEqual(st3.available, false, 'nothing to show: no tab');
@@ -88,12 +88,12 @@ server.listen(0, '127.0.0.1', function () {
           tileHiding = true;
           fs.writeFileSync(path.join(dir, 'home.json'), JSON.stringify({ enabled: true }));
           get('/api/home?with=lghome', function (st5) {
-            assert.strictEqual(st5.lgHome.tileHidingAvailable, false, 'Glasshouse Home hides apps itself');
+            assert.strictEqual(st5.lgHome.tileHidingAvailable, false, 'Debloat-TV Home hides apps itself');
             assert.deepEqual(st5.lgHome.systemTiles, []);
             post('/api/apps/tile-hiding', { enabled: true }, function (code, r) {
               assert.strictEqual(code, 400);
-              assert.ok(/Glasshouse Home/.test(r.error), r.error);
-              console.log('  ✓ under Glasshouse Home tile hiding is neither shown nor switched on');
+              assert.ok(/Debloat-TV Home/.test(r.error), r.error);
+              console.log('  ✓ under Debloat-TV Home tile hiding is neither shown nor switched on');
               server.close();
               console.log('ALL test-home-lg-options.js assertions passed!');
               process.exit(0);

@@ -1,12 +1,12 @@
 /*
- * home-kit.js - what Glasshouse adds to a custom launcher's start page
+ * home-kit.js - what Debloat-TV adds to a custom launcher's start page
  *
  * The heartbeat: every 5 s the page tells the server it is up. A launcher
  * that stops sending it, or never loads, gives LG's Home its place back, as
- * Glasshouse Home's own view does. The reply also says when another launcher
+ * Debloat-TV Home's own view does. The reply also says when another launcher
  * has been chosen or uploaded, and the page reloads into it.
  *
- * window.Glasshouse, for the launcher's own script. Its calls are the ones
+ * window.DebloatTV, for the launcher's own script. Its calls are the ones
  * docs/development/WRITING-LAUNCHERS.md describes, and stay as they are
  * across releases; the server's own routes behind them may not.
  *
@@ -15,7 +15,7 @@
 (function () {
   var BEAT_MS = 5000;
   // webOS 4: two minutes behind another app, the page closes itself to give
-  // its memory back, as Glasshouse Home's view does; Home opens it afresh.
+  // its memory back, as Debloat-TV Home's view does; Home opens it afresh.
   var CLOSE_BEHIND_MS = 120000;
   var launcher = null;
   var build = null;
@@ -36,7 +36,7 @@
       if (x.status >= 200 && x.status < 300 && r && r.ok !== false) return cb(null, r);
       cb(new Error((r && r.error) || 'HTTP ' + x.status), r);
     };
-    x.onerror = x.ontimeout = function () { cb(new Error('Glasshouse is not answering')); };
+    x.onerror = x.ontimeout = function () { cb(new Error('Debloat-TV is not answering')); };
     x.send(body ? JSON.stringify(body) : null);
   }
 
@@ -70,7 +70,7 @@
       else if ((r.launcher || '') !== launcher) {
         return location.replace(r.launcher ? '/home/launcher/' : '/assets/home.html');
       }
-      // A new release of Glasshouse: loaded again, so this script is the release's own.
+      // A new release of Debloat-TV: loaded again, so this script is the release's own.
       if (build === null) build = r.build || '';
       else if (r.build && r.build !== build) return location.reload();
       if (r.standalone && r.enabled === false) return window.close();
@@ -89,7 +89,7 @@
 
   var KINDS = { app: 'app', input: 'dev', channel: 'ch' };
 
-  /** @type {any} */ (window).Glasshouse = {
+  /** @type {any} */ (window).DebloatTV = {
     version: 2,
 
     /*
@@ -175,7 +175,7 @@
     onHome: function (fn) { if (typeof fn === 'function') document.addEventListener('webOSRelaunch', function () { fn(); }); },
 
     /*
-     * Values kept by Glasshouse for this launcher, which survive a power-on
+     * Values kept by Debloat-TV for this launcher, which survive a power-on
      * where the page's own localStorage and IndexedDB may not (#1427). Up to
      * 256 KB of JSON in all. get(key, cb) answers cb(err, value), undefined
      * where nothing is kept; set(key, value, cb) keeps a JSON value, null

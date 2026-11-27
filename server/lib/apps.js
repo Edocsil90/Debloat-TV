@@ -70,9 +70,9 @@ var PROTECTED_APP_IDS = {
   'com.webos.app.browser': true
 };
 
-// System shells, inputs, overlays, screensavers and Glasshouse's own apps that
+// System shells, inputs, overlays, screensavers and Debloat-TV's own apps that
 // stay out of the "Apps in memory" list and cannot be closed from here.
-var RUNNING_INTERNAL = /^(com\.webos\.app\.(home|fullhome|livetv|livemenu|hdmi\d*|externalinput(\..+)?|usbc\d*|miracast(-overlay)?|voice|container|inputcommon|screensaver|firstuse|eula|webapphost|notificationcenter|starfish_flutter_systemui|factorywin|quicksettings|quickinputpicker|volume|systemmusic)|container|inputcommon|firstuse|eula|webapphost|airplay|com\.tvweb\.(home|homebar|inputbar|dashboard)|io\.github\.rorygallagher2024\.lg-webos-dashboard)$/;
+var RUNNING_INTERNAL = /^(com\.webos\.app\.(home|fullhome|livetv|livemenu|hdmi\d*|externalinput(\..+)?|usbc\d*|miracast(-overlay)?|voice|container|inputcommon|screensaver|firstuse|eula|webapphost|notificationcenter|starfish_flutter_systemui|factorywin|quicksettings|quickinputpicker|volume|systemmusic)|container|inputcommon|firstuse|eula|webapphost|airplay|com\.tvweb\.(home|homebar|inputbar|dashboard)|io\.github\.edocsil90\.debloat-tv)$/;
 var CLOSE_POLLS = 10;
 var CLOSE_WAIT_MS = 200;
 var procRoot = '/proc';
@@ -342,8 +342,8 @@ function setTileHidingEnabled(enabled, cb) {
 }
 
 /*
- * Tile hiding handed to Glasshouse Home, which hides apps itself: hide(ids)
- * puts the apps it hid on Glasshouse Home's hidden list, and it is switched
+ * Tile hiding handed to Debloat-TV Home, which hides apps itself: hide(ids)
+ * puts the apps it hid on Debloat-TV Home's hidden list, and it is switched
  * off. sam is asked to read the apps again but never restarted for it, as
  * this runs at server start; where it does not reread, they show on LG's Home
  * again from the next cold boot. The list is kept for switching it on again.
@@ -357,7 +357,7 @@ function handOverToHome(hide, cb) {
   var i = 0;
   (function next() {
     if (i < ids.length) return unmountAllForApp(ids[i++], next);
-    console.log('apps: tile hiding handed to Glasshouse Home (' + ids.length + ' hidden there)');
+    console.log('apps: tile hiding handed to Debloat-TV Home (' + ids.length + ' hidden there)');
     if (!lunaFn || !ids.length) return cb(true);
     rescanApps(visibleAs(ids, true), function (reread) {
       if (!reread) console.log('apps: sam did not read the apps again; they show on LG\'s Home from the next cold boot');
@@ -548,7 +548,7 @@ function rescanApps(expect, cb) {
  * each app (webOS 10 and 11), the configd nudge (webOS 7 and 9), or, where it
  * has neither (webOS 4 to 6), a restart. A restart is kept for tile hiding
  * there because it is the only way, and owners using LG's launcher hide tiles
- * with it; Glasshouse Home and the newer TVs never restart sam (#366, #1315).
+ * with it; Debloat-TV Home and the newer TVs never restart sam (#366, #1315).
  */
 function rescanMethod(cb) {
   if (samrescan.canRereadApp()) return cb('reread');
@@ -1461,7 +1461,7 @@ function uninstallApp(appId, cb) {
  * redeploy or a change of "port" leaves that line out of step with the server;
  * rewriting it at every start puts it right in all three cases.
  */
-var LAUNCHER_APP_IDS = ['com.tvweb.dashboard', 'io.github.rorygallagher2024.lg-webos-dashboard'];
+var LAUNCHER_APP_IDS = ['com.tvweb.dashboard', 'io.github.edocsil90.debloat-tv'];
 var LAUNCHER_APP_ROOT = '/media/developer/apps/usr/palm/applications';
 var LAUNCHER_PORT_LINE = /(var PORT = )\d+(;\s*\/\/ tvweb:port)/;
 

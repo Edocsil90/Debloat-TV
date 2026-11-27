@@ -9,6 +9,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Reads the repository and nothing else.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest

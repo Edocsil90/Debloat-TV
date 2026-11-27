@@ -70,7 +70,7 @@ native switch readback. The lower HDMI driver buffer and the `TrueHD` family
 name do not describe that switch's current source-facing EDID. A failed native
 read remains unknown.
 
-A C9 owner with a player that decodes DTS-HD to PCM, such as a Panasonic UB820, may get only stereo PCM where the receiver can take 5.1. elforeign's separate [C9 HAWK2 audio helper](https://github.com/elforeign/c9-hawk2-audio-helper) changes what HDMI 1 tells the player so it sends 5.1. It is experimental, firmware-specific and not part of Glasshouse: read its README, and back up the TV's calibration first.
+A C9 owner with a player that decodes DTS-HD to PCM, such as a Panasonic UB820, may get only stereo PCM where the receiver can take 5.1. elforeign's separate [C9 HAWK2 audio helper](https://github.com/elforeign/c9-hawk2-audio-helper) changes what HDMI 1 tells the player so it sends 5.1. It is experimental, firmware-specific and not part of Debloat-TV: read its README, and back up the TV's calibration first.
 
 **HDMI channel information**, where available on HAWK2, shows the source's
 Audio InfoFrame channel count and an explicitly reported sample rate. An
@@ -91,11 +91,11 @@ Controls a separately installed
 [lg-g5-dts helper](https://github.com/dakenf/lg-g5-dts/tree/ac5f3e3e1d7f034ad1f35c43ae7c722aeae798ae).
 It is offered only for the pinned prebuilt package on an OLED77G5RLA with
 firmware 33.30.80 and kernel `5.4.268-329.ptl4tv.5`, forwarding HDMI 3 over
-eARC. Before enabling it, Glasshouse checks the model, firmware, kernel, the
+eARC. Before enabling it, Debloat-TV checks the model, firmware, kernel, the
 helper's manifest, runtime files and boot hook, that the output is HDMI ARC
 with Pass Through, and that the receiver advertises DTS and DTS-HD. The helper
 handles both; a receiver with DTS alone needs a separately qualified helper.
-Other TVs and builds are refused. Glasshouse does not download or install the
+Other TVs and builds are refused. Debloat-TV does not download or install the
 helper.
 
 Enabled and active are separate states: the switch shows whether the helper is
@@ -140,7 +140,7 @@ separately.
 
 The helper's upstream trial recorded DTS and DTS:X on the OLED77G5RLA,
 with a Ugoos SK1 source and Samsung HW-Q950A receiver. That result does not
-qualify the Glasshouse integration or a different G5 size, firmware or kernel.
+qualify the Debloat-TV integration or a different G5 size, firmware or kernel.
 The forwarding route uses the TV's existing DSP; it does not add a TV-app DTS
 decoder. A G5 model name alone does not enable the switch.
 

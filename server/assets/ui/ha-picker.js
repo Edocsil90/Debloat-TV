@@ -1,4 +1,4 @@
-// Reusable Home Assistant entity picker across Screensavers and Glasshouse Home.
+// Reusable Home Assistant entity picker across Screensavers and Debloat-TV Home.
 
 let haPickerEntities = null;
 let haPickerById = new Map();

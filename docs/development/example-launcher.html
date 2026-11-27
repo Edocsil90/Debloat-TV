@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>Example launcher</title>
 <!--
-  A small custom launcher for Glasshouse: the TV's apps and inputs as tiles,
+  A small custom launcher for Debloat-TV: the TV's apps and inputs as tiles,
   moved through with the arrow keys and opened with OK. Upload this file on
   the dashboard's Home tab, under Custom launcher.
 
-  Glasshouse adds its script to this page before anything else in <head>, so
-  window.Glasshouse is there when the script below runs. Written in ES5, as
+  Debloat-TV adds its script to this page before anything else in <head>, so
+  window.DebloatTV is there when the script below runs. Written in ES5, as
   the browser on webOS 3 and 4 needs.
 -->
 <style>
@@ -67,7 +67,7 @@ h2{font-size:2.6vh;font-weight:400;color:#9aa4ad;margin:0 0 1.5vh 5vw}
 
   function opener(kind, id) {
     return function () {
-      Glasshouse.open(kind, id, function (err) {
+      DebloatTV.open(kind, id, function (err) {
         document.getElementById('error').textContent = err ? err.message : '';
       });
     };
@@ -79,7 +79,7 @@ h2{font-size:2.6vh;font-weight:400;color:#9aa4ad;margin:0 0 1.5vh 5vw}
       var a = cat.apps[i];
       if (!a.hidden) tile(apps, a.title, a.icon, opener('app', a.id));
     }
-    tile(apps, 'LG Home', null, function () { Glasshouse.lgHome(); });
+    tile(apps, 'LG Home', null, function () { DebloatTV.lgHome(); });
     var inputs = section('Inputs');
     for (var j = 0; j < cat.inputs.length; j++) {
       var d = cat.inputs[j];
@@ -89,8 +89,8 @@ h2{font-size:2.6vh;font-weight:400;color:#9aa4ad;margin:0 0 1.5vh 5vw}
   }
 
   function load() {
-    Glasshouse.catalogue(function (err, cat) {
-      // Just after the TV starts, Glasshouse may still be starting too.
+    DebloatTV.catalogue(function (err, cat) {
+      // Just after the TV starts, Debloat-TV may still be starting too.
       if (err) return setTimeout(load, 2000);
       document.getElementById('rows').innerHTML = '';
       tiles = [];
@@ -126,10 +126,10 @@ h2{font-size:2.6vh;font-weight:400;color:#9aa4ad;margin:0 0 1.5vh 5vw}
   var clockTimer = null;
   function start() { clock(); clockTimer = setInterval(clock, 10000); }
   // Home pressed here goes back to the first tile.
-  Glasshouse.onHome(function () { show(0); });
+  DebloatTV.onHome(function () { show(0); });
   // An app installed, or a device naming itself, changes the tiles.
-  Glasshouse.onChanged(load);
-  Glasshouse.onCovered(function (covered) {
+  DebloatTV.onChanged(load);
+  DebloatTV.onCovered(function (covered) {
     clearInterval(clockTimer);
     if (!covered) { start(); load(); }
   });

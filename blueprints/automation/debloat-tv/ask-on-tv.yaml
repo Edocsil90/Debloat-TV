@@ -1,16 +1,16 @@
 blueprint:
-  name: Ask on the TV (Glasshouse)
+  name: Ask on the TV (Debloat-TV)
   description: >-
-    Shows a yes/no question on an LG TV running Glasshouse when something
+    Shows a yes/no question on an LG TV running Debloat-TV when something
     happens, and runs one set of actions for Yes, another for No and a third
     when nobody answers. The question can go to phones at the same time;
     answering on one takes it off the TV.
 
 
-    Needs Glasshouse's MQTT connection to Home Assistant, which gives the TV's
+    Needs Debloat-TV's MQTT connection to Home Assistant, which gives the TV's
     Question Answer event entity.
   domain: automation
-  source_url: https://github.com/rorygallagher2024/glasshouse/blob/main/blueprints/automation/glasshouse/ask-on-tv.yaml
+  source_url: https://github.com/Edocsil90/Debloat-TV/blob/main/blueprints/automation/debloat-tv/ask-on-tv.yaml
   homeassistant:
     min_version: 2024.10.0
   input:
@@ -43,7 +43,7 @@ blueprint:
                   domain: event
         topic_prefix:
           name: Topic prefix
-          description: The TV's MQTT topic prefix, as on Glasshouse's Home Assistant tab.
+          description: The TV's MQTT topic prefix, as on Debloat-TV's Home Assistant tab.
           default: lgtv
           selector:
             text: {}

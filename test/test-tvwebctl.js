@@ -169,7 +169,7 @@ waitFor('the server and its heartbeat', function () { return alive(serverPid()) 
                 console.log('  ✓ a dead server\'s leftover copy is cleared before a new one starts');
 
                 // 4b. A third restart inside ten minutes gives LG's Home its
-                // place back, as Glasshouse Home's page would wait on black
+                // place back, as Debloat-TV Home's page would wait on black
                 var third = serverPid();
                 if (!alive(third)) return finish(1, 'no server to kill, the pid file read ' + third);
                 process.kill(third, 'SIGKILL');

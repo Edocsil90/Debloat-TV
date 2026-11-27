@@ -91,7 +91,7 @@ test("LG's ads on screen count, and switching all off turns off the ones that ar
 });
 
 test('the table still carries the marker the mount is detected by', function () {
-  assert.ok(privacy.adBlockHostsTable('ads').indexOf('lg-webos-dashboard') !== -1);
+  assert.ok(privacy.adBlockHostsTable('ads').indexOf('(debloat-tv)') !== -1);
 });
 
 test('localhost keeps its own entries', function () {
@@ -893,10 +893,10 @@ test('"add" blocks the owner\'s names with the tier\'s, once each', function () 
   });
 });
 
-// What Glasshouse Home's search asks: whether the table in use holds LG's search host.
+// What Debloat-TV Home's search asks: whether the table in use holds LG's search host.
 function withTable(mode, fn) {
   var savedHosts = mockEnv.files['/etc/hosts'];
-  mockEnv.files['/etc/hosts'] = '127.0.0.1 localhost\n# LG Ad & Telemetry Blackhole (lg-webos-dashboard)\n';
+  mockEnv.files['/etc/hosts'] = '127.0.0.1 localhost\n# LG Ad & Telemetry Blackhole (debloat-tv)\n';
   mockEnv.files[FLAG_FILE] = mode;
   privacy.clearCache();
   try { fn(); } finally {

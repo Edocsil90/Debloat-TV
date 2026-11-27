@@ -438,7 +438,7 @@ async function visitInputBarBehindHome(browser, base, problems) {
 
 async function visitHomeBarPrewarm(browser, base, problems) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  page.on('pageerror', e => problems.push('Glasshouse Bar: ' + e.message));
+  page.on('pageerror', e => problems.push('Debloat-TV Bar: ' + e.message));
   let port = 1, iconHits = 0, catHits = 0;
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   await page.addInitScript(() => {
@@ -482,8 +482,8 @@ async function visitHomeBarPrewarm(browser, base, problems) {
       window.__icoNode = document.querySelector('#row .ico');
       return { on: document.body.classList.contains('on'), tiles: document.querySelectorAll('#row .tile').length };
     });
-    if (pre.on) problems.push('Glasshouse Bar: showed window during preload');
-    if (pre.tiles !== 3 || iconHits < 1 || catHits < 1) problems.push('Glasshouse Bar: did not prewarm row and icons while hidden');
+    if (pre.on) problems.push('Debloat-TV Bar: showed window during preload');
+    if (pre.tiles !== 3 || iconHits < 1 || catHits < 1) problems.push('Debloat-TV Bar: did not prewarm row and icons while hidden');
     port = 2;
     const beforeCat = catHits;
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('webOSRelaunch')));
@@ -494,28 +494,28 @@ async function visitHomeBarPrewarm(browser, base, problems) {
       nowNames: Array.from(document.querySelectorAll('#row .tile.now .nm')).map(el => el.textContent),
       closed: !!window.closed
     }));
-    if (!post.sameNode) problems.push('Glasshouse Bar: redrew icon DOM node when opened with changed active input');
-    if (post.nowNames.length !== 1 || post.nowNames[0] !== 'HDMI 2') problems.push('Glasshouse Bar: active input dot was ' + JSON.stringify(post.nowNames));
-    if (post.closed) problems.push('Glasshouse Bar: closed on first open');
+    if (!post.sameNode) problems.push('Debloat-TV Bar: redrew icon DOM node when opened with changed active input');
+    if (post.nowNames.length !== 1 || post.nowNames[0] !== 'HDMI 2') problems.push('Debloat-TV Bar: active input dot was ' + JSON.stringify(post.nowNames));
+    if (post.closed) problems.push('Debloat-TV Bar: closed on first open');
 
     // A preload relaunch while open is ignored; distinct keyfilter press ids
     // toggle immediately (even within 200 ms) while duplicates of the same press do not.
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('webOSRelaunch', { detail: { preload: 'full' } })));
     const afterPreload = await page.evaluate(() => ({ cls: document.body.className, closed: !!window.__closed }));
-    if (afterPreload.cls !== 'on' || afterPreload.closed) problems.push('Glasshouse Bar: preload relaunch toggled bar: ' + JSON.stringify(afterPreload));
+    if (afterPreload.cls !== 'on' || afterPreload.closed) problems.push('Debloat-TV Bar: preload relaunch toggled bar: ' + JSON.stringify(afterPreload));
 
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('webOSRelaunch', { detail: { glasshouse: 'bar', press: 10 } })));
     const afterClose = await page.evaluate(() => document.body.className);
-    if (afterClose !== '') problems.push('Glasshouse Bar: rapid press 10 did not start close: ' + JSON.stringify(afterClose));
+    if (afterClose !== '') problems.push('Debloat-TV Bar: rapid press 10 did not start close: ' + JSON.stringify(afterClose));
 
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('webOSRelaunch', { detail: { glasshouse: 'bar', press: 10 } })));
     const afterDup = await page.evaluate(() => document.body.className);
-    if (afterDup !== '') problems.push('Glasshouse Bar: duplicate press 10 cancelled close: ' + JSON.stringify(afterDup));
+    if (afterDup !== '') problems.push('Debloat-TV Bar: duplicate press 10 cancelled close: ' + JSON.stringify(afterDup));
 
     await page.evaluate(() => document.dispatchEvent(new CustomEvent('webOSRelaunch', { detail: { glasshouse: 'bar', press: 11 } })));
     await page.waitForTimeout(200);
     const afterReopen = await page.evaluate(() => ({ cls: document.body.className, closed: !!window.__closed }));
-    if (afterReopen.cls !== 'on' || afterReopen.closed) problems.push('Glasshouse Bar: rapid press 11 did not cancel fade-out: ' + JSON.stringify(afterReopen));
+    if (afterReopen.cls !== 'on' || afterReopen.closed) problems.push('Debloat-TV Bar: rapid press 11 did not cancel fade-out: ' + JSON.stringify(afterReopen));
   } finally {
     await page.close();
   }
@@ -525,10 +525,10 @@ async function visitHomeBarPrewarm(browser, base, problems) {
 // of the Bar, and where only the input has it, it is drawn as an input with its
 // icon (#1500, #1502). Screen Share opens with its launch parameters.
 // A row longer than the screen moves a tile a notch of the wheel, and steps
-// along while the pointer rests at its far end, as Glasshouse Home's does
+// along while the pointer rests at its far end, as Debloat-TV Home's does
 // (#1500, #1531).
 async function visitHomeBarScroll(browser, base, problems) {
-  const fail = what => problems.push('Glasshouse Bar scrolling: ' + what);
+  const fail = what => problems.push('Debloat-TV Bar scrolling: ' + what);
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('pageerror', e => fail(e.message));
   await page.addInitScript(() => {
@@ -591,7 +591,7 @@ async function visitHomeBarScroll(browser, base, problems) {
 // keeps them beside its cached row, so opened with nothing loaded (the icon
 // server not answering) it still draws every one at once.
 async function visitHomeBarIconsReady(browser, base, problems) {
-  const fail = what => problems.push('Glasshouse Bar icons: ' + what);
+  const fail = what => problems.push('Debloat-TV Bar icons: ' + what);
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   let iconsUp = true;
@@ -641,7 +641,7 @@ async function visitHomeBarIconsReady(browser, base, problems) {
 }
 
 async function visitHomeBarTiles(browser, base, problems) {
-  const fail = what => problems.push('Glasshouse Bar tiles: ' + what);
+  const fail = what => problems.push('Debloat-TV Bar tiles: ' + what);
   const devices = [
     { id: 'hdmi1', name: 'HDMI 1', input: 'hdmi1', port: 1 },
     { id: 'airplay', name: 'AirPlay', input: 'airplay', kind: 'airplay', appId: 'airplay' },
@@ -705,12 +705,12 @@ async function visitHomeBarTiles(browser, base, problems) {
 }
 
 /*
- * Glasshouse Bar on a remote key beside Glasshouse Home (#1499): no LG's Home
- * tile, which would open Glasshouse Home there, and a press over Glasshouse
+ * Debloat-TV Bar on a remote key beside Debloat-TV Home (#1499): no LG's Home
+ * tile, which would open Debloat-TV Home there, and a press over Debloat-TV
  * Home closes the page unseen; over anything else it opens.
  */
 async function visitHomeBarBesideHome(browser, base, problems) {
-  const fail = what => problems.push('Glasshouse Bar beside Home: ' + what);
+  const fail = what => problems.push('Debloat-TV Bar beside Home: ' + what);
   const catalogue = { ok: true, enabled: true, supported: { ok: true }, layout: {},
     order: { app: ['lg-home', 'app1'], dev: [] }, apps: [{ id: 'app1', title: 'Test App' }], devices: [] };
   const load = async (front, kept) => {
@@ -742,9 +742,9 @@ async function visitHomeBarBesideHome(browser, base, problems) {
   try {
     await page.waitForFunction(() => document.querySelectorAll('#row .tile').length > 0);
     const names = await page.evaluate(() => Array.from(document.querySelectorAll('#row .tile .nm')).map(el => el.textContent));
-    if (names.indexOf('LG Home') !== -1 || names.indexOf('Test App') === -1) fail('the tiles beside Glasshouse Home: ' + JSON.stringify(names));
+    if (names.indexOf('LG Home') !== -1 || names.indexOf('Test App') === -1) fail('the tiles beside Debloat-TV Home: ' + JSON.stringify(names));
     const kept = await page.evaluate(() => window.localStorage.getItem('glasshouse.homebar.home'));
-    if (kept !== '1') fail('Glasshouse Home\'s app not kept for the next press: ' + JSON.stringify(kept));
+    if (kept !== '1') fail('Debloat-TV Home\'s app not kept for the next press: ' + JSON.stringify(kept));
   } finally {
     await page.close();
   }
@@ -753,7 +753,7 @@ async function visitHomeBarBesideHome(browser, base, problems) {
   try {
     await page.waitForFunction(() => window.__closed, null, { timeout: 3000 }).catch(() => {});
     const seen = await page.evaluate(() => ({ closed: window.__closed, on: document.body.className === 'on' }));
-    if (!seen.closed || seen.on) fail('a press over Glasshouse Home: ' + JSON.stringify(seen));
+    if (!seen.closed || seen.on) fail('a press over Debloat-TV Home: ' + JSON.stringify(seen));
   } finally {
     await page.close();
   }
@@ -1856,7 +1856,7 @@ async function visitHomeGuide(browser, base, problems) {
   } finally { await page.close(); }
 }
 
-// Glasshouse Home's fading and its Inputs row without the inputs that have
+// Debloat-TV Home's fading and its Inputs row without the inputs that have
 // nothing plugged in, each where the layout asks for it.
 async function visitHomeFadeAndInputs(browser, base, problems) {
   const page = await browser.newPage();
@@ -2260,7 +2260,7 @@ async function visitHomeArrangement(browser, base, problems) {
 
 
 
-// Each row's Order, on Glasshouse Home's own view, the Home tab and the TV app's Home section.
+// Each row's Order, on Debloat-TV Home's own view, the Home tab and the TV app's Home section.
 /*
  * The Home tab's Recent apps: every app listed with its switch, and hiding one
  * saves the list with it while its tile stays on the Apps row.
@@ -2875,13 +2875,13 @@ async function visitHomeShuffle(browser, base, problems) {
 }
 
 /*
- * A custom launcher in Glasshouse Home's place. On the Home tab: its button
- * opens the section, a web address with Glasshouse Home on is chosen at once,
+ * A custom launcher in Debloat-TV Home's place. On the Home tab: its button
+ * opens the section, a web address with Debloat-TV Home on is chosen at once,
  * the Apps and Inputs rows stay to arrange while it is in use without
- * Glasshouse Home's other settings, Use Glasshouse Home swaps back and Use
+ * Debloat-TV Home's other settings, Use Debloat-TV Home swaps back and Use
  * swaps again without a second press, an upload is offered only where
  * installing from a file is, and Remove takes it away. Then, against the real
- * server, an uploaded page is served with window.Glasshouse ready before its
+ * server, an uploaded page is served with window.DebloatTV ready before its
  * own script runs.
  */
 async function visitHomeLauncher(browser, base, problems) {
@@ -2892,7 +2892,7 @@ async function visitHomeLauncher(browser, base, problems) {
     hidden: { app: [], dev: [], ch: [] }, channels: [], hintSeen: true, searchHintSeen: true };
   let kept = [], chosen = null, launcherUpload = true, enabled = true, barOffered = false, barEnabled = false;
   const sent = [];
-  const minimal = { id: 'minimal', kind: 'builtin', title: 'Glasshouse Minimal', source: 'builtin' };
+  const minimal = { id: 'minimal', kind: 'builtin', title: 'Debloat-TV Minimal', source: 'builtin' };
   const status = () => ({ chosen, launchers: [minimal].concat(kept).map(l => Object.assign({}, l, { chosen: l.id === chosen })) });
   await context.route('**/api/home**', async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -2935,12 +2935,12 @@ async function visitHomeLauncher(browser, base, problems) {
     await page.goto(base + '/?tab=home');
     await page.waitForFunction(() => {
       const name = document.querySelector('#home-mode-minimal .hm-name');
-      return typeof homeStatus !== 'undefined' && homeStatus && name && name.textContent === 'Glasshouse Minimal';
+      return typeof homeStatus !== 'undefined' && homeStatus && name && name.textContent === 'Debloat-TV Minimal';
     });
-    // Those shown: Glasshouse Bar is offered only where the input bar is.
+    // Those shown: Debloat-TV Bar is offered only where the input bar is.
     const names = await page.locator('#home-mode-btns button:not([hidden]) .hm-name').allTextContents();
-    if (names.join() !== 'LG Home,Glasshouse Home,Glasshouse Minimal,Custom') problems.push('Home launcher: the choices read ' + names.join());
-    if (await page.locator('#home-launcher').isVisible()) problems.push('Home launcher: Custom\'s settings showed with Glasshouse Home chosen');
+    if (names.join() !== 'LG Home,Debloat-TV Home,Debloat-TV Minimal,Custom') problems.push('Home launcher: the choices read ' + names.join());
+    if (await page.locator('#home-launcher').isVisible()) problems.push('Home launcher: Custom\'s settings showed with Debloat-TV Home chosen');
     // Custom with none set up opens its settings, and chooses nothing.
     await page.locator('#home-mode-launcher').click();
     await page.locator('#home-launcher').waitFor();
@@ -2948,33 +2948,33 @@ async function visitHomeLauncher(browser, base, problems) {
     await page.locator('#home-launcher-url').fill('http://ha.local:8123/tv');
     await page.locator('#home-launcher-save').click();
     try { await stateNames(/ha\.local:8123/); } catch (e) { problems.push('Home launcher: the state did not name the launcher'); }
-    if (sent.join() !== '{"address":"http://ha.local:8123/tv"},{"choose":"own"}') problems.push('Home launcher: a web address with Glasshouse Home on sent ' + sent.join());
-    // The apps and inputs it shows stay arranged here; Glasshouse Home's own settings go.
+    if (sent.join() !== '{"address":"http://ha.local:8123/tv"},{"choose":"own"}') problems.push('Home launcher: a web address with Debloat-TV Home on sent ' + sent.join());
+    // The apps and inputs it shows stay arranged here; Debloat-TV Home's own settings go.
     if (!await page.locator('#home-rows .home-row[data-kind="app"]').isVisible()) problems.push('Home launcher: the Apps row was not offered with a launcher chosen');
     if (await page.locator('#home-rows .home-row[data-kind="ch"]').isVisible()) problems.push('Home launcher: the Channels row showed with a launcher chosen');
-    if (await page.locator('#home-tv').isVisible() || await page.locator('#home-looks').isVisible()) problems.push('Home launcher: Glasshouse Home\'s own settings showed with a launcher chosen');
+    if (await page.locator('#home-tv').isVisible() || await page.locator('#home-looks').isVisible()) problems.push('Home launcher: Debloat-TV Home\'s own settings showed with a launcher chosen');
     if (!await marked('home-mode-launcher')) problems.push('Home launcher: Custom was not marked as chosen');
     if (await page.locator('#home-launchers .prot-row', { hasText: 'Minimal' }).count()) problems.push('Home launcher: Minimal was listed among the owner\'s own');
-    // Glasshouse Minimal, a choice beside the others; Custom's settings go with Custom.
+    // Debloat-TV Minimal, a choice beside the others; Custom's settings go with Custom.
     sent.length = 0;
     await page.locator('#home-mode-minimal').click();
-    await stateNames(/Glasshouse Minimal/);
-    if (sent.join() !== '{"choose":"minimal"}') problems.push('Home launcher: Glasshouse Minimal sent ' + sent.join());
-    if (!await marked('home-mode-minimal') || await marked('home-mode-launcher')) problems.push('Home launcher: Glasshouse Minimal\'s button was not the one marked as chosen');
-    if (await page.locator('#home-launcher').isVisible()) problems.push('Home launcher: Custom\'s settings showed with Glasshouse Minimal chosen');
-    if (!await page.locator('#home-rows .home-row[data-kind="app"]').isVisible()) problems.push('Home launcher: the Apps row was not offered with Glasshouse Minimal chosen');
+    await stateNames(/Debloat-TV Minimal/);
+    if (sent.join() !== '{"choose":"minimal"}') problems.push('Home launcher: Debloat-TV Minimal sent ' + sent.join());
+    if (!await marked('home-mode-minimal') || await marked('home-mode-launcher')) problems.push('Home launcher: Debloat-TV Minimal\'s button was not the one marked as chosen');
+    if (await page.locator('#home-launcher').isVisible()) problems.push('Home launcher: Custom\'s settings showed with Debloat-TV Minimal chosen');
+    if (!await page.locator('#home-rows .home-row[data-kind="app"]').isVisible()) problems.push('Home launcher: the Apps row was not offered with Debloat-TV Minimal chosen');
     sent.length = 0;
     await page.locator('#home-switch').click();
     await page.waitForFunction(() => /\bon\b/.test(document.getElementById('home-switch').className));
-    if (sent.join() !== '{"choose":false}') problems.push('Home launcher: Glasshouse Home sent ' + sent.join());
-    if (await page.locator('#home-launcher').isVisible()) problems.push('Home launcher: Custom\'s settings showed with Glasshouse Home chosen, one set up');
+    if (sent.join() !== '{"choose":false}') problems.push('Home launcher: Debloat-TV Home sent ' + sent.join());
+    if (await page.locator('#home-launcher').isVisible()) problems.push('Home launcher: Custom\'s settings showed with Debloat-TV Home chosen, one set up');
     // Custom with one set up chooses it, as the others are chosen.
     sent.length = 0;
     await page.locator('#home-mode-launcher').click();
     await stateNames(/ha\.local:8123/);
     if (sent.join() !== '{"choose":"own"}') problems.push('Home launcher: Custom with one set up sent ' + sent.join());
     await page.locator('#home-launcher').waitFor();
-    // All five launcher choices act on a single click, including from LG Home and Glasshouse Bar.
+    // All five launcher choices act on a single click, including from LG Home and Debloat-TV Bar.
     barOffered = true;
     await page.evaluate(() => loadHome());
     await page.locator('#home-mode-bar').waitFor({ state: 'visible' });
@@ -2985,15 +2985,15 @@ async function visitHomeLauncher(browser, base, problems) {
     sent.length = 0;
     await page.locator('#home-switch').click();
     await page.waitForFunction(() => /\bon\b/.test(document.getElementById('home-switch').className));
-    if (sent.join() !== '{"choose":false},enable') problems.push('Home launcher: single-click Glasshouse Home from LG Home sent ' + sent.join());
+    if (sent.join() !== '{"choose":false},enable') problems.push('Home launcher: single-click Debloat-TV Home from LG Home sent ' + sent.join());
     sent.length = 0;
     await page.locator('#home-mode-bar').click();
     await page.waitForFunction(() => /\bon\b/.test(document.getElementById('home-mode-bar').className));
-    if (sent.join() !== 'bar:true') problems.push('Home launcher: single-click Glasshouse Bar sent ' + sent.join());
+    if (sent.join() !== 'bar:true') problems.push('Home launcher: single-click Debloat-TV Bar sent ' + sent.join());
     sent.length = 0;
     await page.locator('#home-mode-minimal').click();
     await page.waitForFunction(() => /\bon\b/.test(document.getElementById('home-mode-minimal').className));
-    if (sent.join() !== '{"choose":"minimal"},enable') problems.push('Home launcher: single-click Glasshouse Minimal from Bar sent ' + sent.join());
+    if (sent.join() !== '{"choose":"minimal"},enable') problems.push('Home launcher: single-click Debloat-TV Minimal from Bar sent ' + sent.join());
     sent.length = 0;
     await page.locator('#home-mode-lg').click();
     await page.waitForFunction(() => /\bon\b/.test(document.getElementById('home-mode-lg').className));
@@ -3016,7 +3016,7 @@ async function visitHomeLauncher(browser, base, problems) {
   try {
     await view.goto(base + '/');
     const html = '<!doctype html><html><head><title>wait</title></head><body><script>' +
-      'Glasshouse.catalogue(function (e, c) { document.title = e ? "error " + e.message : "apps " + c.apps.length; });' +
+      'DebloatTV.catalogue(function (e, c) { document.title = e ? "error " + e.message : "apps " + c.apps.length; });' +
       '</script></body></html>';
     const up = await view.evaluate(async h => (await fetch('/api/home/launcher/upload?name=check.html', {
       method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: h })).json(), html);
@@ -3034,10 +3034,10 @@ async function visitHomeLauncher(browser, base, problems) {
 }
 
 /*
- * The Home tab: left out where neither Glasshouse Home nor LG's Home's options
+ * The Home tab: left out where neither Debloat-TV Home nor LG's Home's options
  * are offered; with LG's Home's options alone (a B8) it shows only those, Open
- * Home at power-on among them, usable without Glasshouse Home; and
- * with Glasshouse Home on, LG's Home's layout and hidden system apps are
+ * Home at power-on among them, usable without Debloat-TV Home; and
+ * with Debloat-TV Home on, LG's Home's layout and hidden system apps are
  * left out (lgHomeOptions in lib/routes.js offers no tile hiding then).
  * The banner's picture shows only where the layout offers it (webOS 10).
  */
@@ -3051,7 +3051,7 @@ async function visitHomeAvailability(browser, base, problems) {
     { name: 'webOS 10\'s banner', st: { available: true, enabled: false, lgHomeAvailable: true, homeAutoLaunch: false,
       lgHome: lgHome(false, { choice: 'black', own: false, width: 3492, height: 1685 }) }, glasshouse: false, banner: true },
     { name: 'LG Home on supported TV', st: { available: true, enabled: false, lgHomeAvailable: true, lgHome: lgHome(false), homeAutoLaunch: false }, glasshouse: true },
-    { name: 'Glasshouse Home on', st: { available: true, enabled: true, lgHomeAvailable: true, lgHome: lgHome(true) }, glasshouse: true },
+    { name: 'Debloat-TV Home on', st: { available: true, enabled: true, lgHomeAvailable: true, lgHome: lgHome(true) }, glasshouse: true },
     // Keep restartsApps coverage alongside webOS 6 standalone (keeps preview options) and webOS 4 (hides them).
     { name: 'restartsApps', st: { available: true, enabled: true, lgHomeAvailable: true, lgHome: lgHome(true),
       supported: { ok: true, experimental: true, restartsApps: true } }, glasshouse: true },
@@ -3082,7 +3082,7 @@ async function visitHomeAvailability(browser, base, problems) {
         if (await page.evaluate(() => activeTab) !== 'control') fail('an unavailable Home tab stayed open');
         continue;
       }
-      if (await page.locator('#home-hero').isVisible() !== c.glasshouse) fail('Glasshouse Home\'s switch ' + (c.glasshouse ? 'missing' : 'shown'));
+      if (await page.locator('#home-hero').isVisible() !== c.glasshouse) fail('Debloat-TV Home\'s switch ' + (c.glasshouse ? 'missing' : 'shown'));
       const restarts = !!(st.supported && st.supported.restartsApps);
       if (c.glasshouse && await page.locator('#home-restart-note').isVisible() !== restarts) {
         fail('the note that a switch closes apps ' + (restarts ? 'missing' : 'shown on a TV it does not apply to'));
@@ -3101,11 +3101,11 @@ async function visitHomeAvailability(browser, base, problems) {
           if (await page.locator(id).isVisible() !== c.previewOptions) fail(id + ' ' + (c.previewOptions ? 'missing' : 'shown'));
         }
       }
-      if (await page.locator('#disc-system-tiles').isVisible() === !!st.enabled) fail('system apps ' + (st.enabled ? 'shown with Glasshouse Home on' : 'missing'));
+      if (await page.locator('#disc-system-tiles').isVisible() === !!st.enabled) fail('system apps ' + (st.enabled ? 'shown with Debloat-TV Home on' : 'missing'));
       if (st.homeAutoLaunch !== undefined && (!await page.locator('#home-autolaunch').isVisible() || await page.locator('#home-autolaunch').isDisabled()))
         fail('Open Home at power-on missing or unusable');
-      if (!c.glasshouse && await page.locator('#home-picture-row').isVisible()) fail('Glasshouse Home\'s options shown without it');
-      if (await page.locator('#disc-homescreen').isVisible() === st.enabled) fail('LG\'s Home layout ' + (st.enabled ? 'shown with Glasshouse Home on' : 'missing'));
+      if (!c.glasshouse && await page.locator('#home-picture-row').isVisible()) fail('Debloat-TV Home\'s options shown without it');
+      if (await page.locator('#disc-homescreen').isVisible() === st.enabled) fail('LG\'s Home layout ' + (st.enabled ? 'shown with Debloat-TV Home on' : 'missing'));
       if (!st.enabled) {
         await page.locator('#disc-homescreen summary').click();
         if (await page.locator('#apps-home-banner').isVisible() !== !!c.banner) fail('banner picture ' + (c.banner ? 'missing' : 'shown where it cannot be changed'));
@@ -3706,7 +3706,7 @@ async function visitTvNonOled(browser, base, problems) {
 }
 
 /*
- * Internet TV on Glasshouse Home, its API answered here: the row with names
+ * Internet TV on Debloat-TV Home, its API answered here: the row with names
  * tidied, a stream previewed after its dwell with the lease taken, the
  * preview grown into the player without opening the stream again, the
  * channel list and a channel change releasing the last stream before the
@@ -4228,7 +4228,7 @@ async function visitInputsAndRemote(browser, base, problems) {
     await page.locator('#inputs-nosignal-icon.on').waitFor();
     await page.locator('#tab-btn-remote').waitFor({ state: 'hidden' });
     if (await page.locator('#inputs-grp-bar').isVisible()) fail('the input bar is offered with no keys to open it');
-    if (await page.locator('#inputs-grp-list').isVisible()) fail('Your inputs is shown with neither the input bar nor a Glasshouse launcher active');
+    if (await page.locator('#inputs-grp-list').isVisible()) fail('Your inputs is shown with neither the input bar nor a Debloat-TV launcher active');
   } catch (e) {
     fail(e.message);
   } finally {

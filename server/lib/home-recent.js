@@ -1,5 +1,5 @@
 /*
- * lib/home-recent.js - when each tile on Glasshouse Home was last opened,
+ * lib/home-recent.js - when each tile on Debloat-TV Home was last opened,
  * for the rows set to Last opened (lib/home)
  *
  * One time per tile id and row, in /var/lib/tvweb/home-recent.json. Only the

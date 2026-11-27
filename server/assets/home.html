@@ -6,10 +6,10 @@
      with that Referer. Sent with none, those channels play. -->
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Glasshouse Home</title>
+<title>Debloat-TV Home</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <style id="look">
-/* Glasshouse Home: the TV's home screen, driven by the remote. A 1920x1080
+/* Debloat-TV Home: the TV's home screen, driven by the remote. A 1920x1080
    stage scaled to the window. Warm white on true black, never full white on
    the panel; amber only for what was last on and for arranging. The rows sit
    low over black, or over a darkened uploaded wallpaper for the time of day. */
@@ -862,8 +862,8 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
   </section>
 
   <div id="fault">
-    <h1 data-t="home.fault.title">Glasshouse is not answering</h1>
-    <p data-t="home.fault.desc">Glasshouse Home comes back when it answers. Should it stay silent, LG's Home comes back in a few minutes.</p>
+    <h1 data-t="home.fault.title">Debloat-TV is not answering</h1>
+    <p data-t="home.fault.desc">Debloat-TV Home comes back when it answers. Should it stay silent, LG's Home comes back in a few minutes.</p>
   </div>
 </div>
 
@@ -873,7 +873,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
 <script src="/assets/home-iptv.js"></script>
 <script>
 /*
- * Glasshouse Home's view. Everything comes from /api/home/*: the layout shared
+ * Debloat-TV Home's view. Everything comes from /api/home/*: the layout shared
  * with the dashboard's Home tab, the TV's apps, CEC devices and picked
  * channels, and what was last on. Opening a tile goes back to the server,
  * which opens only what it listed. Strict ES5, as every page the TV's own
@@ -1182,14 +1182,14 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
         : t('home.row.inputsNote', 'Devices on {n} HDMI inputs', { n: ports.length });
     }
     if (kind === 'rec') {
-      if (layout.recommended !== true) return t('home.row.recOff', 'Switch on in Glasshouse’s Home settings');
+      if (layout.recommended !== true) return t('home.row.recOff', 'Switch on in Debloat-TV’s Home settings');
       if (!list.length) return t('home.row.recArrange', 'Your apps’ picks, in the Apps row’s order');
       var from = recApp && find(data.apps, recApp);
       return from ? t('home.row.recFrom', 'From {app}', { app: from.title }) : '';
     }
     if (kind === 'iptv') return tvNote(list);
     if (data.sources.channels === 0) return t('home.row.noTuner', 'This TV has no channels tuned');
-    if (!list.length) return t('home.row.addChannels', 'Add channels in Glasshouse\u2019s Home settings');
+    if (!list.length) return t('home.row.addChannels', 'Add channels in Debloat-TV\u2019s Home settings');
     return t('home.row.channelsNote', '{n} added', { n: list.length });
   }
 
@@ -5460,7 +5460,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
    */
   var preview = { wall: (/[?&]wall=([a-z]+)/.exec(location.search) || [])[1], hour: (/[?&]hour=(\d+)/.exec(location.search) || [])[1] };
   /*
-   * Opened by the remote's Guide key where it is set to Glasshouse Home's
+   * Opened by the remote's Guide key where it is set to Debloat-TV Home's
    * guide (lib/remotekeys): only a launch says so, as a return to the view
    * finds the last launch's parameters still there.
    */
@@ -6702,7 +6702,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
         postJson('/api/home/layout', { hintSeen: true });
         layout.hintSeen = true;
       } else if (!layout.searchHintSeen && searchOn()) {
-        // Once, for a TV that had Glasshouse Home before search came.
+        // Once, for a TV that had Debloat-TV Home before search came.
         toast(t('home.search.hintTitle', 'Search is left of the rows'), t('home.search.hintDesc', 'Press left on a row\u2019s first tile to find a film or series and open it in an app on this TV'));
         postJson('/api/home/layout', { searchHintSeen: true });
         layout.searchHintSeen = true;
@@ -6835,7 +6835,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
     postJson('/api/home/beat', { focused: document.hasFocus(), visible: document.visibilityState || '', iptv: !!(player.open || guide.open), perf: takeTrace() }, function (r) {
       if (r && r.ok) {
         beatFails = 0;
-        // A custom launcher chosen in Glasshouse Home's place (lib/home-launcher).
+        // A custom launcher chosen in Debloat-TV Home's place (lib/home-launcher).
         if (r.launcher) return location.replace('/home/launcher/');
         if (r.trace && !trace) startTrace();
         else if (!r.trace && trace) stopTrace();

@@ -20,7 +20,7 @@ The outlined **View source** control beside Install, Update or Uninstall opens a
 
 GitHub release-download and archive addresses open the repository's main page. Other source addresses keep their path, including links to specific source files or directories. A direct `.ipk` download has no source link when its repository cannot be identified this way.
 
-After a [settings backup](server.md#glasshouse) is restored, the apps it listed that this TV lacks and the catalog has are shown above the catalog. **Install all** installs them one after another, each as if picked from the catalog, so it stops for any decision; **Dismiss** forgets the list.
+After a [settings backup](server.md#debloat-tv) is restored, the apps it listed that this TV lacks and the catalog has are shown above the catalog. **Install all** installs them one after another, each as if picked from the catalog, so it stops for any decision; **Dismiss** forgets the list.
 
 ### Other app catalogs
 
@@ -44,13 +44,13 @@ It is off until it is switched on in this section (after a warning) or a token i
 
 ![Saved web pages, two pages with Edit and Remove buttons, and the fields for adding another](../screenshots/apps-saved-pages.png)
 
-Lists the web pages on the Home screen, each of which opens in the TV's browser. They are on Glasshouse Home's Apps row too. A page saved from the browser takes its whole title as its name, so a long one can be given a shorter name here. Pages can also be added, pointed at a new address, or removed.
+Lists the web pages on the Home screen, each of which opens in the TV's browser. They are on Debloat-TV Home's Apps row too. A page saved from the browser takes its whole title as its name, so a long one can be given a shorter name here. Pages can also be added, pointed at a new address, or removed.
 
 ## Background
 
 ### Apps in memory
 
-Lists user-facing apps currently open or loaded in memory on the TV, sorted with the app in front (**In front**) first and then by resident memory (**{mb} MB**). Choosing **Close** stops an app's process and frees its memory right away, and **Close all** stops every listed app at once. Essential TV shell components, input overlays, the screensaver, AirPlay and Glasshouse's own views are left out and cannot be closed here.
+Lists user-facing apps currently open or loaded in memory on the TV, sorted with the app in front (**In front**) first and then by resident memory (**{mb} MB**). Choosing **Close** stops an app's process and frees its memory right away, and **Close all** stops every listed app at once. Essential TV shell components, input overlays, the screensaver, AirPlay and Debloat-TV's own views are left out and cannot be closed here.
 
 ### Apps kept ready in the background
 
@@ -76,12 +76,12 @@ The TV looking up every address on the home network, which a network-wide ad blo
 
 An app LG runs in a sandbox of its own, such as YouTube, can look names up with DNS servers of its own: 1.1.1.1, say, or a Pi-hole on the home network, while everything else on the TV keeps using the TV's. **Change** takes up to three IPv4 or IPv6 addresses, separated by commas or spaces, and **Use the TV's DNS** puts the app back; an app without its own shows **Using TV's DNS**.
 
-**Change** also takes a single `https://` address for DNS over HTTPS, such as `https://dns.nextdns.io/` followed by a NextDNS profile ID, which also tells NextDNS which profile to use without linking the TV's IP address. Glasshouse then answers the app's lookups on the TV itself and sends each on over HTTPS. The app finds nothing while Glasshouse isn't running, as in the first minute after the TV starts, and when the address doesn't answer, its row says why. TVs on webOS 4 may not manage the HTTPS that most of these servers require.
+**Change** also takes a single `https://` address for DNS over HTTPS, such as `https://dns.nextdns.io/` followed by a NextDNS profile ID, which also tells NextDNS which profile to use without linking the TV's IP address. Debloat-TV then answers the app's lookups on the TV itself and sends each on over HTTPS. The app finds nothing while Debloat-TV isn't running, as in the first minute after the TV starts, and when the address doesn't answer, its row says why. TVs on webOS 4 may not manage the HTTPS that most of these servers require.
 
 A change takes effect the next time the app starts, including when LG starts it again in the background. An app is listed once it has been opened, since that is when its sandbox is made. Web apps all run in one shared process, so they can't have servers of their own, and the section only appears on TVs with app sandboxes. An app that picks its own DNS server, or uses DNS over HTTPS by itself, is not affected; YouTube uses the servers set here. DNS can't block YouTube's video ads, which come from the same servers as the videos.
 
 ## Notes
 
-* Live TV, Settings, Home, the HDMI inputs, the Homebrew Channel and Glasshouse itself are protected: they can't be hidden or uninstalled.
+* Live TV, Settings, Home, the HDMI inputs, the Homebrew Channel and Debloat-TV itself are protected: they can't be hidden or uninstalled.
 * Everything on this tab also works from the TV app, except saved web pages, closing apps in memory and installing from a URL or a file, which are in the browser dashboard only.
 * Apps that check they were installed from the LG store may refuse to run when installed another way, and apps built for a newer webOS than the TV runs may not launch.

@@ -375,7 +375,7 @@ function syncBootScript(disabledList) {
   /*
    * In the background: run-parts runs the hooks one at a time, and
    * daemon-reload alone took 7 s on a 50QNED87T6B (webOS 10.2.2), all of it
-   * before 50-tvweb could put Glasshouse Home in place.
+   * before 50-tvweb could put Debloat-TV Home in place.
    */
   var lines = [
     '#!/bin/sh',

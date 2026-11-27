@@ -211,8 +211,8 @@ var installedApps = [];
 // hidden from the home screen, but one can still be the app on screen.
 var appTitles = {};
 var BUILTIN_APP_TITLES = {
-  'com.tvweb.dashboard': 'Glasshouse',
-  'io.github.rorygallagher2024.lg-webos-dashboard': 'Glasshouse',
+  'com.tvweb.dashboard': 'Debloat-TV',
+  'io.github.edocsil90.debloat-tv': 'Debloat-TV',
   'org.webosbrew.hbchannel': 'Homebrew Channel',
   'com.webos.app.factorywin': 'Service Menu',
   'com.open.hidden.menu': 'Service Menu'
@@ -2271,7 +2271,7 @@ function readAlwaysOnAndDisplayStats(out, done) {
       var los = lo && lo.returnValue !== false && lo.settings && lo.settings.lifeOnScreenMode;
       if (los) out.alwaysReadyScreen = alwaysReadyScreenOn = los !== 'off';
 
-      // LG's Home Auto Launch. While Glasshouse Home holds it off with Quick
+      // LG's Home Auto Launch. While Debloat-TV Home holds it off with Quick
       // Start+ off, the owner's preference is kept in home.json.
       lunaCachedFn('com.webos.service.settings/getSystemSettings',
            { category: 'general', keys: ['homeAutoLaunch'] }, 60000, function (ha) {

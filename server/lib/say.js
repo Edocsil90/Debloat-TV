@@ -70,7 +70,7 @@ function msg(key, en, vars) {
 
 // A fixed string with its translations by language, as a screen saver's
 // saver.json gives them: { en: 'Clock', es: 'Reloj' }. Returns the English,
-// as msg() does. A language Glasshouse has no file for stays in English.
+// as msg() does. A language Debloat-TV has no file for stays in English.
 function define(key, en, texts) {
   fixed[en] = { key: key, en: en, vars: null };
   for (var lang in texts) {

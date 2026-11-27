@@ -66,7 +66,7 @@ var PENDING = require('path').join(require('os').tmpdir(), 'gh-restore-apps-earl
     var text = JSON.stringify(b);
     assert.strictEqual(text.indexOf('secret'), -1, 'no token');
     assert.strictEqual(text.indexOf('pw'), -1, 'no MQTT password');
-    console.log('  ✓ a backup holds LG\'s known settings and the Glasshouse settings that suit any TV');
+    console.log('  ✓ a backup holds LG\'s known settings and the Debloat-TV settings that suit any TV');
   });
 })();
 
@@ -117,14 +117,14 @@ var PENDING = require('path').join(require('os').tmpdir(), 'gh-restore-apps-earl
   backup.restore({ hello: 1 }, function (r) { assert.strictEqual(r.ok, false); });
   backup.restore(null, function (r) { assert.strictEqual(r.ok, false); });
   backup.restore({ format: 'glasshouse-backup', version: 2, lg: { soundMode: 'cinema' } }, function (r) {
-    assert.strictEqual(r.ok, false, 'from a newer Glasshouse');
+    assert.strictEqual(r.ok, false, 'from a newer Debloat-TV');
   });
   assert.deepEqual(lg.sets, [], 'nothing set');
   backup.restore({ format: 'glasshouse-backup', version: 1, lg: { homePromotion: false } }, function (r) {
     assert.strictEqual(r.ok, true);
-    assert.strictEqual(r.restart, false, 'nothing of Glasshouse\'s changed, so no restart');
+    assert.strictEqual(r.restart, false, 'nothing of Debloat-TV\'s changed, so no restart');
   });
-  console.log('  ✓ anything that is not a backup, or is from a newer Glasshouse, is refused and changes nothing');
+  console.log('  ✓ anything that is not a backup, or is from a newer Debloat-TV, is refused and changes nothing');
 })();
 
 // A failed Home layout must not be reported as a complete backup restore.
@@ -146,7 +146,7 @@ var PENDING = require('path').join(require('os').tmpdir(), 'gh-restore-apps-earl
   function app(id, title, version, folder) { return { id: id, title: title, version: version, folderPath: folder || dev + id }; }
   var installed = [
     app('org.webosbrew.hbchannel', 'Homebrew Channel', '0.7.3'),
-    app('com.tvweb.dashboard', 'Glasshouse', '1.0.0'),
+    app('com.tvweb.dashboard', 'Debloat-TV', '1.0.0'),
     app('youtube.leanback.v4', 'YouTube AdFree', '0.5.3'),
     app('org.xbmc.kodi', 'Kodi', '21.90.901'),
     app('netflix', 'Netflix', '1.0', '/usr/palm/applications/netflix')
@@ -165,7 +165,7 @@ var PENDING = require('path').join(require('os').tmpdir(), 'gh-restore-apps-earl
     assert.deepEqual(b.apps, [
       { id: 'org.xbmc.kodi', title: 'Kodi', version: '21.90.901' },
       { id: 'youtube.leanback.v4', title: 'YouTube AdFree', version: '0.5.3' }
-    ], 'developer apps only, without the Homebrew Channel and Glasshouse');
+    ], 'developer apps only, without the Homebrew Channel and Debloat-TV');
   });
 
   // Onto a TV that has Kodi but neither YouTube AdFree nor the sideloaded tool.

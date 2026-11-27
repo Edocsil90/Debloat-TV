@@ -108,7 +108,7 @@ function volumes(dfOut, mountsRaw) {
 
 /*
  * The group a folder belongs to, from its path inside its partition:
- * 'app' for apps you installed (and Glasshouse's own data), 'lg' for what LG
+ * 'app' for apps you installed (and Debloat-TV's own data), 'lg' for what LG
  * puts on every TV and you cannot remove, 'sys' for the system's own files.
  */
 function groupOf(rel, kind) {
@@ -191,7 +191,7 @@ function perApp(nodesByVolume, apps) {
     (function walk(node, counted) {
       var name = node.p.slice(node.p.lastIndexOf('/') + 1);
       var here = counted;
-      // Glasshouse's own data: its history, icons, wallpapers and logs.
+      // Debloat-TV's own data: its history, icons, wallpapers and logs.
       if (/\/var\/lib\/tvweb$/.test(node.p) && !totals.glasshouse) {
         totals.glasshouse = { id: 'glasshouse', kb: node.s, parts: [{ path: node.p, kb: node.s, volume: v.kind }] };
       }
@@ -207,7 +207,7 @@ function perApp(nodesByVolume, apps) {
     })(v.tree, {});
   });
   return Object.keys(totals).map(function (id) {
-    var a = ids[id] || { title: 'Glasshouse', removable: true, own: true }, t = totals[id];
+    var a = ids[id] || { title: 'Debloat-TV', removable: true, own: true }, t = totals[id];
     t.parts.sort(function (x, y) { return y.kb - x.kb; });
     return {
       id: id,

@@ -167,10 +167,10 @@
     "text": "Eigene",
     "from": "Custom"
   },
-  "home.colours.desc": {"from": "The text on Glasshouse Home, the highlight behind the chosen tile, and the accent that frames it and marks what was last on. The quieter text is a shade of the text colour.", "text": "Der Text auf Glasshouse Home, die Hervorhebung hinter der gewählten Kachel sowie die Akzentfarbe für deren Rahmen und die zuletzt genutzte Quelle. Gedimmter Text ist eine Abstufung der Textfarbe."},
+  "home.colours.desc": {"from": "The text on Debloat-TV Home, the highlight behind the chosen tile, and the accent that frames it and marks what was last on. The quieter text is a shade of the text colour.", "text": "Der Text auf Debloat-TV Home, die Hervorhebung hinter der gewählten Kachel sowie die Akzentfarbe für deren Rahmen und die zuletzt genutzte Quelle. Gedimmter Text ist eine Abstufung der Textfarbe."},
   "home.colours.glasshouse": {
-    "text": "Glasshouse",
-    "from": "Glasshouse"
+    "text": "Debloat-TV",
+    "from": "Debloat-TV"
   },
   "home.colours.ice": {
     "text": "Eis",
@@ -197,8 +197,8 @@
     "from": "Colours"
   },
   "home.colours.tvHint": {
-    "text": "Schrift und Akzent auf Glasshouse Home. Jede Farbe lässt sich im Home-Tab des Browser-Dashboards wählen.",
-    "from": "The text and accent on Glasshouse Home. Any colour can be picked on the browser dashboard’s Home tab."
+    "text": "Schrift und Akzent auf Debloat-TV Home. Jede Farbe lässt sich im Home-Tab des Browser-Dashboards wählen.",
+    "from": "The text and accent on Debloat-TV Home. Any colour can be picked on the browser dashboard’s Home tab."
   },
   "home.colours.warm": {
     "text": "Warm",
@@ -249,12 +249,12 @@
     "from": "Earlier"
   },
   "home.fault.desc": {
-    "text": "Glasshouse Home kommt zurück, sobald es antwortet. Bleibt es stumm, kommt nach wenigen Minuten LGs Home zurück.",
-    "from": "Glasshouse Home comes back when it answers. Should it stay silent, LG's Home comes back in a few minutes."
+    "text": "Debloat-TV Home kommt zurück, sobald es antwortet. Bleibt es stumm, kommt nach wenigen Minuten LGs Home zurück.",
+    "from": "Debloat-TV Home comes back when it answers. Should it stay silent, LG's Home comes back in a few minutes."
   },
   "home.fault.title": {
-    "text": "Glasshouse antwortet nicht",
-    "from": "Glasshouse is not answering"
+    "text": "Debloat-TV antwortet nicht",
+    "from": "Debloat-TV is not answering"
   },
   "home.folder.label": {
     "text": "In „Weitere Apps“",
@@ -277,8 +277,8 @@
     "from": "Press again to hide it"
   },
   "home.hideLgDesc": {
-    "text": "Etwa 25 Sekunden nach einem Kaltstart, bis Glasshouse Home seinen Platz einnimmt, öffnet sich LGs Home als schwarzer Bildschirm statt mit eigenem Inhalt.",
-    "from": "For about 25 seconds after a cold start, until Glasshouse Home takes its place, LG’s Home opens as a black screen instead of its own."
+    "text": "Etwa 25 Sekunden nach einem Kaltstart, bis Debloat-TV Home seinen Platz einnimmt, öffnet sich LGs Home als schwarzer Bildschirm statt mit eigenem Inhalt.",
+    "from": "For about 25 seconds after a cold start, until Debloat-TV Home takes its place, LG’s Home opens as a black screen instead of its own."
   },
   "home.hint.desc": {
     "text": "Kacheln und Reihen verschieben oder ausblenden. LG Home ist die letzte Kachel bei Apps.",
@@ -293,16 +293,16 @@
     "from": "Apps are in LG's order. With History switched on in Advanced, new apps are placed by how much each is used."
   },
   "home.isOffDesc": {
-    "text": "An LGs Home wird nichts geändert: Glasshouse Home liegt darüber, solange es eingeschaltet ist; Ausschalten nimmt es wieder weg.",
-    "from": "Nothing of LG’s is changed: Glasshouse Home is laid over LG’s Home while on, and switching off takes it away."
+    "text": "An LGs Home wird nichts geändert: Debloat-TV Home liegt darüber, solange es eingeschaltet ist; Ausschalten nimmt es wieder weg.",
+    "from": "Nothing of LG’s is changed: Debloat-TV Home is laid over LG’s Home while on, and switching off takes it away."
   },
   "home.isOnDesc": {
     "text": "Es öffnet sich an LGs Home statt: mit Home- und Zurück-Taste und wenn der TV auf Home aufwacht.",
     "from": "It opens in LG’s Home’s place: with the Home and Back buttons, and when the TV wakes on Home."
   },
   "home.isOnLgOpen": {
-    "text": "LGs Home ist vorerst geöffnet. Glasshouse Home kommt zurück, sobald etwas anderes geöffnet oder Home gedrückt wird.",
-    "from": "LG’s Home is open for now. Glasshouse Home comes back when something else is opened, or Home is pressed."
+    "text": "LGs Home ist vorerst geöffnet. Debloat-TV Home kommt zurück, sobald etwas anderes geöffnet oder Home gedrückt wird.",
+    "from": "LG’s Home is open for now. Debloat-TV Home comes back when something else is opened, or Home is pressed."
   },
   "home.isOnPending": {
     "text": "Eingeschaltet, aber LGs Home ist noch an seinem Platz. Aus- und wieder Einschalten versucht es erneut.",
@@ -317,8 +317,8 @@
     "from": "Rows and tiles"
   },
   "home.layoutDesc": {
-    "text": "Apps und Eingänge kommen vom TV: unerwünschte ausblenden. Sender sind nur die hier hinzugefügten. OK auf Glasshouse Home halten ordnet dasselbe Layout am TV.",
-    "from": "Apps and inputs come from the TV: hide the ones not wanted. Channels are only the ones added here. Holding OK on Glasshouse Home arranges the same layout on the TV."
+    "text": "Apps und Eingänge kommen vom TV: unerwünschte ausblenden. Sender sind nur die hier hinzugefügten. OK auf Debloat-TV Home halten ordnet dasselbe Layout am TV.",
+    "from": "Apps and inputs come from the TV: hide the ones not wanted. Channels are only the ones added here. Holding OK on Debloat-TV Home arranges the same layout on the TV."
   },
   "home.lgHome": {
     "text": "LG Home",
@@ -353,8 +353,8 @@
     "from": "Picture details"
   },
   "home.pictureDesc": {
-    "text": "Oben rechts auf Glasshouse Home: Auflösung, Bildwiederholrate und HDR des zuletzt Gesehenen sowie Bildmodus und Helligkeit.",
-    "from": "In the top right of Glasshouse Home: the resolution, refresh rate and HDR of what was last on, and the picture mode and brightness it gets."
+    "text": "Oben rechts auf Debloat-TV Home: Auflösung, Bildwiederholrate und HDR des zuletzt Gesehenen sowie Bildmodus und Helligkeit.",
+    "from": "In the top right of Debloat-TV Home: the resolution, refresh rate and HDR of what was last on, and the picture mode and brightness it gets."
   },
   "home.place": {
     "text": "Wo sie erscheint",
@@ -441,16 +441,16 @@
     "from": "LG Home restoration is incomplete"
   },
   "home.restoreRetry": {
-    "text": "LG Home erst wiederherstellen, bevor Glasshouse Home erneut eingeschaltet wird.",
-    "from": "Retry restoring LG Home before switching Glasshouse Home on again."
+    "text": "LG Home erst wiederherstellen, bevor Debloat-TV Home erneut eingeschaltet wird.",
+    "from": "Retry restoring LG Home before switching Debloat-TV Home on again."
   },
   "home.retryRestore": {
     "text": "LG Home erneut wiederherstellen",
     "from": "Retry restoring LG Home"
   },
   "home.row.addChannels": {
-    "text": "Sender in den Home-Einstellungen von Glasshouse hinzufügen",
-    "from": "Add channels in Glasshouse’s Home settings"
+    "text": "Sender in den Home-Einstellungen von Debloat-TV hinzufügen",
+    "from": "Add channels in Debloat-TV’s Home settings"
   },
   "home.row.apps": {
     "text": "Apps",
@@ -513,20 +513,20 @@
     "from": "Your order"
   },
   "home.sortCustomDesc": {
-    "text": "Wie hier angeordnet oder durch Halten von OK auf Glasshouse Home.",
-    "from": "As arranged here, or by holding OK on Glasshouse Home."
+    "text": "Wie hier angeordnet oder durch Halten von OK auf Debloat-TV Home.",
+    "from": "As arranged here, or by holding OK on Debloat-TV Home."
   },
   "home.sortRecent": {
     "text": "Zuletzt geöffnet",
     "from": "Last opened"
   },
   "home.sortRecentDesc": {
-    "text": "Die zuletzt geöffnete Kachel steht vorn, egal ob von Glasshouse Home aus geöffnet oder nicht. Noch nicht geöffnete Kacheln folgen in der Reihenfolge dieser Reihe.",
-    "from": "The tile opened last comes first, whether it was opened from Glasshouse Home or not. Tiles not yet opened follow in this row’s own order."
+    "text": "Die zuletzt geöffnete Kachel steht vorn, egal ob von Debloat-TV Home aus geöffnet oder nicht. Noch nicht geöffnete Kacheln folgen in der Reihenfolge dieser Reihe.",
+    "from": "The tile opened last comes first, whether it was opened from Debloat-TV Home or not. Tiles not yet opened follow in this row’s own order."
   },
   "home.title": {
-    "text": "Glasshouse Home",
-    "from": "Glasshouse Home"
+    "text": "Debloat-TV Home",
+    "from": "Debloat-TV Home"
   },
   "home.wall.chooseImage": {
     "text": "Ein Bild als JPEG, PNG oder WebP bis 25 MB wählen.",
@@ -565,8 +565,8 @@
     "from": "The image could not be uploaded."
   },
   "home.wall.uploadHelp": {
-    "text": "JPEG, PNG oder WebP, bis 25 MB. Bilder werden vor dem Hochladen auf 1920 × 1080 angepasst – die Größe, in der Glasshouse Home gezeichnet wird – und füllen den Bildschirm.",
-    "from": "JPEG, PNG or WebP, up to 25 MB. Images are resized to fit 1920 × 1080, the size Glasshouse Home is drawn at, before upload, and fill the screen."
+    "text": "JPEG, PNG oder WebP, bis 25 MB. Bilder werden vor dem Hochladen auf 1920 × 1080 angepasst – die Größe, in der Debloat-TV Home gezeichnet wird – und füllen den Bildschirm.",
+    "from": "JPEG, PNG or WebP, up to 25 MB. Images are resized to fit 1920 × 1080, the size Debloat-TV Home is drawn at, before upload, and fill the screen."
   },
   "home.wall.uploading": {
     "text": "Wird hochgeladen…",
@@ -577,8 +577,8 @@
     "from": "{name} (partial)"
   },
   "home.hideLgWarn": {
-    "text": "Warnung: Läuft Glasshouse nicht mehr (etwa nach einem Firmware-Update, das Root entfernt), bleibt LGs Home schwarz, bis es per SSH zurückgesetzt wird.",
-    "from": "Warning: If Glasshouse stops running (for example after a firmware update removes root), LG’s Home will stay black until it is put back over SSH."
+    "text": "Warnung: Läuft Debloat-TV nicht mehr (etwa nach einem Firmware-Update, das Root entfernt), bleibt LGs Home schwarz, bis es per SSH zurückgesetzt wird.",
+    "from": "Warning: If Debloat-TV stops running (for example after a firmware update removes root), LG’s Home will stay black until it is put back over SSH."
   },
   "home.wall.add": {
     "text": "Bild hinzufügen",
@@ -627,7 +627,7 @@
  "home.preview.noPicture": {"text": "Kein Bild", "from": "No picture"},
  "home.row.recArrange": {"text": "Vorschläge deiner Apps, in der Reihenfolge der Apps-Reihe", "from": "Your apps’ picks, in the Apps row’s order"},
  "home.row.recFrom": {"text": "Von {app}", "from": "From {app}"},
- "home.row.recOff": {"text": "In den Home-Einstellungen von Glasshouse einschalten", "from": "Switch on in Glasshouse’s Home settings"},
+ "home.row.recOff": {"text": "In den Home-Einstellungen von Debloat-TV einschalten", "from": "Switch on in Debloat-TV’s Home settings"},
  "home.row.recommended": {"text": "Empfohlen", "from": "Recommended"},
  "home.search.blockedLevel": {"text": "Die Einstellung „Alles“ des Werbeblockers blockiert die LG-Suche. Stelle ihn im Dashboard-Tab „Datenschutz“ auf „Werbung und Telemetrie“ oder aus.", "from": "The ad blocker’s Everything setting blocks LG’s search. Set it to Ads & telemetry or off on the dashboard’s Privacy tab."},
  "home.search.blockedList": {"text": "Die Hosts-Liste des Werbeblockers blockiert {host}, das die LG-Suche braucht. Entferne es im Dashboard-Tab „Datenschutz“ aus der Liste.", "from": "The ad blocker’s hosts list blocks {host}, which LG’s search needs. Take it out of the list on the dashboard’s Privacy tab."},
@@ -720,8 +720,8 @@
  "home.tv.removed": {"text": "{name} wurde aus der Zeile entfernt", "from": "{name} is off the row"},
  "home.choose": {"text": "Launcher auswählen", "from": "Choose your launcher"},
  "home.custom": {"text": "Eigener", "from": "Custom"},
- "home.minimalName": {"text": "Glasshouse Minimal", "from": "Glasshouse Minimal"},
- "home.experimentalAny": {"text": "Experimentell: Es funktioniert möglicherweise nicht immer wie erwartet. Glasshouse Home, Glasshouse Minimal und eigene Launcher ersetzen jeweils LGs Startbildschirm. Wenn einer nicht richtig funktioniert, halten Sie die Home-Taste der Fernbedienung eine Sekunde gedrückt, um LGs Startbildschirm zu öffnen, oder wählen Sie hier LG Home, um zurückzuwechseln. In der ersten halben Minute nach einem Kaltstart zeigt Home eine Meldung, dass es startet.", "from": "Experimental: it may not always work as expected. Glasshouse Home, Glasshouse Minimal and custom launchers each replace LG’s Home screen. If one misbehaves, hold Home on the remote for a second to open LG’s Home, or choose LG Home here to switch back. For the first half minute after the TV starts from cold, Home shows a message that it is starting."},
+ "home.minimalName": {"text": "Debloat-TV Minimal", "from": "Debloat-TV Minimal"},
+ "home.experimentalAny": {"text": "Experimentell: Es funktioniert möglicherweise nicht immer wie erwartet. Debloat-TV Home, Debloat-TV Minimal und eigene Launcher ersetzen jeweils LGs Startbildschirm. Wenn einer nicht richtig funktioniert, halten Sie die Home-Taste der Fernbedienung eine Sekunde gedrückt, um LGs Startbildschirm zu öffnen, oder wählen Sie hier LG Home, um zurückzuwechseln. In der ersten halben Minute nach einem Kaltstart zeigt Home eine Meldung, dass es startet.", "from": "Experimental: it may not always work as expected. Debloat-TV Home, Debloat-TV Minimal and custom launchers each replace LG’s Home screen. If one misbehaves, hold Home on the remote for a second to open LG’s Home, or choose LG Home here to switch back. For the first half minute after the TV starts from cold, Home shows a message that it is starting."},
  "home.restartsAppsAny": {"text": "Auf diesem Fernseher startet der Wechsel weg von LG Home oder zurück, oder das Gedrückthalten von Home für LGs Startbildschirm, die App-Verwaltung des Fernsehers neu, die geöffnete Apps schließt.", "from": "On this TV, switching away from LG Home or back to it, or holding Home for LG’s Home, restarts the TV’s app manager, which closes the apps that are open."},
  "home.launcher.doneOffCustom": {"text": "Fertig. Drücken Sie oben auf Eigener, um ihn zum Startbildschirm des Fernsehers zu machen.", "from": "Done. Press Custom above to make it the TV’s Home."},
  "home.showTvLogosDescName": {"text": "Bei Internet-TV: das Logo der Playlist für jeden Sender. Aus zeigt stattdessen den Namen des Senders.", "from": "On Internet TV: the playlist’s logo for each channel. Off shows the channel’s name in its place."},
@@ -856,7 +856,7 @@
  "ss.entityList.statusNeedMore": {"text": "Fügen Sie mindestens {min} Entitäten hinzu ({count} von {max} eingerichtet). Wechselt der Reihe nach und verschiebt Pixel bei jedem Wechsel zum OLED-Schutz.", "from": "Add at least {min} entities ({count} of {max} configured). Cycles in order and shifts pixels on every change to prevent OLED burn-in."},
  "ss.entityList.statusReady": {"text": "Wechselt der Reihe nach durch {count} von {max} Entitäten. Feld leer lassen, um den Home Assistant-Namen zu nutzen.", "from": "Cycling through {count} of {max} entities in order. Leave a label blank to use the Home Assistant name."},
  "ha.enabled.off": {"text": "Ausgeschaltet. Die Home-Assistant-Bildschirmschoner und die aus Entitäten gelesenen Werte auf einen Blick sind nicht verfügbar. Adresse und Token bleiben gespeichert.", "from": "Turned off. The Home Assistant screen savers and the values at a glance read from entities are unavailable. The saved address and token are kept."},
- "ha.enabled.on": {"text": "Glasshouse kann die Home-Assistant-Entitäten lesen, die für die Bildschirmschoner und für die Werte auf einen Blick auf Glasshouse Home gewählt sind.", "from": "Glasshouse can read the Home Assistant entities chosen for its screen savers and for the values at a glance on Glasshouse Home."},
+ "ha.enabled.on": {"text": "Debloat-TV kann die Home-Assistant-Entitäten lesen, die für die Bildschirmschoner und für die Werte auf einen Blick auf Debloat-TV Home gewählt sind.", "from": "Debloat-TV can read the Home Assistant entities chosen for its screen savers and for the values at a glance on Debloat-TV Home."},
  "ha.savedOff": {"text": "Gespeichert (Home Assistant-API ist ausgeschaltet).", "from": "Saved (Home Assistant API is turned off)."},
  "ha.status.checking": {"text": "Wird geprüft...", "from": "Checking..."},
  "srv.saver.color.amber": {"text": "Bernstein", "from": "Amber"},
@@ -888,7 +888,7 @@
  "tab.inputs": {"text": "Eingänge", "from": "Inputs"},
  "tab.remote": {"text": "Fernbedienung", "from": "Remote"},
  "inputs.yours": {"text": "Ihre Eingänge", "from": "Your inputs"},
- "inputs.yours.desc": {"text": "Die Eingänge, die die Glasshouse-Eingangsleiste und Glasshouse-Launcher anbieten, und ihre Reihenfolge. Hier ausgeblendete fehlen in beiden.", "from": "The inputs Glasshouse Input bar and Glasshouse launchers offer, and their order. Hiding one here hides it on both."},
+ "inputs.yours.desc": {"text": "Die Eingänge, die die Debloat-TV-Eingangsleiste und Debloat-TV-Launcher anbieten, und ihre Reihenfolge. Hier ausgeblendete fehlen in beiden.", "from": "The inputs Debloat-TV Input bar and Debloat-TV launchers offer, and their order. Hiding one here hides it on both."},
  "inputs.bar.desc": {"text": "Eine Leiste Ihrer Eingänge über dem Bild, anstelle der Liste von LG. Eine Taste der Fernbedienung öffnet sie und schaltet durch.", "from": "A strip of your inputs over the picture, in place of LG’s list. A key on the remote opens it and steps through them."},
  "inputs.noSignal.desc": {"text": "Was ein Eingang ohne Signal zeigt.", "from": "What an input with nothing coming in shows."},
  "inputs.none": {"text": "An den Eingängen dieses TVs lässt sich von hier aus nichts ändern.", "from": "Nothing about this TV’s inputs can be changed from here."},
@@ -899,16 +899,16 @@
  "inputs.bar.isOther": {"text": "Im Tab Fernbedienung auf etwas anderes gesetzt: {opens}.", "from": "Set to something else on the Remote tab: {opens}."},
  "srv.service.accountmanager": {"text": "LG-Konto", "from": "LG Account"},
  "srv.service.accountmanager.desc": {"text": "Hält den TV bei einem LG-Konto angemeldet. Die Einstellungen warten darauf, bevor sie sich öffnen, bis zu 30 s, wenn LGs Server blockiert sind. Aus funktioniert alles nicht mehr, was das LG-Konto braucht, etwa die Anmeldung, ThinQ und der LG Content Store.", "from": "Keeps the TV signed in to an LG account. Settings waits for it before it opens, for up to 30 s where LG's servers are blocked. Off, anything that needs the LG account, such as signing in, ThinQ and the LG Content Store, stops working."},
- "home.bar.name": {"text": "Glasshouse Bar", "from": "Glasshouse Bar"},
- "home.bar.isOn": {"text": "Glasshouse Bar öffnet sich mit Home", "from": "Glasshouse Bar opens on Home"},
+ "home.bar.name": {"text": "Debloat-TV Bar", "from": "Debloat-TV Bar"},
+ "home.bar.isOn": {"text": "Debloat-TV Bar öffnet sich mit Home", "from": "Debloat-TV Bar opens on Home"},
  "home.bar.isOnDesc": {"text": "Die Home-Taste öffnet eine Reihe Ihrer Apps und Eingänge über dem Bild; Zurück oder Home schließt sie. LGs Home bleibt an seinem Platz, seine Kachel steht am Ende der Apps.", "from": "The Home button opens a row of your apps and inputs over the picture; Back or Home closes it. LG’s Home stays in its place, and its tile is at the end of the apps."},
- "tv.home.bar.on": {"text": "OK drücken, um Glasshouse Bar zu verwenden", "from": "Press OK to use Glasshouse Bar"},
- "srv.homebar.notOffered": {"text": "Glasshouse Bar wird auf diesem TV nicht angeboten.", "from": "Glasshouse Bar is not offered on this TV."},
+ "tv.home.bar.on": {"text": "OK drücken, um Debloat-TV Bar zu verwenden", "from": "Press OK to use Debloat-TV Bar"},
+ "srv.homebar.notOffered": {"text": "Debloat-TV Bar wird auf diesem TV nicht angeboten.", "from": "Debloat-TV Bar is not offered on this TV."},
  "srv.homebar.homeOff": {"text": "LGs Home konnte seinen Platz nicht zurückbekommen.", "from": "Could not give LG's Home its place back."},
- "srv.homebar.install": {"text": "Die App von Glasshouse Bar konnte nicht installiert werden.", "from": "Could not install Glasshouse Bar's app."},
- "srv.homebar.key": {"text": "Die Home-Taste konnte nicht an Glasshouse Bar gegeben werden.", "from": "Could not give the Home key to Glasshouse Bar."},
+ "srv.homebar.install": {"text": "Die App von Debloat-TV Bar konnte nicht installiert werden.", "from": "Could not install Debloat-TV Bar's app."},
+ "srv.homebar.key": {"text": "Die Home-Taste konnte nicht an Debloat-TV Bar gegeben werden.", "from": "Could not give the Home key to Debloat-TV Bar."},
  "srv.homebar.keyBack": {"text": "Die Home-Taste konnte nicht an LG zurückgegeben werden.", "from": "Could not give the Home key back to LG."},
- "home.layoutDescBar": {"text": "Welche Apps und Eingänge des TVs Glasshouse Bar zeigt, und in welcher Reihenfolge. Apps in „Weitere Apps“ fehlen darin.", "from": "Which of the TV’s apps and inputs Glasshouse Bar shows, and in what order. Apps in More apps are left out of it."},
+ "home.layoutDescBar": {"text": "Welche Apps und Eingänge des TVs Debloat-TV Bar zeigt, und in welcher Reihenfolge. Apps in „Weitere Apps“ fehlen darin.", "from": "Which of the TV’s apps and inputs Debloat-TV Bar shows, and in what order. Apps in More apps are left out of it."},
  "home.lgHomeShort": {"text": "Integrierter LG-Startbildschirm", "from": "LG’s built-in home screen"},
  "home.ghShort": {"text": "Uhr, Reihen, Hintergrundbilder und Vorschau", "from": "Clock, rows, wallpapers & preview"},
  "home.minimalShort": {"text": "Schlichte Textlisten auf Schwarz", "from": "Plain text lists on black"},
@@ -918,7 +918,7 @@
  "inputs.noSignal.lgDesc": {"text": "Bild und Hinweis mit „Kein Signal“.", "from": "Picture and advice with “No Signal”."},
  "inputs.noSignal.icon": {"text": "Getrenntes Kabel", "from": "Disconnected cable"},
  "inputs.noSignal.iconDesc": {"text": "Zeigt ein dezentes Symbol für ein getrenntes Kabel statt „Kein Signal“.", "from": "Shows a subtle disconnected cable icon instead of “No Signal”."},
- "apps.inputBar": {"text": "Glasshouse-Eingangsleiste", "from": "Glasshouse Input bar"},
+ "apps.inputBar": {"text": "Debloat-TV-Eingangsleiste", "from": "Debloat-TV Input bar"},
  "inputs.nameLabel": {"text": "Eingangsname", "from": "Input name"},
  "inputs.kind.dms": {"text": "Medienserver", "from": "Media server"},
  "inputs.kind.usb": {"text": "USB", "from": "USB"},
@@ -928,23 +928,23 @@
  "inputs.showMediaServersDesc": {"text": "Zeigt im Netzwerk gefundene DLNA-Medienserver neben den TV-Eingängen an. Aus blendet alle aktuellen und künftigen Medienserver aus.", "from": "Shows DLNA media servers discovered on your network alongside your TV’s inputs. Leave off to hide all current and future media servers."},
  "inputs.bar.transparent": {"text": "Transparente Kacheln", "from": "Transparent tiles"},
  "inputs.bar.transparentDesc": {"text": "Lässt das Bild durch die Kacheln der Leiste scheinen.", "from": "Lets the picture show through the bar’s tiles."},
- "srv.compat.bar.old": {"text": "webOS 3 hat keine Tastenfilter für die Fernbedienung, die die Eingangsleiste und die Glasshouse Bar öffnen.", "from": "webOS 3 has no remote key filters, which open the input bar and Glasshouse Bar."},
- "srv.compat.bar.new": {"text": "Ab webOS 11 gehören die Tasten der Fernbedienung LG und können keine App von Glasshouse öffnen.", "from": "From webOS 11 the remote's keys are LG's own, and cannot open an app of Glasshouse's."},
- "home.compat.untried": {"text": "Für Glasshouse Home, Minimal und eigene Launcher liegt noch keine Meldung vor, dass sie unter webOS {version} funktionieren. Falls einer Probleme macht, wählen Sie LG Home, um alles zurückzusetzen.", "from": "Glasshouse Home, Minimal and custom launchers have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back."},
- "home.compat.untriedBar": {"text": "Für die Glasshouse Bar liegt noch keine Meldung vor, dass sie unter webOS {version} funktioniert. Falls sie Probleme macht, wählen Sie LG Home, um alles zurückzusetzen.", "from": "Glasshouse Bar has not yet been reported working on webOS {version}. If it misbehaves, choose LG Home to put everything back."},
+ "srv.compat.bar.old": {"text": "webOS 3 hat keine Tastenfilter für die Fernbedienung, die die Eingangsleiste und die Debloat-TV Bar öffnen.", "from": "webOS 3 has no remote key filters, which open the input bar and Debloat-TV Bar."},
+ "srv.compat.bar.new": {"text": "Ab webOS 11 gehören die Tasten der Fernbedienung LG und können keine App von Debloat-TV öffnen.", "from": "From webOS 11 the remote's keys are LG's own, and cannot open an app of Debloat-TV's."},
+ "home.compat.untried": {"text": "Für Debloat-TV Home, Minimal und eigene Launcher liegt noch keine Meldung vor, dass sie unter webOS {version} funktionieren. Falls einer Probleme macht, wählen Sie LG Home, um alles zurückzusetzen.", "from": "Debloat-TV Home, Minimal and custom launchers have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back."},
+ "home.compat.untriedBar": {"text": "Für die Debloat-TV Bar liegt noch keine Meldung vor, dass sie unter webOS {version} funktioniert. Falls sie Probleme macht, wählen Sie LG Home, um alles zurückzusetzen.", "from": "Debloat-TV Bar has not yet been reported working on webOS {version}. If it misbehaves, choose LG Home to put everything back."},
  "inputs.compat.untried": {"text": "Für die Eingangsleiste liegt noch keine Meldung vor, dass sie unter webOS {version} funktioniert. Falls sie Probleme macht, stellen Sie die Eingangstaste wieder auf die Liste von LG.", "from": "The input bar has not yet been reported working on webOS {version}. If it misbehaves, set the Input key back to LG’s list."},
  "tv.compat.untried": {"text": "Noch nicht als funktionierend unter webOS {version} gemeldet. Der Tab „Home“ des Web-Dashboards hat Links, um zu melden, wie es läuft.", "from": "Not yet reported working on webOS {version}. The Home tab of the web dashboard has links to report how it goes."},
  "compat.reportProblem": {"text": "Problem melden", "from": "Report a problem"},
  "compat.reportWorks": {"text": "Melden, dass es funktioniert", "from": "Tell us it works"},
- "home.compat.untriedBoth": {"text": "Für Glasshouse Home, Minimal, eigene Launcher und die Glasshouse Bar liegt noch keine Meldung vor, dass sie unter webOS {version} funktionieren. Falls einer Probleme macht, wählen Sie LG Home, um alles zurückzusetzen.", "from": "Glasshouse Home, Minimal, custom launchers and Glasshouse Bar have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back."},
+ "home.compat.untriedBoth": {"text": "Für Debloat-TV Home, Minimal, eigene Launcher und die Debloat-TV Bar liegt noch keine Meldung vor, dass sie unter webOS {version} funktionieren. Falls einer Probleme macht, wählen Sie LG Home, um alles zurückzusetzen.", "from": "Debloat-TV Home, Minimal, custom launchers and Debloat-TV Bar have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back."},
  "compat.copyDetails": {"text": "Details kopieren", "from": "Copy details"},
  "compat.copied": {"text": "Kopiert", "from": "Copied"},
  "compat.copyFailed": {"text": "Kopieren fehlgeschlagen", "from": "Could not copy"},
  "home.appNameLabel": {"text": "App-Name", "from": "App name"},
  "home.showAppLabels": {"text": "App-Namen", "from": "App labels"},
- "home.showAppLabelsDesc": {"text": "Unter jedem App-Symbol auf Glasshouse Home und der Glasshouse Bar. Aus lässt nur die Symbole.", "from": "Under each app icon on Glasshouse Home and Glasshouse Bar. Off leaves the icons on their own."},
+ "home.showAppLabelsDesc": {"text": "Unter jedem App-Symbol auf Debloat-TV Home und der Debloat-TV Bar. Aus lässt nur die Symbole.", "from": "Under each app icon on Debloat-TV Home and Debloat-TV Bar. Off leaves the icons on their own."},
  "home.colours.highlight": {"from": "Tile highlight", "text": "Kachelhervorhebung"},
- "home.colours.highlightHint": {"from": "The fill colour behind the focused tile on Glasshouse Home. Any colour can be picked on the browser dashboard’s Home tab.", "text": "Die Füllfarbe hinter der fokussierten Kachel auf Glasshouse Home. Im Home-Tab des Browser-Dashboards lässt sich jede beliebige Farbe wählen."},
+ "home.colours.highlightHint": {"from": "The fill colour behind the focused tile on Debloat-TV Home. Any colour can be picked on the browser dashboard’s Home tab.", "text": "Die Füllfarbe hinter der fokussierten Kachel auf Debloat-TV Home. Im Home-Tab des Browser-Dashboards lässt sich jede beliebige Farbe wählen."},
  "home.highlight.default": {"from": "Default", "text": "Standard"},
  "home.highlight.charcoal": {"from": "Charcoal", "text": "Anthrazit"},
  "home.highlight.slate": {"from": "Slate", "text": "Schiefer"},
@@ -965,7 +965,7 @@
  "home.video.sourceCount": {"text": "{count} Links, bis zu {max} Videos", "from": "{count} links, up to {max} videos"},
  "home.video.shuffle": {"text": "Zufällige Reihenfolge", "from": "Random order"},
  "home.video.shuffleHelp": {"text": "Jedes Video läuft einmal, bevor eines wiederholt wird.", "from": "Every video plays once before any plays again."},
- "home.video.captionsDesc": {"text": "Der Name jeder Szene und was zu sehen ist, während sie läuft, sofern eine Playlist sie angibt; ein einfacher Videolink hat keine. Auf Glasshouse Home in dessen Textfarbe und im Video-Bildschirmschoner, wo Uhr und Wetter eingestellt werden.", "from": "Each scene’s name, and what is in view as it plays, where a playlist gives them; a plain video link has none. Shown on Glasshouse Home in its text colour, and on the Video screen saver, where its clock and weather are set."},
+ "home.video.captionsDesc": {"text": "Der Name jeder Szene und was zu sehen ist, während sie läuft, sofern eine Playlist sie angibt; ein einfacher Videolink hat keine. Auf Debloat-TV Home in dessen Textfarbe und im Video-Bildschirmschoner, wo Uhr und Wetter eingestellt werden.", "from": "Each scene’s name, and what is in view as it plays, where a playlist gives them; a plain video link has none. Shown on Debloat-TV Home in its text colour, and on the Video screen saver, where its clock and weather are set."},
  "ss.video.shown": {"text": "Über dem Video", "from": "Shown over the video"},
  "ss.video.info": {"text": "Uhr und Wetter", "from": "Clock and weather"},
  "ss.video.clockFont": {"text": "Uhr in {font}", "from": "Clock in {font}"},
@@ -1002,8 +1002,8 @@
  "home.tv.streamPortNote": {"text": "Nur nötig, wenn der Kanal von einem anderen Port als der Adresse des Tuners kommen soll, etwa einem Transcoding-Profil auf Port 8002.", "from": "Only needed when the channel is to come from a different port than the tuner’s own address, such as a transcoding profile on 8002."},
  "home.tv.streamPortPh": {"text": "Leer: der des Tuners, meist 8001", "from": "Empty: the tuner’s own, usually 8001"},
  "home.tv.bad.streamPort": {"text": "Der Stream-Port muss eine Zahl von 1 bis 65535 sein.", "from": "The stream port must be a number from 1 to 65535."},
- "srv.remoteKeys.homeBar": {"text": "Glasshouse Bar", "from": "Glasshouse Bar"},
- "srv.remoteKeys.homeBarInstall": {"text": "Glasshouse Bar konnte nicht auf dem Fernseher installiert werden. Versuchen Sie es gleich noch einmal.", "from": "Glasshouse Bar could not be put on the TV. Try again in a moment."},
+ "srv.remoteKeys.homeBar": {"text": "Debloat-TV Bar", "from": "Debloat-TV Bar"},
+ "srv.remoteKeys.homeBarInstall": {"text": "Debloat-TV Bar konnte nicht auf dem Fernseher installiert werden. Versuchen Sie es gleich noch einmal.", "from": "Debloat-TV Bar could not be put on the TV. Try again in a moment."},
  "ctl.remoteLink.full": {"text": "Ganzes Dashboard", "from": "Full dashboard"},
  "header.remote": {"text": "Fernbedienung", "from": "Remote"},
  "remote.close": {"text": "Schließen", "from": "Close"},
@@ -1016,7 +1016,7 @@
  "apps.remoteKeys.inputNative": {"text": "Bei diesem Fernseher braucht die Input-Taste eine Änderung an LGs Tastenverwaltung. Beim Einstellen und beim Zurücksetzen auf LGs Liste startet der Bildschirm einmal neu, und die Änderung wird bei jedem Start des Fernsehers erneut vorgenommen.", "from": "On this TV the Input key needs a change to LG’s key handler. Setting it, or setting it back to LG’s list, restarts the TV’s screen once, and the change is made again each time the TV starts."},
  "apps.remoteKeys.channel": {"text": "Kanaltasten", "from": "Channel keys"},
  "apps.remoteKeys.channelNative": {"text": "Bei diesem Fernseher brauchen die Kanaltasten eine Änderung an LGs Tastenverwaltung. Beim Einstellen einer Taste, oder beim Zurücksetzen einer Taste auf „Wie von LG“, startet der Bildschirm einmal neu, und die Änderung wird bei jedem Start des Fernsehers erneut vorgenommen. Solange sie eingestellt ist, wechselt die Taste keinen Kanal mehr.", "from": "On this TV the channel keys need a change to LG’s key handler. Setting one, or setting one back to As LG has it, restarts the TV’s screen once, and the change is made again each time the TV starts. While set, the key no longer changes the channel."},
- "home.bar.native": {"text": "Bei diesem Fernseher braucht die Home-Taste für Glasshouse Bar eine Änderung an LGs Tastenverwaltung. Das Wählen der Leiste, oder danach eines anderen Launchers, startet den Bildschirm einmal neu, und die Änderung wird bei jedem Start des Fernsehers erneut vorgenommen.", "from": "On this TV the Home key needs a change to LG’s key handler for Glasshouse Bar. Choosing the bar, or any other launcher after it, restarts the TV’s screen once, and the change is made again each time the TV starts."},
+ "home.bar.native": {"text": "Bei diesem Fernseher braucht die Home-Taste für Debloat-TV Bar eine Änderung an LGs Tastenverwaltung. Das Wählen der Leiste, oder danach eines anderen Launchers, startet den Bildschirm einmal neu, und die Änderung wird bei jedem Start des Fernsehers erneut vorgenommen.", "from": "On this TV the Home key needs a change to LG’s key handler for Debloat-TV Bar. Choosing the bar, or any other launcher after it, restarts the TV’s screen once, and the change is made again each time the TV starts."},
  "ss.art.mine": {"text": "Ihre Bilder", "from": "Your pictures"},
  "ss.art.add": {"text": "Bilder hinzufügen", "from": "Add pictures"},
  "ss.art.everyHour": {"text": "Jede Stunde ein neues Bild", "from": "A new picture every hour"},
@@ -1062,7 +1062,7 @@
  "inputs.noSignal.art": {"text": "Bilderrahmen", "from": "Picture frame"},
  "srv.art.foldersFull": {"text": "Der Bilderrahmen nimmt bis zu {max} Netzwerkordner. Entfernen Sie einen, um einen weiteren hinzuzufügen.", "from": "The picture frame takes up to {max} network folders. Remove one to add another."},
  "srv.art.full": {"text": "Der Bilderrahmen fasst {max} Ihrer Bilder. Entfernen Sie eines, um ein weiteres hinzuzufügen.", "from": "The picture frame holds {max} of your pictures. Remove one to add another."},
- "srv.saver.noArt": {"text": "Er verlangt die Bilder des Bilderrahmens, die nur Glasshouses eigene Bildschirmschoner erhalten.", "from": "It asks for the picture frame's pictures, which only Glasshouse's own screen savers are given."},
+ "srv.saver.noArt": {"text": "Er verlangt die Bilder des Bilderrahmens, die nur Debloat-TVs eigene Bildschirmschoner erhalten.", "from": "It asks for the picture frame's pictures, which only Debloat-TV's own screen savers are given."},
  "ss.art.room": {"text": "Der Bilderrahmen fasst {max} Ihrer Bilder.", "from": "The picture frame holds {max} of your pictures."},
  "srv.art.empty2": {"text": "Fügen Sie Bilder hinzu oder wählen Sie eine Sammlung für den Bilderrahmen im Tab Bildschirmschoner.", "from": "Add pictures or pick a collection for the picture frame on the Screensaver tab."},
  "ss.art.now": {"text": "Wird gezeigt", "from": "Now showing"},
@@ -1134,7 +1134,7 @@
  "home.info.today": {"from": "today", "text": "heute"},
  "home.info.tomorrow": {"from": "tomorrow", "text": "morgen"},
  "home.info.weekday": {"from": "on {weekday}", "text": "am {weekday}"},
- "ha.api.desc": {"text": "Liest Home-Assistant-Entitäten live für die Home-Assistant-Bildschirmschoner (Ambient und Data Display) im Tab Bildschirmschoner und für die Werte auf einen Blick neben der Uhr von Glasshouse Home im Tab Home. Verbindet sich direkt über HTTP/HTTPS mit Home Assistant, ohne MQTT, und speichert ohne Neustart.", "from": "Reads live Home Assistant entities for the Home Assistant screen savers (Ambient and Data Display) on the Screensaver tab, and for the values at a glance beside Glasshouse Home's clock on the Home tab. Connects straight to Home Assistant over HTTP/HTTPS without using MQTT, and saves without restarting."},
+ "ha.api.desc": {"text": "Liest Home-Assistant-Entitäten live für die Home-Assistant-Bildschirmschoner (Ambient und Data Display) im Tab Bildschirmschoner und für die Werte auf einen Blick neben der Uhr von Debloat-TV Home im Tab Home. Verbindet sich direkt über HTTP/HTTPS mit Home Assistant, ohne MQTT, und speichert ohne Neustart.", "from": "Reads live Home Assistant entities for the Home Assistant screen savers (Ambient and Data Display) on the Screensaver tab, and for the values at a glance beside Debloat-TV Home's clock on the Home tab. Connects straight to Home Assistant over HTTP/HTTPS without using MQTT, and saves without restarting."},
   "ha.domain.all": {
     "text": "Alle",
     "from": "All"

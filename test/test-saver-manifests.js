@@ -27,7 +27,7 @@ screensavers.init({
 
 function byId(list, id) { return list.filter(function (m) { return m.id === id; })[0]; }
 
-// 1. Glasshouse's own come first, in their order, then the TV's own by name
+// 1. Debloat-TV's own come first, in their order, then the TV's own by name
 (function testOrder() {
   var ids = screensavers.catalog().map(function (e) { return e.id; });
   assert.strictEqual(ids[0], 'stock');
@@ -36,7 +36,7 @@ function byId(list, id) { return list.filter(function (m) { return m.id === id; 
   assert.ok(ids.indexOf('vitals') < ids.indexOf('user-mine'));
   assert.strictEqual(ids.indexOf('Bad_Name'), -1);
   assert.strictEqual(ids.indexOf('user-.hidden'), -1, 'a hidden folder is left out');
-  console.log('  ✓ Glasshouse\'s own come first in their order, then the TV\'s own');
+  console.log('  ✓ Debloat-TV\'s own come first in their order, then the TV\'s own');
 })();
 
 // 2. A folder's name is its id; an added one's starts user-, so none clash
@@ -158,7 +158,7 @@ function byId(list, id) { return list.filter(function (m) { return m.id === id; 
   assert.strictEqual(talker.available, true, talker.note);
   assert.deepEqual(talker.cautions, ['It reaches the network.', 'It can play sound.']);
   assert.strictEqual(byId(modes, 'user-mine').cautions, undefined);
-  assert.strictEqual(byId(modes, 'vitals').cautions, undefined, 'Glasshouse\'s own are not noted');
+  assert.strictEqual(byId(modes, 'vitals').cautions, undefined, 'Debloat-TV\'s own are not noted');
   // Where the TV's QtQuick is not known, a newer import is left to the TV
   screensavers.init({ luna: env.mockLuna, config: {}, webosVersion: '7.1.0',
     saverRoots: [{ dir: USER, builtin: false }] });
@@ -166,7 +166,7 @@ function byId(list, id) { return list.filter(function (m) { return m.id === id; 
   console.log('  ✓ QML that would show black cannot be picked; the network and sound are noted');
 })();
 
-// 9. The example Glasshouse installs among the TV's own reads as one of them
+// 9. The example Debloat-TV installs among the TV's own reads as one of them
 (function testShippedExample() {
   screensavers.init({
     luna: env.mockLuna,
@@ -183,7 +183,7 @@ function byId(list, id) { return list.filter(function (m) { return m.id === id; 
   var highway = byId(screensavers.screensaverList().modes, 'music-highway');
   assert.ok(highway, 'music-highway listed');
   assert.strictEqual(highway.author, 'vecluu');
-  console.log('  ✓ the pigs Glasshouse installs as an example read as an added screen saver');
+  console.log('  ✓ the pigs Debloat-TV installs as an example read as an added screen saver');
 })();
 
 // 10. Clock's Show option draws the seconds and date, and Clock with date's old
@@ -280,7 +280,7 @@ function byId(list, id) { return list.filter(function (m) { return m.id === id; 
   var newer = byId(modes, 'app-org-example-newer');
   assert.strictEqual(newer.available, false, 'QML too new for the TV cannot be picked');
   assert.ok(/QtQuick/.test(newer.note));
-  assert.ok(modes.indexOf(dvd) > modes.indexOf(byId(modes, 'vitals')), 'after Glasshouse\'s own');
+  assert.ok(modes.indexOf(dvd) > modes.indexOf(byId(modes, 'vitals')), 'after Debloat-TV\'s own');
 
   env.files[path.join(APP, '.tvweb-screensaver')] = 'app-org-example-aerial';
   screensavers.restageScreensaver();

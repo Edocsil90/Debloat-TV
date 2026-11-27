@@ -334,9 +334,9 @@ function renderPerf(d) {
   const sinceMs = d.now - d.since;
   const note = q('perf-note');
   if (n < 2) {
-    note.textContent = t('metrics.perf.gathering', 'Gathering readings. The charts fill in as Glasshouse takes one every 5 seconds.');
+    note.textContent = t('metrics.perf.gathering', 'Gathering readings. The charts fill in as Debloat-TV takes one every 5 seconds.');
   } else if (d.since > d.from + d.step * 2) {
-    note.textContent = t('metrics.perf.since', 'Glasshouse started {ago} ago, so the charts begin there.', { ago: perfDuration(sinceMs) });
+    note.textContent = t('metrics.perf.since', 'Debloat-TV started {ago} ago, so the charts begin there.', { ago: perfDuration(sinceMs) });
   } else {
     note.textContent = '';
   }

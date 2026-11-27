@@ -1,6 +1,6 @@
 /**
- * test/test-tile-hiding-handover.js - tile hiding handed to Glasshouse Home:
- * the apps it hid go on Glasshouse Home's hidden list (those in More apps
+ * test/test-tile-hiding-handover.js - tile hiding handed to Debloat-TV Home:
+ * the apps it hid go on Debloat-TV Home's hidden list (those in More apps
  * kept there), it is switched off, and sam is never restarted for it, even
  * where it does not read the apps again.
  *
@@ -52,11 +52,11 @@ home.setLayout({ hidden: { app: layout.hidden.app.concat(['netflix']) }, folder:
   apps.handOverToHome(home.hideApps, function (handed) {
     assert.strictEqual(handed, true);
     var hidden = home.layout().hidden.app;
-    assert.ok(hidden.indexOf('com.webos.app.camera') !== -1, 'what tile hiding hid stays hidden in Glasshouse Home');
+    assert.ok(hidden.indexOf('com.webos.app.camera') !== -1, 'what tile hiding hid stays hidden in Debloat-TV Home');
     assert.ok(hidden.indexOf('com.webos.app.mediadiscovery') === -1, 'an app in More apps stays there');
     assert.deepEqual(home.layout().folder, ['com.webos.app.mediadiscovery']);
     assert.strictEqual(hidden.filter(function (id) { return id === 'netflix'; }).length, 1, 'no duplicates');
-    console.log('  ✓ the apps tile hiding hid are hidden in Glasshouse Home, More apps kept');
+    console.log('  ✓ the apps tile hiding hid are hidden in Debloat-TV Home, More apps kept');
 
     assert.strictEqual(apps.isTileHidingEnabled(), false, 'tile hiding switched off');
     assert.strictEqual(refreshed, 1, 'sam asked to read the apps again');

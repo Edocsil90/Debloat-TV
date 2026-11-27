@@ -1,11 +1,11 @@
 /*
  * lib/guidepatch.js - the remote's Guide, Input, Home and channel keys on
- * webOS 11, for Glasshouse Home's guide, an app or input of the owner's
- * choice, Glasshouse Bar, and a channel key of the owner's choosing
+ * webOS 11, for Debloat-TV Home's guide, an app or input of the owner's
+ * choice, Debloat-TV Bar, and a channel key of the owner's choosing
  *
  * webOS 11's key filters are native. libappLaunch.so reads the configd value
  * com.webos.keyaction.tvGuide and launches its app with no launch parameters,
- * so Glasshouse Home cannot be told to open its guide, and with Home already
+ * so Debloat-TV Home cannot be told to open its guide, and with Home already
  * in front it launches nothing at all (isForegroundApp). The Input key has no
  * value to read: the library opens LG's input picker, named in a text of its
  * own. The Home key, in libsystemUI.so, asks the application manager for the
@@ -17,16 +17,16 @@
  *   input  the text both of the input picker's launches pass, which names the
  *          picker, names the app or input chosen instead (an id of up to 30
  *          characters, as the text is 41 bytes long)
- *   bar    the Home key launches Glasshouse Bar's app, through the call that
+ *   bar    the Home key launches Debloat-TV Bar's app, through the call that
  *          opens LG's settings for an always-on display, with its id and
  *          parameters changed
  *   channel  libpreProcess.so's first filter, which takes the keys the system
- *          profile lists, reads a list of Glasshouse's (BLOCK_PROFILE) in
+ *          profile lists, reads a list of Debloat-TV's (BLOCK_PROFILE) in
  *          place of LG's, so the channel keys set reach nothing of LG's
  *
  * Nothing of LG's is shipped: a library on the TV is read, found to be a
  * build listed here by its SHA-256 with the places changed put back, changed
- * in memory and written beside Glasshouse's own files. The copy is bind
+ * in memory and written beside Debloat-TV's own files. The copy is bind
  * mounted over LG's, which stays as it is on the read-only rootfs, and the
  * compositor (surface-manager), the only process that loads them, is
  * restarted once to read the copies. A change is made only while its key is
@@ -34,7 +34,7 @@
  * everything as LG has it nothing is mounted at all. Where the compositor does
  * not restart, the copies are taken off and it is restarted on LG's own. A
  * restart of the TV puts LG's libraries back until the next start of
- * Glasshouse. A build not listed here, or one changed anywhere else, is left
+ * Debloat-TV. A build not listed here, or one changed anywhere else, is left
  * alone.
  *
  * Strict ES5: runs on node 0.12.
@@ -131,7 +131,7 @@ var LIBRARIES = {
             // handleKeyBlockByApp takes every key named in the system profile's blockedKeys, which
             // the profile generator works out from LG's own feature files and nothing else can add
             // to. The name it reads in getProfiles' answer and the one it asks for become
-            // BLOCK_PROFILE, a value Glasshouse's override file sets.
+            // BLOCK_PROFILE, a value Debloat-TV's override file sets.
             { at: 0x152a8, was: '626c6f636b65644b657973', now: '7476776562426c6f636b73' },
             { at: 0x1533f, was: '626c6f636b65644b657973', now: '7476776562426c6f636b73' },
             // A key found in the list shows LG's "This button is not available" toast (createToast
@@ -557,7 +557,7 @@ function mountJobs(st, jobs, wanted, cb) {
   })(0);
 }
 
-// Whether Glasshouse's override file is on the TV, for putting everything back.
+// Whether Debloat-TV's override file is on the TV, for putting everything back.
 function holdsKeys() { return fs.existsSync(overridePath()); }
 
 module.exports = {

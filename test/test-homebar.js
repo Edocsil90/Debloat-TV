@@ -1,5 +1,5 @@
 /*
- * test/test-homebar.js - Glasshouse Bar (lib/homebar): chosen, LG's Home is
+ * test/test-homebar.js - Debloat-TV Bar (lib/homebar): chosen, LG's Home is
  * given its place back, the app installed and the Home key pointed at it, and
  * it is kept loaded; a step that fails leaves the TV as it was; switched off,
  * the Home key is LG's again and the app removed.
@@ -45,7 +45,7 @@ homebar.init({
     setImmediate(function () { cb(true); });
   },
   standing: function () { return 'tried'; },
-  homeOff: function (cb) { events.push(homeOn ? 'Glasshouse Home off' : 'LG Home already'); homeOn = false; setImmediate(function () { cb({ ok: true }); }); },
+  homeOff: function (cb) { events.push(homeOn ? 'Debloat-TV Home off' : 'LG Home already'); homeOn = false; setImmediate(function () { cb({ ok: true }); }); },
   byKey: function () { return byKey; }
 });
 
@@ -63,7 +63,7 @@ var steps = [
     keyRefused = true;
     homebar.enable(function (r) {
       assert.strictEqual(r.ok, false);
-      assert.deepEqual(events, ['Glasshouse Home off', 'install app', 'remove app'], 'the app taken away again');
+      assert.deepEqual(events, ['Debloat-TV Home off', 'install app', 'remove app'], 'the app taken away again');
       assert.strictEqual(homebar.enabled(), false);
       keyRefused = false;
       events = [];
@@ -139,7 +139,7 @@ var steps = [
       next();
     });
   },
-  // A remote key set to open it, beside Glasshouse Home (#1499).
+  // A remote key set to open it, beside Debloat-TV Home (#1499).
   function (next) {
     byKey = true;
     var before = preloads;

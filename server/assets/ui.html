@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000">
-<title>Glasshouse</title>
+<title>Debloat-TV</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="apple-touch-icon" href="/assets/dashboard-app/assets/icon130.png">
 <link rel="stylesheet" href="/assets/ui/ui.css">
@@ -60,12 +60,11 @@
 <aside class="sidenav" id="sidenav" aria-label="Sections" data-t-aria-label="nav.sections">
   <div class="sidenav-head">
     <span class="sidenav-brand">
-      <!-- docs/logo/glasshouse.svg without its tile. -->
-      <svg class="mark-logo" viewBox="124 104 264 302" aria-hidden="true">
-        <path d="M358 214 L256 134 L154 214 V342 A34 34 0 0 0 188 376 H324 A34 34 0 0 0 358 342 V286 H272"
-              fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- docs/logo/debloat-tv.svg without its tile. -->
+      <svg class="mark-logo" viewBox="100 110 312 294" aria-hidden="true">
+        <rect x="118" y="128" width="276" height="196" rx="40" fill="none" stroke="currentColor" stroke-width="36" stroke-linejoin="round"/><path d="M206 386 H306" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round"/><path d="M256 165 C262 208 274 220 317 226 C274 232 262 244 256 287 C250 244 238 232 195 226 C238 220 250 208 256 165 Z" fill="currentColor"/>
       </svg>
-      <span class="sidenav-titles"><span class="sidenav-title" translate="no">Glasshouse</span><span class="sidenav-tv" id="nav-tv" translate="no"></span></span>
+      <span class="sidenav-titles"><span class="sidenav-title" translate="no">Debloat-TV</span><span class="sidenav-tv" id="nav-tv" translate="no"></span></span>
     </span>
     <button type="button" class="nav-close" onclick="closeNav()" aria-label="Close menu" data-t-aria-label="nav.close">&times;</button>
   </div>
@@ -90,7 +89,7 @@
     <button type="button" role="tab" data-tab="ambient" id="tab-btn-ambient" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="7" width="12" height="10" rx="1.5"/><path d="M3 8v8M21 8v8M8 4h8M8 20h8"/></svg><span data-t="adv.ambient">Ambient Light</span></button>
     <button type="button" role="tab" data-tab="privacy"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/></svg><span data-t="tab.privacy">Privacy</span></button>
     <button type="button" role="tab" data-tab="advanced"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t="tab.system">System</span></button>
-    <div class="nav-grp" role="presentation" translate="no">Glasshouse</div>
+    <div class="nav-grp" role="presentation" translate="no">Debloat-TV</div>
     <button type="button" role="tab" data-tab="mqtt"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg><span translate="no">HA &amp; MQTT</span></button>
     <button type="button" role="tab" data-tab="server"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></svg><span data-t="tab.server">Server</span></button>
     <button type="button" role="tab" data-tab="tools"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15h4"/></svg><span data-t="tab.tools">Tools</span></button>
@@ -139,7 +138,7 @@
       </div>
     </details>
     <div class="nav-shortcuts" id="nav-shortcuts" aria-live="polite"></div>
-    <a class="nav-help" id="nav-help" href="https://rorygallagher2024.github.io/glasshouse/dashboard/" target="_blank" rel="noopener">
+    <a class="nav-help" id="nav-help" href="https://edocsil90.github.io/Debloat-TV/dashboard/" target="_blank" rel="noopener">
       <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.6c0 1.7-2.5 2.2-2.5 3.8M12 17h.01"/></svg>
       <span data-t="nav.help">Help</span>
       <svg class="nav-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M10 8h6v6"/></svg>
@@ -990,7 +989,7 @@
       <div class="prot-main">
         <div class="prot-title" data-t="server.tvUpdates.block">Block TV software updates</div>
         <div class="prot-desc" data-t="server.tvUpdates.block.desc">Stops the TV installing LG's system
-          updates, which can take away the access Glasshouse runs with. Apps and Glasshouse's own updates are
+          updates, which can take away the access Debloat-TV runs with. Apps and Debloat-TV's own updates are
           unaffected.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="upd-tvblock" onclick="toggleTvUpdates()">&mdash;</button></div>
@@ -1002,7 +1001,7 @@
     <div class="prot-row" id="row-clock12" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="adv.clock12">12-hour clock</div>
-        <div class="prot-desc" data-t="adv.clock12.desc">Shows the time as 9:40 PM rather than 21:40 on the TV dashboard, Glasshouse Home and the clock screen savers.</div>
+        <div class="prot-desc" data-t="adv.clock12.desc">Shows the time as 9:40 PM rather than 21:40 on the TV dashboard, Debloat-TV Home and the clock screen savers.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="btn_clock12" onclick="toggleClockHour12()">&mdash;</button></div>
     </div>
@@ -1033,7 +1032,7 @@
     <div class="prot-row" id="row-devscans" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="adv.deviceScans">Network device scans</div>
-        <div class="prot-desc" data-t="adv.deviceScans.desc">Glasshouse&rsquo;s switch for the scans themselves: the TV looking up every address on your home network, which a network-wide ad blocker
+        <div class="prot-desc" data-t="adv.deviceScans.desc">Debloat-TV&rsquo;s switch for the scans themselves: the TV looking up every address on your home network, which a network-wide ad blocker
           such as Pi-hole shows as hundreds of requests. Off, they stop on every TV, whatever Auto device detection is set to, and the TV finds no new
           devices for the Home Hub or LG&rsquo;s device setup. Off also stops the Magic Remote controlling a set-top box through LG&rsquo;s
           universal control.</div>
@@ -1354,8 +1353,8 @@
         next time the app starts. Only apps LG runs in a sandbox of their own are listed, once they have been
         opened; web apps share one process and cannot have their own.</div>
       <div class="pv-sub" data-t="apps.dns.doh.desc">Instead of addresses, an app can be given one https:// address for
-        DNS over HTTPS, such as https://dns.nextdns.io/ followed by a NextDNS profile ID. Glasshouse then answers
-        the app's lookups on the TV and sends each on over HTTPS, so the app finds nothing while Glasshouse is not
+        DNS over HTTPS, such as https://dns.nextdns.io/ followed by a NextDNS profile ID. Debloat-TV then answers
+        the app's lookups on the TV and sends each on over HTTPS, so the app finds nothing while Debloat-TV is not
         running, as in the first minute after the TV starts.</div>
       <div class="prot-table" id="apps-dns-list"></div>
     </details>
@@ -1366,7 +1365,7 @@
   <div class="lbl" data-t="tab.inputs">Inputs</div>
 
   <div class="tab-grp" id="inputs-grp-bar" hidden>
-    <div class="pv-sec" data-t="apps.inputBar">Glasshouse Input bar</div>
+    <div class="pv-sec" data-t="apps.inputBar">Debloat-TV Input bar</div>
     <div class="pv-sub apps-grp-d" data-t="inputs.bar.desc">A strip of your inputs over the picture, in place of LG&rsquo;s list. A key on the remote opens it and steps through them.</div>
     <div id="inputs-bar-compat"></div>
     <div class="pv-g" data-t="inputs.bar.inputKey">The Input key opens</div>
@@ -1380,7 +1379,7 @@
 
   <div class="tab-grp" id="inputs-grp-list" hidden>
     <div class="pv-sec" data-t="inputs.yours">Your inputs</div>
-    <div class="pv-sub apps-grp-d" data-t="inputs.yours.desc">The inputs Glasshouse Input bar and Glasshouse launchers offer, and their order. Hiding one here hides it on both.</div>
+    <div class="pv-sub apps-grp-d" data-t="inputs.yours.desc">The inputs Debloat-TV Input bar and Debloat-TV launchers offer, and their order. Hiding one here hides it on both.</div>
     <div id="inputs-list"></div>
   </div>
 
@@ -1437,17 +1436,17 @@
       <div class="pv-note warn" id="home-restart-note" hidden data-t="home.restartsAppsAny">On this TV, switching away from LG Home or back to it, or holding Home for LG&rsquo;s Home, restarts the TV&rsquo;s app manager, which closes the apps that are open.</div>
       <details class="pv-note warn" id="home-exp" hidden>
         <summary data-t="tv.audio.experimental">Experimental</summary>
-        <div data-t="home.experimentalAny">Experimental: it may not always work as expected. Glasshouse Home, Glasshouse Minimal and custom launchers each replace LG&rsquo;s Home screen. If one misbehaves, hold Home on the remote for a second to open LG&rsquo;s Home, or choose LG Home here to switch back. For the first half minute after the TV starts from cold, Home shows a message that it is starting.</div>
+        <div data-t="home.experimentalAny">Experimental: it may not always work as expected. Debloat-TV Home, Debloat-TV Minimal and custom launchers each replace LG&rsquo;s Home screen. If one misbehaves, hold Home on the remote for a second to open LG&rsquo;s Home, or choose LG Home here to switch back. For the first half minute after the TV starts from cold, Home shows a message that it is starting.</div>
       </details>
     </div>
   </div>
 
-  <!-- A launcher of the owner's own in Glasshouse Home's place: shown while it is
+  <!-- A launcher of the owner's own in Debloat-TV Home's place: shown while it is
        chosen, or once its button is pressed to set one up -->
   <div id="home-launcher" hidden>
   <div class="pv-sec" data-t="home.launcher.title">Custom launcher</div>
-  <div class="sub" data-t="home.launcher.intro">A home screen of your own in Glasshouse Home&rsquo;s place: a web app uploaded here, or a web page. The Home and Back buttons open it, as they do Glasshouse Home, and holding Home still opens LG&rsquo;s Home. If it stops working, LG&rsquo;s Home comes back by itself.</div>
-  <div class="pv-note warn" data-t="home.launcher.trust">A launcher can do anything on the TV that Glasshouse can. Only use one you trust.</div>
+  <div class="sub" data-t="home.launcher.intro">A home screen of your own in Debloat-TV Home&rsquo;s place: a web app uploaded here, or a web page. The Home and Back buttons open it, as they do Debloat-TV Home, and holding Home still opens LG&rsquo;s Home. If it stops working, LG&rsquo;s Home comes back by itself.</div>
+  <div class="pv-note warn" data-t="home.launcher.trust">A launcher can do anything on the TV that Debloat-TV can. Only use one you trust.</div>
   <div class="prot-table" id="home-launchers"></div>
   <div class="prot-table">
     <div class="prot-row">
@@ -1471,10 +1470,10 @@
   </div>
   <input type="file" id="home-launcher-file" accept=".ipk,.zip,.html,.htm" hidden onchange="homeLauncherPicked(this)">
   <div class="sub" id="home-launcher-note" role="status"></div>
-  <div class="pv-sub"><a href="https://rorygallagher2024.github.io/glasshouse/development/WRITING-LAUNCHERS/" target="_blank" rel="noopener" data-t="home.launcher.docs">Writing a launcher</a></div>
+  <div class="pv-sub"><a href="https://edocsil90.github.io/Debloat-TV/development/WRITING-LAUNCHERS/" target="_blank" rel="noopener" data-t="home.launcher.docs">Writing a launcher</a></div>
   </div>
 
-  <!-- Home customisation, whichever Home is the TV's: power-on, Glasshouse Home's
+  <!-- Home customisation, whichever Home is the TV's: power-on, Debloat-TV Home's
        own options while it is on, LG's Home's layout while that is, and system apps -->
   <div id="home-custom" hidden>
   <div class="pv-sec" data-t="home.customisation">Home customisation</div>
@@ -1497,15 +1496,15 @@
     <div class="prot-row home-gh-row" id="home-reopen-wake-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.reopenWake">Reopen Home after a wake</div>
-        <div class="prot-desc" data-t="home.reopenWakeDesc">A few seconds after the TV wakes, Glasshouse Home is closed and opened again. On a C5 the remote stopped answering after a wake without it. Switch it off if the remote answers on this TV without it, and Home no longer goes away and comes back. webOS 11 only.</div>
+        <div class="prot-desc" data-t="home.reopenWakeDesc">A few seconds after the TV wakes, Debloat-TV Home is closed and opened again. On a C5 the remote stopped answering after a wake without it. Switch it off if the remote answers on this TV without it, and Home no longer goes away and comes back. webOS 11 only.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-reopen-wake" onclick="homeReopenWake()">&mdash;</button></div>
     </div>
     <div class="prot-row home-gh-row" id="home-hide-lg-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.hideLg">Hide LG’s Home while the TV starts</div>
-        <div class="prot-desc" data-t="home.hideLgDesc">For about 25 seconds after a cold start, until Glasshouse Home takes its place, LG’s Home opens as a black screen instead of its own.</div>
-        <div class="pv-note warn" data-t="home.hideLgWarn">Warning: If Glasshouse stops running (for example after a firmware update removes root), LG’s Home will stay black until it is put back over SSH.</div>
+        <div class="prot-desc" data-t="home.hideLgDesc">For about 25 seconds after a cold start, until Debloat-TV Home takes its place, LG’s Home opens as a black screen instead of its own.</div>
+        <div class="pv-note warn" data-t="home.hideLgWarn">Warning: If Debloat-TV stops running (for example after a firmware update removes root), LG’s Home will stay black until it is put back over SSH.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-hide-lg" onclick="homeHideLg()">&mdash;</button></div>
     </div>
@@ -1536,14 +1535,14 @@
     <div class="prot-row home-gh-row home-show-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.showClock">Clock and date</div>
-        <div class="prot-desc" data-t="home.showClockDesc">At the top of Glasshouse Home. Switched off, the space stays empty.</div>
+        <div class="prot-desc" data-t="home.showClockDesc">At the top of Debloat-TV Home. Switched off, the space stays empty.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-show-clock" onclick="homeShow('showClock')">&mdash;</button></div>
     </div>
     <div class="prot-row home-gh-row home-show-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.showLast">Last watched</div>
-        <div class="prot-desc" data-t="home.showLastDesc">At the top of Glasshouse Home and on the input it was on: what the TV last showed.</div>
+        <div class="prot-desc" data-t="home.showLastDesc">At the top of Debloat-TV Home and on the input it was on: what the TV last showed.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-show-last" onclick="homeShow('showLastOn')">&mdash;</button></div>
     </div>
@@ -1558,7 +1557,7 @@
     <div class="prot-row home-gh-row home-show-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.showAppLabels">App labels</div>
-        <div class="prot-desc" data-t="home.showAppLabelsDesc">Under each app icon on Glasshouse Home and Glasshouse Bar. Off leaves the icons on their own.</div>
+        <div class="prot-desc" data-t="home.showAppLabelsDesc">Under each app icon on Debloat-TV Home and Debloat-TV Bar. Off leaves the icons on their own.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-show-app-labels" onclick="homeShow('showAppLabels')">&mdash;</button></div>
     </div>
@@ -1648,7 +1647,7 @@
     <div class="prot-row home-gh-row home-show-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.showPointer">Magic Remote pointer</div>
-        <div class="prot-desc" data-t="home.showPointerDesc">Moving the remote shows its pointer on Glasshouse Home. Off, only the arrow keys move around Home, and OK and a click both open the tile in focus.</div>
+        <div class="prot-desc" data-t="home.showPointerDesc">Moving the remote shows its pointer on Debloat-TV Home. Off, only the arrow keys move around Home, and OK and a click both open the tile in focus.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-show-pointer" onclick="homeShow('showPointer')">&mdash;</button></div>
     </div>
@@ -1678,7 +1677,7 @@
       </select></div>
     </div>
     <div class="home-weather-place" id="home-weather-place" hidden>
-      <div class="sub" data-t="home.weather.placeDesc">Glasshouse asks Open-Meteo for the weather at this place every 30 minutes while the TV is on. Nothing else is sent.</div>
+      <div class="sub" data-t="home.weather.placeDesc">Debloat-TV asks Open-Meteo for the weather at this place every 30 minutes while the TV is on. Nothing else is sent.</div>
       <form class="toast-form" onsubmit="event.preventDefault();homeWeatherSearch();">
         <input type="search" id="home-weather-q" maxlength="80" autocomplete="off" placeholder="Town or city" data-t-placeholder="home.weather.placeholder">
         <button type="submit" id="home-weather-go" data-t="home.weather.search">Search</button>
@@ -1690,7 +1689,7 @@
     <div class="prot-row home-gh-row home-show-row" id="home-info-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.info">Home Assistant: values at a glance</div>
-        <div class="prot-desc" data-t="home.infoDesc">For Home Assistant users: up to four of its values as short lines beside the clock on Glasshouse Home, such as the next bin collection, a parcel on its way or a share price.</div>
+        <div class="prot-desc" data-t="home.infoDesc">For Home Assistant users: up to four of its values as short lines beside the clock on Debloat-TV Home, such as the next bin collection, a parcel on its way or a share price.</div>
       </div>
       <div class="prot-status"><select class="pill-sel" id="home-info-sel" onchange="homeInfoSource(this.value)" aria-label="Home Assistant: values at a glance" data-t-aria-label="home.info">
         <option value="off" data-t="common.off">Off</option>
@@ -1725,7 +1724,7 @@
     <div class="prot-row home-gh-row" id="home-board-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.board">Home Assistant: board</div>
-        <div class="prot-desc" data-t="home.boardDesc">For Home Assistant users: a titled list an automation sends, such as today's matches from a sports integration, shown beside the clock on Glasshouse Home four lines at a time.</div>
+        <div class="prot-desc" data-t="home.boardDesc">For Home Assistant users: a titled list an automation sends, such as today's matches from a sports integration, shown beside the clock on Debloat-TV Home four lines at a time.</div>
       </div>
       <div class="prot-status"><select class="pill-sel" id="home-board-sel" onchange="homeBoardSource(this.value)" aria-label="Home Assistant: board" data-t-aria-label="home.board">
         <option value="off" data-t="common.off">Off</option>
@@ -1733,7 +1732,7 @@
       </select></div>
     </div>
     <div class="home-info-panel" id="home-board-panel" hidden>
-      <div class="sub" data-t="home.board.haDesc">An automation sends the board to the TV's Home Board Push entity: a title and up to twenty lines, each with a label and a value. Glasshouse fetches nothing for it. The Home Assistant guide has an example.</div>
+      <div class="sub" data-t="home.board.haDesc">An automation sends the board to the TV's Home Board Push entity: a title and up to twenty lines, each with a label and a value. Debloat-TV fetches nothing for it. The Home Assistant guide has an example.</div>
       <div class="home-crests-row">
         <label for="home-board-place" data-t="home.board.place">Shown</label>
         <select class="pill-sel" id="home-board-place" onchange="homeBoardStrip(this.value === 'strip')">
@@ -1786,7 +1785,7 @@
     <div class="prot-row home-gh-row" id="home-picture-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.picture">Picture details</div>
-        <div class="prot-desc" data-t="home.pictureDesc">In the top right of Glasshouse Home: the resolution, refresh rate and HDR of what was last on, and the picture mode and brightness it gets.</div>
+        <div class="prot-desc" data-t="home.pictureDesc">In the top right of Debloat-TV Home: the resolution, refresh rate and HDR of what was last on, and the picture mode and brightness it gets.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-picture" onclick="homePicture()">&mdash;</button></div>
     </div>
@@ -1805,7 +1804,7 @@
     <div class="prot-row home-gh-row" id="home-preview-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.livePreview">Live preview</div>
-        <div class="prot-desc" data-t="home.livePreviewDesc">A live picture of the input or channel in focus on Glasshouse Home, in the top right, with the picture details beside it. It switches the TV to that input behind Home without waking anything, and a channel shown this way does not become the last channel.</div>
+        <div class="prot-desc" data-t="home.livePreviewDesc">A live picture of the input or channel in focus on Debloat-TV Home, in the top right, with the picture details beside it. It switches the TV to that input behind Home without waking anything, and a channel shown this way does not become the last channel.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-preview" onclick="homeLivePreview()">&mdash;</button></div>
     </div>
@@ -1819,7 +1818,7 @@
     <div class="prot-row home-gh-row" id="home-preview-always-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.previewAlways">Keep the preview on</div>
-        <div class="prot-desc" data-t="home.previewAlwaysDesc">The preview runs whenever Glasshouse Home is on screen, not only while a tile with one is chosen: the HDMI input last watched, or otherwise the TV on its last channel. Choosing another input or channel moves it there.</div>
+        <div class="prot-desc" data-t="home.previewAlwaysDesc">The preview runs whenever Debloat-TV Home is on screen, not only while a tile with one is chosen: the HDMI input last watched, or otherwise the TV on its last channel. Choosing another input or channel moves it there.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-preview-always" onclick="homePreviewOption('previewAlways')">&mdash;</button></div>
     </div>
@@ -1849,7 +1848,7 @@
     <div class="prot-row home-gh-row" id="home-search-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.search">Search</div>
-        <div class="prot-desc" data-t="home.searchDesc">Left of the rows on Glasshouse Home: films and series on this TV’s apps, opened in the app at the title.</div>
+        <div class="prot-desc" data-t="home.searchDesc">Left of the rows on Debloat-TV Home: films and series on this TV’s apps, opened in the app at the title.</div>
         <div class="pv-note warn" data-t="home.searchPrivacy">What is typed is sent to LG’s search, as with LG’s own Search, and to nowhere else. Switched off, the search mark goes and nothing typed leaves the TV.</div>
         <div class="pv-note warn" id="home-search-blocked" hidden><span id="home-search-blocked-text"></span> <a href="?tab=privacy" onclick="event.preventDefault(); showTab('privacy'); const ad = q('pv-adv'); if (ad) { ad.open = true; ad.scrollIntoView({ block: 'start' }); }" data-t="home.searchBlockedLink">Open the ad blocker</a></div>
       </div>
@@ -1863,7 +1862,7 @@
     <div class="prot-row home-gh-row" id="home-fade-row" hidden>
       <div class="prot-main">
         <div class="prot-title" data-t="home.fade">Fade in and out</div>
-        <div class="prot-desc" data-t="home.fadeDesc">Glasshouse Home fades in as it comes on screen, and out as an app, input or channel opens.</div>
+        <div class="prot-desc" data-t="home.fadeDesc">Debloat-TV Home fades in as it comes on screen, and out as an app, input or channel opens.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-fade" onclick="homeFade()">&mdash;</button></div>
     </div>
@@ -1904,7 +1903,7 @@
         <div class="prot-row">
           <div class="prot-main">
             <div class="prot-title" data-t="apps.home.exp.title">Experimental on this TV</div>
-            <div class="prot-desc" data-t="apps.home.exp.desc">On webOS 10 Glasshouse lays its own Home screen layout over LG&rsquo;s each time the TV starts, so LG&rsquo;s can show for a moment first, and it has been tried on only a few TVs. Put back LG&rsquo;s Home screen, or switching this off, undoes it.</div>
+            <div class="prot-desc" data-t="apps.home.exp.desc">On webOS 10 Debloat-TV lays its own Home screen layout over LG&rsquo;s each time the TV starts, so LG&rsquo;s can show for a moment first, and it has been tried on only a few TVs. Put back LG&rsquo;s Home screen, or switching this off, undoes it.</div>
           </div>
           <div class="prot-status"><button type="button" class="pill idle" id="btn-home-allow" onclick="toggleHomeLayoutAllowed('btn-home-allow')">&mdash;</button></div>
         </div>
@@ -1946,8 +1945,8 @@
 
   <!-- .home-arrange: also shown while a custom launcher is the TV's Home, whose apps and inputs it orders and hides -->
   <div class="pv-g home-arrange" id="home-layout-title" data-home-sub="rows" data-t="home.layout">Rows and tiles</div>
-  <div class="sub home-arrange home-gh-only" data-home-sub="rows" data-t="home.layoutDesc">Apps and inputs come from the TV: hide the ones not wanted. Channels are only the ones added here. Holding OK on Glasshouse Home arranges the same layout on the TV.</div>
-  <div class="sub home-arrange home-bar-only" data-home-sub="rows" data-t="home.layoutDescBar">Which of the TV&rsquo;s apps and inputs Glasshouse Bar shows, and in what order. Apps in More apps are left out of it.</div>
+  <div class="sub home-arrange home-gh-only" data-home-sub="rows" data-t="home.layoutDesc">Apps and inputs come from the TV: hide the ones not wanted. Channels are only the ones added here. Holding OK on Debloat-TV Home arranges the same layout on the TV.</div>
+  <div class="sub home-arrange home-bar-only" data-home-sub="rows" data-t="home.layoutDescBar">Which of the TV&rsquo;s apps and inputs Debloat-TV Bar shows, and in what order. Apps in More apps are left out of it.</div>
   <div class="sub home-arrange home-launcher-only" data-home-sub="rows" data-t="home.layoutDescLaunchers">Which of the TV&rsquo;s apps and inputs Minimal shows, and in what order. A launcher of your own follows this where it was written to.</div>
   <div class="pv-note home-arrange" id="home-history-note" data-home-sub="rows" hidden data-t="home.historyNote">Apps are in LG's order. With History switched on in Advanced, new apps are placed by how much each is used.</div>
   <div class="home-arrange" id="home-rows" data-home-sub="rows"></div>
@@ -1956,10 +1955,10 @@
   <div class="sub home-arrange" data-home-sub="rows" data-t="home.resetDesc">The rows, apps and inputs go back to their first order, with LG’s promotions hidden again. Channels stay as they are.</div>
 
   <div class="pv-g" data-home-sub="iptv" data-t="home.tv.title">Internet TV</div>
-  <div class="sub" data-home-sub="iptv" data-t="home.tv.intro">Channels from your IPTV provider, in a row of their own on Glasshouse Home. Add the same M3U link or Xtream login your IPTV app uses, It is kept on the TV and never shown here again.</div>
+  <div class="sub" data-home-sub="iptv" data-t="home.tv.intro">Channels from your IPTV provider, in a row of their own on Debloat-TV Home. Add the same M3U link or Xtream login your IPTV app uses, It is kept on the TV and never shown here again.</div>
   <div id="home-tv" data-home-sub="iptv"></div>
   <!-- In a wrapper of its own: the table's grid rule outranks the one that
-       hides #home-more's sections for a launcher or Glasshouse Bar. -->
+       hides #home-more's sections for a launcher or Debloat-TV Bar. -->
   <div data-home-sub="iptv">
     <div class="prot-table home-custom-table">
       <div class="prot-row home-gh-row home-show-row" hidden>
@@ -1973,7 +1972,7 @@
   </div>
 
   <div class="pv-g" data-home-sub="appearance" data-t="home.colours.title">Colours</div>
-  <div class="sub" data-home-sub="appearance" data-t="home.colours.desc">The text on Glasshouse Home, the highlight behind the chosen tile, and the accent that frames it and marks what was last on. The quieter text is a shade of the text colour.</div>
+  <div class="sub" data-home-sub="appearance" data-t="home.colours.desc">The text on Debloat-TV Home, the highlight behind the chosen tile, and the accent that frames it and marks what was last on. The quieter text is a shade of the text colour.</div>
   <div class="home-looks" id="home-looks" data-home-sub="appearance"></div>
   <div class="home-custom" data-home-sub="appearance">
     <label><input type="color" id="home-col-text" onchange="homeCustomColours()"> <span data-t="home.colours.text">Text</span></label>
@@ -1983,7 +1982,7 @@
   </div>
 
   <div class="pv-g" data-home-sub="appearance" data-t="home.bg.title">Background</div>
-  <div class="sub" data-home-sub="appearance" data-t="home.bg.intro">What is behind Glasshouse Home: nothing, pictures that change with the part of the day, or a moving background.</div>
+  <div class="sub" data-home-sub="appearance" data-t="home.bg.intro">What is behind Debloat-TV Home: nothing, pictures that change with the part of the day, or a moving background.</div>
   <div class="btns wall-choice" id="home-bg-kind" data-home-sub="appearance"></div>
   <div id="home-bg-pictures" data-home-sub="appearance">
     <div class="sub" id="home-wall-intro"></div>
@@ -1996,12 +1995,12 @@
       <div class="wall-cards" id="home-shuffle"></div>
       <input type="file" id="home-shuffle-file" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="homeShufflePicked(this)">
     </div>
-    <!-- The day as Glasshouse Home shows it: each part's picture across its hours, and where the day is now -->
+    <!-- The day as Debloat-TV Home shows it: each part's picture across its hours, and where the day is now -->
     <div class="wall-day" id="home-wall-day"></div>
     <div class="wall-cards" id="home-walls"></div>
     <input type="file" id="home-wall-file" accept="image/jpeg,image/png,image/webp" hidden onchange="homeWallPicked(this)">
     <div class="wall-foot">
-      <div class="sub" id="home-wall-help" data-t="home.wall.uploadHelp">JPEG, PNG or WebP, up to 25 MB. Images are resized to fit 1920 × 1080, the size Glasshouse Home is drawn at, before upload, and fill the screen.</div>
+      <div class="sub" id="home-wall-help" data-t="home.wall.uploadHelp">JPEG, PNG or WebP, up to 25 MB. Images are resized to fit 1920 × 1080, the size Debloat-TV Home is drawn at, before upload, and fill the screen.</div>
       <div class="wall-foot-btns">
         <button type="button" class="pill idle" id="home-wall-clear" onclick="homeClearUploads()" data-t="home.wall.clearAll">Remove all</button>
       </div>
@@ -2009,7 +2008,7 @@
     <div class="sub" id="home-wall-upload-note" role="status"></div>
   </div>
   <div id="home-bg-animated" data-home-sub="appearance">
-    <div class="sub" data-t="home.animDesc">Light that moves slowly behind Glasshouse Home. It stops whenever Home is not on screen.</div>
+    <div class="sub" data-t="home.animDesc">Light that moves slowly behind Debloat-TV Home. It stops whenever Home is not on screen.</div>
     <div class="btns wall-choice scenes" id="home-anim-scenes"></div>
     <div id="home-anim-colours">
       <div class="sub" data-t="home.animColoursDesc">Its colours: following the part of the day, a preset, or a background and a light colour of your own. In the aquarium they are the water and the light through it.</div>
@@ -2021,7 +2020,7 @@
     </div>
   </div>
   <div id="home-bg-video" data-home-sub="appearance" hidden>
-    <div class="sub"><span data-t="home.video.help">Links to video files, one per line, such as https://example.com/beach.mp4, or to a playlist of them. The TV streams them itself, from the internet or your own network.</span> <a href="https://rorygallagher2024.github.io/glasshouse/dashboard/home/#which-video-links-work" target="_blank" rel="noopener" data-t="home.video.docs">Which links work</a></div>
+    <div class="sub"><span data-t="home.video.help">Links to video files, one per line, such as https://example.com/beach.mp4, or to a playlist of them. The TV streams them itself, from the internet or your own network.</span> <a href="https://edocsil90.github.io/Debloat-TV/dashboard/home/#which-video-links-work" target="_blank" rel="noopener" data-t="home.video.docs">Which links work</a></div>
     <textarea id="home-video-urls" class="home-video-urls" rows="5" spellcheck="false" aria-label="Video URLs, one per line" data-t-aria-label="home.video.urlsLabel" oninput="homeVideoCount()"></textarea>
     <div class="wall-foot">
       <div class="sub" id="home-video-count"></div>
@@ -2039,7 +2038,7 @@
       <div class="prot-row">
         <div class="prot-main">
           <div class="prot-title" data-t="home.video.captions">Captions</div>
-          <div class="prot-desc" data-t="home.video.captionsDesc">Each scene’s name, and what is in view as it plays, where a playlist gives them; a plain video link has none. Shown on Glasshouse Home in its text colour, and on the Video screen saver, where its clock and weather are set.</div>
+          <div class="prot-desc" data-t="home.video.captionsDesc">Each scene’s name, and what is in view as it plays, where a playlist gives them; a plain video link has none. Shown on Debloat-TV Home in its text colour, and on the Video screen saver, where its clock and weather are set.</div>
         </div>
         <div class="prot-status"><button type="button" class="pill idle" id="home-video-show-captions" onclick="homeVideoShow('showCaptions')">&mdash;</button></div>
       </div>
@@ -2100,7 +2099,7 @@
       services stops working while the blocker is on, switch it off to check whether it is the cause.</div>
     <div class="pv-note warn"><b data-t="pv.adblock.full.warn">Everything also blocks LG's platform services, so
       the LG ThinQ app can no longer control the TV, and the app store, software updates and LG
-      Channels may stop working.</b> <span data-t="pv.adblock.full.search">Where it blocks LG's search, Glasshouse Home's
+      Channels may stop working.</b> <span data-t="pv.adblock.full.search">Where it blocks LG's search, Debloat-TV Home's
       search is hidden until the blocker is back on Ads &amp; telemetry or off.</span> <span data-t="pv.adblock.full.updates">To stop only system updates, use Block TV software
       updates in the Advanced tab.</span></div>
   </div>
@@ -2156,7 +2155,7 @@
   <details class="pv-d" id="disc-adblock-custom">
   <summary><span data-t="pv.adblock.custom">Custom ad blocking</span> <span class="cur" id="abc-summary"></span></summary>
   <div class="pv-sub" data-t="pv.adblock.custom.desc">Use your own hosts file to customise what the ad blocker blocks.
-    The TV keeps the list, so it is not uploaded again after a Glasshouse update.</div>
+    The TV keeps the list, so it is not uploaded again after a Debloat-TV update.</div>
   <div class="oled-warn abc-warn" data-t="pv.adblock.custom.warn">Depending on what it blocks, a list can stop apps, LG's
     services or software updates working. If something stops working, switch Block its names off to check.</div>
   <div class="prot-table abc-table">
@@ -2180,11 +2179,11 @@
     <div class="prot-row">
       <div class="prot-main">
         <div class="prot-title" data-t="pv.adblock.custom.how">What is blocked</div>
-        <div class="prot-desc" data-t="pv.adblock.custom.how.desc">Glasshouse's list is the one the ad blocker uses on its own.</div>
+        <div class="prot-desc" data-t="pv.adblock.custom.how.desc">Debloat-TV's list is the one the ad blocker uses on its own.</div>
       </div>
       <div class="prot-status"><select class="pill-sel" id="abc-mode" onchange="setCustomHostsMode(this.value)"
         aria-label="What is blocked" data-t-aria-label="pv.adblock.custom.how">
-        <option value="add" data-t="pv.adblock.custom.add">Your file and Glasshouse's list</option>
+        <option value="add" data-t="pv.adblock.custom.add">Your file and Debloat-TV's list</option>
         <option value="replace" data-t="pv.adblock.custom.replace">Only your file</option>
       </select></div>
     </div>
@@ -2221,7 +2220,7 @@
           </div>
           <div class="mqtt-net-body">
             <div class="mqtt-net-name" id="mqtt-node-tv-name">&mdash;</div>
-            <div class="mqtt-net-sub" translate="no">Glasshouse</div>
+            <div class="mqtt-net-sub" translate="no">Debloat-TV</div>
           </div>
           <div class="mqtt-net-state">
             <span class="mqtt-dot good" id="mqtt-dot-tv"></span>
@@ -2374,7 +2373,7 @@
 
   <div class="ha-api-section" id="ha-api-section">
     <div class="pv-h" style="margin-top:0" data-t="ha.api">Home Assistant API</div>
-    <div class="pv-sub" data-t="ha.api.desc">Reads live Home Assistant entities for the Home Assistant screen savers (Ambient and Data Display) on the Screensaver tab, and for the values at a glance beside Glasshouse Home's clock on the Home tab. Connects straight to Home Assistant over HTTP/HTTPS without using MQTT, and saves without restarting.</div>
+    <div class="pv-sub" data-t="ha.api.desc">Reads live Home Assistant entities for the Home Assistant screen savers (Ambient and Data Display) on the Screensaver tab, and for the values at a glance beside Debloat-TV Home's clock on the Home tab. Connects straight to Home Assistant over HTTP/HTTPS without using MQTT, and saves without restarting.</div>
 
     <div class="cfg-cols">
       <div class="cfg-side">
@@ -2395,7 +2394,7 @@
               </div>
               <div class="mqtt-net-body">
                 <div class="mqtt-net-name" id="ha-node-tv-name">&mdash;</div>
-                <div class="mqtt-net-sub" translate="no">Glasshouse</div>
+                <div class="mqtt-net-sub" translate="no">Debloat-TV</div>
               </div>
               <div class="mqtt-net-state">
                 <span class="mqtt-dot good" id="ha-dot-tv"></span>
@@ -2462,7 +2461,7 @@
 
 <section class="priv panel" id="serverpane" role="tabpanel" hidden>
   <div class="upd">
-    <div class="pv-sec" data-t="server.glasshouse" translate="no">Glasshouse</div>
+    <div class="pv-sec" data-t="server.glasshouse" translate="no">Debloat-TV</div>
     <div class="prot-table">
       <div class="prot-row">
         <div class="prot-main">
@@ -2485,7 +2484,7 @@
       <div class="prot-row">
         <div class="prot-main">
           <div class="prot-title" data-t="server.tvName.title">TV name</div>
-          <div class="prot-desc" data-t="server.tvName.desc">Shown under Glasshouse in the sidebar and as the TV's name in Home Assistant. Left empty, it is LG and the model.</div>
+          <div class="prot-desc" data-t="server.tvName.desc">Shown under Debloat-TV in the sidebar and as the TV's name in Home Assistant. Left empty, it is LG and the model.</div>
           <form class="toast-form" id="tvname-form" onsubmit="event.preventDefault();saveTvName();">
             <input type="text" id="tvname-input" maxlength="64" autocomplete="off" spellcheck="false"
               aria-label="TV name" data-t-aria-label="server.tvName.title" oninput="this.dataset.dirty='1'">
@@ -2496,7 +2495,7 @@
       <div class="prot-row" id="server-health-row">
         <div class="prot-main">
           <div class="prot-title" data-t="server.health.title">Server health</div>
-          <div class="prot-desc" data-t="server.health.desc">Memory footprint and uptime of the Glasshouse background process on this TV.</div>
+          <div class="prot-desc" data-t="server.health.desc">Memory footprint and uptime of the Debloat-TV background process on this TV.</div>
         </div>
         <div class="prot-status" id="server-health-status">
           <span class="app-badge" id="server-badge-mem" hidden></span>
@@ -2536,7 +2535,7 @@
       <div class="prot-row">
         <div class="prot-main">
           <div class="prot-title" data-t="server.backup.title">Settings backup</div>
-          <div class="prot-desc" data-t="server.backup.desc">Saves LG's sound, device, HDMI and ad settings, and Glasshouse's own, to a file. Restoring it, on this TV or another, sets those the TV has. Network access, MQTT and game settings are not included.</div>
+          <div class="prot-desc" data-t="server.backup.desc">Saves LG's sound, device, HDMI and ad settings, and Debloat-TV's own, to a file. Restoring it, on this TV or another, sets those the TV has. Network access, MQTT and game settings are not included.</div>
           <div class="btns backup-btns">
             <button type="button" id="backup-save" onclick="saveBackup()" data-t="server.backup.save">Download backup</button>
             <button type="button" id="backup-restore" onclick="q('backup-file').click()" data-t="server.backup.restore">Restore from file</button>
@@ -2685,7 +2684,7 @@
 
 <section class="panel" id="toolspane" role="tabpanel" hidden>
   <div class="pv-sec" data-t="tools.title">System logs</div>
-  <div class="pv-sub" data-t="tools.desc">Logs from the TV, Glasshouse and the TV's hardware, for troubleshooting.</div>
+  <div class="pv-sub" data-t="tools.desc">Logs from the TV, Debloat-TV and the TV's hardware, for troubleshooting.</div>
   <div class="pv-sub" id="tools-fwd" hidden></div>
 
   <div class="tools-toolbar">
@@ -2696,7 +2695,7 @@
           <span class="src-dot src-system"></span><span data-t="tools.src.system">System</span>
         </button>
         <button type="button" class="tools-src-btn on active" data-src="glasshouse" aria-pressed="true" onclick="toggleToolsSource('glasshouse')">
-          <span class="src-dot src-glasshouse"></span><span data-t="tools.src.glasshouse">Glasshouse</span>
+          <span class="src-dot src-glasshouse"></span><span data-t="tools.src.glasshouse">Debloat-TV</span>
         </button>
         <button type="button" class="tools-src-btn" data-src="kernel" aria-pressed="false" onclick="toggleToolsSource('kernel')">
           <span class="src-dot src-kernel"></span><span data-t="tools.src.kernel">Kernel</span>

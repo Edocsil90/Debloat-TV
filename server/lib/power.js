@@ -32,9 +32,9 @@ var lastState = null;
 
 /*
  * How many times the TV has powered on for each reason, kept across restarts
- * in historyFile. tvpower gives only the last reason, and Glasshouse reads it
+ * in historyFile. tvpower gives only the last reason, and Debloat-TV reads it
  * again at every start, so a power-on is counted once: by the boot and the
- * moment in it the TV came on, which a restart of Glasshouse does not change.
+ * moment in it the TV came on, which a restart of Debloat-TV does not change.
  */
 var historyFile = null;
 function readBootId() { return util.readTrimmed('/proc/sys/kernel/random/boot_id'); }
@@ -53,10 +53,10 @@ var PLAUSIBLE_MS = Date.UTC(2024, 0, 1);
 var seedFiles = [];
 
 /*
- * The power-ons in Glasshouse's own log, to start the counts from when there
+ * The power-ons in Debloat-TV's own log, to start the counts from when there
  * are none yet: each transition to on ("power: Active Standby -> Active, on
  * by hdmiCec"), and each start just after a boot ("power: on by remoteKey,
- * up 31 s"). A start later than that is Glasshouse restarting, not the TV.
+ * up 31 s"). A start later than that is Debloat-TV restarting, not the TV.
  * @param {string} text the log, oldest line first
  * @returns {{counts: Object<string, number>, since: ?number, lastReason: ?string}}
  */
@@ -96,7 +96,7 @@ function seed(h, boot, at) {
 }
 
 /*
- * why is 'start' for the read at Glasshouse's start, 'on' for the read after
+ * why is 'start' for the read at Debloat-TV's start, 'on' for the read after
  * a transition to on. A TV with tvpower's times (webOS 5 and later) is counted
  * by them at any read; one without (a B8 on webOS 4) at each transition to on,
  * and at a start just after a boot, once a boot.
@@ -279,7 +279,7 @@ function isScreenSaver(ps) {
  * @param {function(string): void} [opts.log] where the lines go, for tests
  * @param {function(): number} [opts.clock] monotonic milliseconds, for tests
  * @param {string} [opts.historyFile] where the power-on counts are kept
- * @param {Array<string>} [opts.seedFrom] Glasshouse's logs, oldest first, to
+ * @param {Array<string>} [opts.seedFrom] Debloat-TV's logs, oldest first, to
  *   start the counts from when there are none
  * @param {function(): ?string} [opts.bootId] this boot's id, for tests
  * @param {function(): number} [opts.wall] the wall clock, for tests

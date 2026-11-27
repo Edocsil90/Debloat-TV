@@ -168,8 +168,8 @@ function phase(name, chaos, next, mqttDisabled, missingModule) {
         clearInterval(upTimer);
         if (exited) return fail('server exited at start: ' + JSON.stringify(exited));
         if (missingModule) {
-          if (out.indexOf('Glasshouse Home could not be loaded') === -1) return fail('no log line for the Home that did not load');
-          console.log('  ✓ ' + name + ': the server starts without Glasshouse Home, and says why');
+          if (out.indexOf('Debloat-TV Home could not be loaded') === -1) return fail('no log line for the Home that did not load');
+          console.log('  ✓ ' + name + ': the server starts without Debloat-TV Home, and says why');
           waitFor('LG\'s Home given back', function () { return /home: (LG's Home is in its place|could not give)/.test(out); }, 20000, function () {
             if (out.indexOf('home: LG\'s Home is in its place') === -1) return fail('LG\'s Home was not given back');
             console.log('  ✓ ' + name + ': LG\'s Home is given its place back');
@@ -269,5 +269,5 @@ function phaseDone() {
 phase('steady TV', false, phaseDone);
 phase('unreliable TV', true, phaseDone);
 phase('MQTT disabled', false, phaseDone, true);
-// A Glasshouse Home file gone from /var/lib/tvweb, as on a G5 in #865.
-phase('Glasshouse Home file missing', false, phaseDone, false, './home-recent');
+// A Debloat-TV Home file gone from /var/lib/tvweb, as on a G5 in #865.
+phase('Debloat-TV Home file missing', false, phaseDone, false, './home-recent');

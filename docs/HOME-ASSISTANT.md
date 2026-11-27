@@ -2,7 +2,7 @@
 
 [Home Assistant](https://www.home-assistant.io/) is a popular, open-source home automation platform designed with a local-first philosophy, prioritizing privacy, reliability, and full control over your smart home ecosystem.
 
-Glasshouse bridges your rooted LG webOS TV directly into Home Assistant, transforming the TV into a fully integrated smart home device:
+Debloat-TV bridges your rooted LG webOS TV directly into Home Assistant, transforming the TV into a fully integrated smart home device:
 
 * **Comprehensive Telemetry & Readings**: Exposes real-time system metrics (SoC temperature, CPU and memory load), HDMI link and video signal diagnostics (resolution, frame rate, HDR/Dolby Vision, VRR, ALLM), OLED panel health (cumulative hours, pixel refresher countdowns, cycle history), and active apps.
 * **Bi-directional Control**: Provides complete local control from your Home Assistant dashboard and automations — power states, input switching, volume and mute, playback controls, picture presets, screen blanking, and launching apps.
@@ -14,19 +14,19 @@ Every entity published by the bridge is detailed in [Entities](HOME-ASSISTANT-EN
 
 ## Why MQTT?
 
-Home Assistant connects to local devices and bridges using standard communication protocols. Glasshouse uses **MQTT** (Message Queuing Telemetry Transport), an industry-standard, lightweight, event-driven messaging protocol designed for IoT and home automation.
+Home Assistant connects to local devices and bridges using standard communication protocols. Debloat-TV uses **MQTT** (Message Queuing Telemetry Transport), an industry-standard, lightweight, event-driven messaging protocol designed for IoT and home automation.
 
 In this setup:
 
 1. **The TV as Publisher & Subscriber**: The TV publishes state updates (such as power state, active input, or volume) whenever they change, and subscribes to command topics to receive actions from Home Assistant.
 2. **The MQTT Broker**: Communication flows through an **MQTT broker** — a lightweight server on your local network that relays messages between devices. The standard choice for Home Assistant is the official [Mosquitto broker add-on](https://github.com/home-assistant/addons/tree/master/mosquitto), which can be installed with a single click.
-3. **Automatic MQTT Discovery**: Glasshouse follows Home Assistant's **MQTT Discovery** standard. As soon as the TV connects to the broker, it publishes configuration payloads that automatically register the TV and all its sensors, switches, buttons, and select menus. No manual YAML configuration is required.
+3. **Automatic MQTT Discovery**: Debloat-TV follows Home Assistant's **MQTT Discovery** standard. As soon as the TV connects to the broker, it publishes configuration payloads that automatically register the TV and all its sensors, switches, buttons, and select menus. No manual YAML configuration is required.
 
 ---
 
 ## Setup & Configuration
 
-Connecting Glasshouse to Home Assistant takes only a few minutes.
+Connecting Debloat-TV to Home Assistant takes only a few minutes.
 
 ### Prerequisites
 
@@ -69,7 +69,7 @@ For config-file deployments, `deploy.sh` checks for `server/config.<tv-ip>.json`
 
 ### Which settings live where?
 
-The dashboard can change the broker, credentials, topic prefix and device identity, the settings that decide *where* telemetry goes, along with the Home Assistant API URL and token used by screen savers and Glasshouse Home's values at a glance.
+The dashboard can change the broker, credentials, topic prefix and device identity, the settings that decide *where* telemetry goes, along with the Home Assistant API URL and token used by screen savers and Debloat-TV Home's values at a glance.
 
 `port`, `host`, `allowControl`, `allowPower` and `token` are file-only. They decide *who can reach the server at all*, and a web UI able to widen its own exposure would defeat the point of setting them. `syslog` is file-only too. `allowTileHiding`, `allowExperimentalScreensavers`, `allowNetworkDebugger`, `prometheus.enabled` and `ntp` can be set in `config.json` or from the Server tab, and `iconServer` from the HA & MQTT tab ([App icons](#app-icons-for-launchers)).
 
@@ -121,31 +121,31 @@ Node-RED, Telegraf into InfluxDB, or scripts subscribing to that topic work the 
 **Home Assistant API** and **MQTT bridge** do separate jobs and are arranged in two sections on the **HA & MQTT** tab (`/?tab=mqtt`):
 
 * **MQTT bridge** publishes the TV's telemetry, sensors, and settings to your broker and receives remote control commands from Home Assistant.
-* **Home Assistant API** connects straight from the TV to Home Assistant over HTTP/HTTPS (using Home Assistant's REST API, without MQTT) so built-in screen savers, custom QML screen savers and Glasshouse Home's [values at a glance](dashboard/home.md#home-assistant-values-at-a-glance) can read live entities from your smart home.
+* **Home Assistant API** connects straight from the TV to Home Assistant over HTTP/HTTPS (using Home Assistant's REST API, without MQTT) so built-in screen savers, custom QML screen savers and Debloat-TV Home's [values at a glance](dashboard/home.md#home-assistant-values-at-a-glance) can read live entities from your smart home.
 
 ![HA & MQTT tab showing MQTT bridge and Home Assistant API separated](screenshots/mqtt.png)
 
-*The HA & MQTT tab separates the MQTT bridge (controlling and observing the TV) from the Home Assistant API (reading Home Assistant entities into screen savers and Glasshouse Home).*
+*The HA & MQTT tab separates the MQTT bridge (controlling and observing the TV) from the Home Assistant API (reading Home Assistant entities into screen savers and Debloat-TV Home).*
 
 #### Configuring the Home Assistant API
 
 1. In Home Assistant, open your profile (bottom-left) → **Security** → **Long-Lived Access Tokens** → **Create Token** and copy the token.
-2. Open Glasshouse in a browser and navigate to **HA & MQTT** → **Home Assistant API**.
+2. Open Debloat-TV in a browser and navigate to **HA & MQTT** → **Home Assistant API**.
 3. Enter your **Home Assistant address** (for example `http://192.168.1.10:8123` or `http://homeassistant.local:8123`) and paste the **Long-Lived Access Token** (or set `homeAssistant.url` and `homeAssistant.token` in `config.json`). If your address uses `https://` with a self-signed certificate or a LAN IP address, switch **Verify certificate** off (or set `homeAssistant.tlsRejectUnauthorized` to `false` in `config.json`).
-4. Click **Save**. The settings apply at once, without restarting the server, and Glasshouse checks the connection. The **Connection** box beside the settings draws the TV and Home Assistant as the MQTT bridge's box draws the TV and its broker: the link reads **Reachable** with Home Assistant's response time and how long ago Glasshouse last read an entity, **Off**, or **Unreachable** with the reason. You can switch the **Home Assistant API** button off at any time to disable Home Assistant screen savers while keeping your saved address and token.
+4. Click **Save**. The settings apply at once, without restarting the server, and Debloat-TV checks the connection. The **Connection** box beside the settings draws the TV and Home Assistant as the MQTT bridge's box draws the TV and its broker: the link reads **Reachable** with Home Assistant's response time and how long ago Debloat-TV last read an entity, **Off**, or **Unreachable** with the reason. You can switch the **Home Assistant API** button off at any time to disable Home Assistant screen savers while keeping your saved address and token.
 
 ![Home Assistant API settings showing the toggle, address, saved token, and the Connection box with Home Assistant reachable](screenshots/ha-api.png)
 
 Once enabled and connected, the API is used in two places. While it is off or unconfigured, neither offers it.
 
-**On Glasshouse Home**, [values at a glance](dashboard/home.md#home-assistant-values-at-a-glance) shows up to four entities beside the clock, picked on the **Home** tab: a bin collection, a parcel on its way, a share price.
+**On Debloat-TV Home**, [values at a glance](dashboard/home.md#home-assistant-values-at-a-glance) shows up to four entities beside the clock, picked on the **Home** tab: a bin collection, a parcel on its way, a share price.
 
 **On the Screensaver tab**, two Home Assistant screen savers appear:
 
 * [**Home Assistant: Ambient**](dashboard/screen-savers.md#home-assistant-ambient) — shows the TV clock, date, and up to three configurable entities with optional custom display labels.
 * [**Home Assistant: Data Display**](dashboard/screen-savers.md#home-assistant-data-display) — cycles sequentially through 2 to 100 entities one at a time on black.
 
-Custom QML screen savers added on the TV can read Home Assistant entities too. Each declares what it needs in `saver.json`, and Glasshouse serves only those entity IDs at local URLs, so the Home Assistant token never reaches a QML file. Those URLs carry Glasshouse's own dashboard token, where one is set, as the stats URL does. A saver that wants every value at once declares `ha-all` instead and is handed one address, `/api/homeassistant`, which answers with all of its entities in a single request. See [Screen saver design principles](development/SCREENSAVER-DESIGN.md#a-screen-savers-own-values) for the manifest and QML format.
+Custom QML screen savers added on the TV can read Home Assistant entities too. Each declares what it needs in `saver.json`, and Debloat-TV serves only those entity IDs at local URLs, so the Home Assistant token never reaches a QML file. Those URLs carry Debloat-TV's own dashboard token, where one is set, as the stats URL does. A saver that wants every value at once declares `ha-all` instead and is handed one address, `/api/homeassistant`, which answers with all of its entities in a single request. See [Screen saver design principles](development/SCREENSAVER-DESIGN.md#a-screen-savers-own-values) for the manifest and QML format.
 
 ---
 
@@ -188,7 +188,7 @@ See the README for a config example and the `deploy.sh` per-IP config lookup.
 
 ## App icons for launchers
 
-Glasshouse can share the TV's app icons with other devices on the network, so a dashboard or a launcher elsewhere can show the TV's apps as tiles. Home Assistant does not draw them by itself: the **Launch App** entity keeps its one icon and lists apps by name. The icons' addresses arrive as attributes of that entity, for a dashboard card or another app to use.
+Debloat-TV can share the TV's app icons with other devices on the network, so a dashboard or a launcher elsewhere can show the TV's apps as tiles. Home Assistant does not draw them by itself: the **Launch App** entity keeps its one icon and lists apps by name. The icons' addresses arrive as attributes of that entity, for a dashboard card or another app to use.
 
 ### Switching it on
 
@@ -355,8 +355,8 @@ action:
         {% for name, id in state_attr('select.lg_tv_input_source', 'input_ids').items() if id == 'hdmi2' %}{{ name }}{% endfor %}
 ```
 
-### 6. The weather on Glasshouse Home
-Glasshouse Home shows the weather next to the clock from what Home Assistant sends it, while the Home tab's **Weather** setting is **From Home Assistant**, as it is unless changed. **From the internet** shows the weather for a place you choose without Home Assistant ([Home tab](dashboard/home.md)). This sends a `weather` entity's condition and temperature whenever it changes, every 30 minutes, and when Home Assistant starts. Weather not updated for 3 hours is hidden, and sending an empty value takes it away at once.
+### 6. The weather on Debloat-TV Home
+Debloat-TV Home shows the weather next to the clock from what Home Assistant sends it, while the Home tab's **Weather** setting is **From Home Assistant**, as it is unless changed. **From the internet** shows the weather for a place you choose without Home Assistant ([Home tab](dashboard/home.md)). This sends a `weather` entity's condition and temperature whenever it changes, every 30 minutes, and when Home Assistant starts. Weather not updated for 3 hours is hidden, and sending an empty value takes it away at once.
 
 ```yaml
 alias: "Weather on the TV"
@@ -380,11 +380,11 @@ action:
 
 The temperature is shown as sent, in the unit the weather entity uses. `city` is optional.
 
-### 7. Your own lines on Glasshouse Home
-Glasshouse Home shows up to four lines of your own beside the clock, each an icon, a label and a value. The Home tab's **Home Assistant: values at a glance** can read them from entities with no automation at all ([Home tab](dashboard/home.md#home-assistant-values-at-a-glance)); with **Sent by an automation** chosen there, an automation writes them instead, for text the entities do not have. This sends the next bin collection and the next post delivery whenever one changes and when Home Assistant starts. The list goes straight to the command topic, as `text.set_value` takes 255 characters at most. They stay until the next push; an empty payload takes them away.
+### 7. Your own lines on Debloat-TV Home
+Debloat-TV Home shows up to four lines of your own beside the clock, each an icon, a label and a value. The Home tab's **Home Assistant: values at a glance** can read them from entities with no automation at all ([Home tab](dashboard/home.md#home-assistant-values-at-a-glance)); with **Sent by an automation** chosen there, an automation writes them instead, for text the entities do not have. This sends the next bin collection and the next post delivery whenever one changes and when Home Assistant starts. The list goes straight to the command topic, as `text.set_value` takes 255 characters at most. They stay until the next push; an empty payload takes them away.
 
 ```yaml
-alias: "Lines on Glasshouse Home"
+alias: "Lines on Debloat-TV Home"
 trigger:
   - platform: state
     entity_id:
@@ -408,9 +408,9 @@ action:
 ### 8. Ask a question on the TV
 `<topicPrefix>/command/ask` shows a question over the picture with a button for each answer, chosen with the remote's arrows and OK or with the pointer. Back dismisses it, and it goes away by itself after `timeout` seconds (30 unless given, at most 600). The question's app is put on the TV the first time one is asked, which takes a few seconds; after that it opens at once. A question with no `options` gets Yes and No in the TV's language. Like the other commands, it is refused when control is switched off in `config.json`.
 
-For a yes/no question there is a blueprint that needs no YAML: [![Open the blueprint in Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Frorygallagher2024%2Fglasshouse%2Fmain%2Fblueprints%2Fautomation%2Fglasshouse%2Fask-on-tv.yaml)
+For a yes/no question there is a blueprint that needs no YAML: [![Open the blueprint in Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2FEdocsil90%2FDebloat-TV%2Fmain%2Fblueprints%2Fautomation%2Fdebloat-tv%2Fask-on-tv.yaml)
 
-Its form asks what puts the question up, the question and its buttons, how long it waits, which phones to ask at the same time, and what to do on Yes, on No and when nobody answers. An answer on a phone takes the question off the TV and the notification off the other phones. Without the button, import `https://raw.githubusercontent.com/rorygallagher2024/glasshouse/main/blueprints/automation/glasshouse/ask-on-tv.yaml` under **Settings → Automations & scenes → Blueprints**.
+Its form asks what puts the question up, the question and its buttons, how long it waits, which phones to ask at the same time, and what to do on Yes, on No and when nobody answers. An answer on a phone takes the question off the TV and the notification off the other phones. Without the button, import `https://raw.githubusercontent.com/Edocsil90/Debloat-TV/main/blueprints/automation/debloat-tv/ask-on-tv.yaml` under **Settings → Automations & scenes → Blueprints**.
 
 The rest of this section is for writing the automation by hand, for more than two answers or a question that needs more than the form has.
 
@@ -446,13 +446,13 @@ action:
       entity_id: scene.cinema
 ```
 
-### 9. A board on Glasshouse Home
-With the Home tab's **Home Assistant: board** set to **Sent by an automation**, an automation can put a titled list of up to twenty lines beside the lines, shown four at a time, such as today's matches. Glasshouse fetches nothing for it: the lines come from whatever integration you choose, and its terms are between you and it. With `minutes`, the board goes that long after the last push, so results that stop coming are not left up; an empty payload takes it away at once. It is not kept across a restart.
+### 9. A board on Debloat-TV Home
+With the Home tab's **Home Assistant: board** set to **Sent by an automation**, an automation can put a titled list of up to twenty lines beside the lines, shown four at a time, such as today's matches. Debloat-TV fetches nothing for it: the lines come from whatever integration you choose, and its terms are between you and it. With `minutes`, the board goes that long after the last push, so results that stop coming are not left up; an empty payload takes it away at once. It is not kept across a restart.
 
 This sends the matches of the teams followed with [Team Tracker](https://github.com/vasqued2/ha-teamtracker) whenever one of them changes:
 
 ```yaml
-alias: "Board on Glasshouse Home"
+alias: "Board on Debloat-TV Home"
 trigger:
   - platform: state
     entity_id:
@@ -479,15 +479,15 @@ action:
 
 ## Universal Media Player Setup
 
-Home Assistant's own MQTT discovery has no `media_player` platform, so Glasshouse cannot create one through discovery alone. Two ways to still get one media control card:
+Home Assistant's own MQTT discovery has no `media_player` platform, so Debloat-TV cannot create one through discovery alone. Two ways to still get one media control card:
 
 ### Through a separate integration
 
 With [grzegorz914/homeassistant-mqtt-media-player](https://github.com/grzegorz914/homeassistant-mqtt-media-player) (v0.10.3 or newer) installed through HACS, turning on **Media player** under **Published TV entities** on the dashboard's MQTT tab (`universalMediaPlayer` under `mqtt` in `config.json`) publishes one real `media_player` entity: power, volume, mute, sound output, play/pause/stop/skip, the current app or input's icon as the card's cover (through the icon server, so `iconServer` needs to be on too), and a media browser of the TV's inputs and installed apps with the same icons. **Save & restart** applies it, and a change made in `config.json` needs the server restarted.
 
-Where Internet TV has a lineup, **IPTV** is one of the card's sources, and picking it opens Internet TV's guide on Glasshouse Home. A channel is picked in the media browser.
+Where Internet TV has a lineup, **IPTV** is one of the card's sources, and picking it opens Internet TV's guide on Debloat-TV Home. A channel is picked in the media browser.
 
-While the TV is off, in Active Standby or asleep, the card shows off with only power left, at the moment **Power** reads off. Switching it on sends a Wake-on-LAN packet to the TV's MAC address, which Glasshouse gives the integration once it knows it, so the TV needs Wake-on-LAN or Wake on Wi-Fi turned on.
+While the TV is off, in Active Standby or asleep, the card shows off with only power left, at the moment **Power** reads off. Switching it on sends a Wake-on-LAN packet to the TV's MAC address, which Debloat-TV gives the integration once it knows it, so the TV needs Wake-on-LAN or Wake on Wi-Fi turned on.
 
 ### Through Home Assistant's own universal media player
 
@@ -573,7 +573,7 @@ When the TV is switched off, its entities stay available and show a switched-off
 A TV in standby is asleep and cannot receive commands, so it is switched back on over the network with Wake-on-LAN.
 
 1. Turn on **Wake-on-LAN** on the TV: in the web dashboard under **System &rarr; Power**, on the TV dashboard under **System &rarr; Power**, or in LG's menu under **Settings &rarr; General &rarr; Mobile TV On**. Wake-on-LAN works over Ethernet and, on most models, Wi-Fi.
-2. In Home Assistant, add the **Wake on LAN** integration (**Settings &rarr; Devices &amp; services &rarr; Add integration &rarr; Wake on LAN**) with the TV's MAC address. The address is listed under **Connections** on the TV's device page in Home Assistant, and as the **MAC Address** sensor. A TV has one MAC address for Ethernet and another for Wi-Fi: use the one Glasshouse lists, which is the connection in use. As the broadcast address, give the network's (`192.168.1.255` on a `192.168.1.x` network), not the TV's own: a TV asleep does not answer at its address, so a packet sent there never leaves Home Assistant.
+2. In Home Assistant, add the **Wake on LAN** integration (**Settings &rarr; Devices &amp; services &rarr; Add integration &rarr; Wake on LAN**) with the TV's MAC address. The address is listed under **Connections** on the TV's device page in Home Assistant, and as the **MAC Address** sensor. A TV has one MAC address for Ethernet and another for Wi-Fi: use the one Debloat-TV lists, which is the connection in use. As the broadcast address, give the network's (`192.168.1.255` on a `192.168.1.x` network), not the TV's own: a TV asleep does not answer at its address, so a packet sent there never leaves Home Assistant.
 
 This creates a button that wakes the TV from standby. To make one switch that shows whether the TV is on and turns it on or off, add a template switch to `configuration.yaml`, with the TV's MAC address. If it already has a `template:` key, add the `switch:` entry under it:
 

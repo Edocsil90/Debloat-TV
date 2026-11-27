@@ -18,7 +18,7 @@
  * not one added on the TV.
  *
  * Run as `node homescreen.js --restore` (tvwebctl restore-home), it puts LG's
- * Home screen back before Glasshouse is uninstalled.
+ * Home screen back before Debloat-TV is uninstalled.
  *
  * Strict ES5: runs on node 0.12.
  */

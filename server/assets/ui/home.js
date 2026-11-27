@@ -1,4 +1,4 @@
-// The Home tab: Glasshouse Home, a home screen of Glasshouse's own in place of LG's.
+// The Home tab: Debloat-TV Home, a home screen of Debloat-TV's own in place of LG's.
 
 let homeStatus = null;
 let homeLauncherActive = false;
@@ -11,7 +11,7 @@ let homeSaving = false;
 let homeLoadRevision = 0;
 let homeWallTimer = null;
 let homeWallUploading = false;
-// null until the server says; false on a TV Glasshouse Home is not offered on.
+// null until the server says; false on a TV Debloat-TV Home is not offered on.
 let homeAvailable = null;
 // The Custom launcher section, shown while one is kept or once its button is pressed.
 let homeLauncherOpen = false;
@@ -42,7 +42,7 @@ async function homePost(path, body) {
   return r;
 }
 
-// The tab, as Game's, only where the server offers Glasshouse Home.
+// The tab, as Game's, only where the server offers Debloat-TV Home.
 function setHomeAvailable(st) {
   homeAvailable = st.available !== false;
   homeLauncherActive = !!(st.enabled || (st.bar && st.bar.enabled));
@@ -74,10 +74,10 @@ async function loadHome(afterSave) {
 function homeWritable() { return !!(!homeSaving && homeStatus && (homeStatus.supported.ok || homeStatus.enabled || homeStatus.restorePending) && homeStatus.writable !== false); }
 
 // The Home customisation section, whichever Home is the TV's: Open Home at
-// power-on wherever LG has it, Glasshouse Home's own options while it is on,
+// power-on wherever LG has it, Debloat-TV Home's own options while it is on,
 // LG's Home's layout while that is, and hidden system apps, which apply to
 // either Home.
-// A launcher of the owner's own is the TV's Home, in Glasshouse Home's place.
+// A launcher of the owner's own is the TV's Home, in Debloat-TV Home's place.
 function homeLauncherOn() {
   const st = homeStatus;
   return !!(st && st.enabled && st.launchers && st.launchers.chosen);
@@ -253,7 +253,7 @@ function renderHome() {
   const desc = q('home-state-desc');
   const btn = q('home-switch');
   if (!st || !desc) return;
-  // A TV without Glasshouse Home (a B8) has the tab for LG's Home's options alone.
+  // A TV without Debloat-TV Home (a B8) has the tab for LG's Home's options alone.
   const glasshouse = st.supported.ok || st.enabled || st.restorePending;
   const hero = q('home-hero');
   if (hero) hero.hidden = !glasshouse;
@@ -261,7 +261,7 @@ function renderHome() {
   const restartNote = q('home-restart-note');
   if (restartNote) restartNote.hidden = !st.supported.restartsApps;
   if (st.restorePending) {
-    desc.textContent = t('home.restoreRetry', 'Retry restoring LG Home before switching Glasshouse Home on again.');
+    desc.textContent = t('home.restoreRetry', 'Retry restoring LG Home before switching Debloat-TV Home on again.');
   } else if (!st.supported.ok) {
     desc.textContent = st.supported.reason || '';
   } else if (homeLauncherOn()) {
@@ -273,7 +273,7 @@ function renderHome() {
     desc.textContent = t('home.bar.isOnDesc', 'The Home button opens a row of your apps and inputs over the picture; Back or Home closes it. LG’s Home stays in its place, and its tile is at the end of the apps.');
   } else if (st.enabled) {
     desc.textContent = st.lgHomeOpen
-      ? t('home.isOnLgOpen', 'LG’s Home is open for now. Glasshouse Home comes back when something else is opened, or Home is pressed.')
+      ? t('home.isOnLgOpen', 'LG’s Home is open for now. Debloat-TV Home comes back when something else is opened, or Home is pressed.')
       : st.active
         ? t('home.isOnDesc', 'It opens in LG’s Home’s place: with the Home and Back buttons, and when the TV wakes on Home.')
         : t('home.isOnPending', 'Switched on, but LG’s Home is still in its place. Switching off and on again tries once more.');
@@ -288,7 +288,7 @@ function renderHome() {
   if (notes) notes.hidden = desc.hidden && (!restartNote || restartNote.hidden) && (!exp || exp.hidden);
   const more = q('home-more');
   if (more) {
-    // Glasshouse Bar shows the same Apps and Inputs rows as a launcher does.
+    // Debloat-TV Bar shows the same Apps and Inputs rows as a launcher does.
     more.hidden = !st.supported.ok || !(st.enabled || homeBarOn());
     more.classList.toggle('for-launcher', homeLauncherOn() || homeBarOn());
     more.classList.toggle('for-bar', homeBarOn());
@@ -303,7 +303,7 @@ function renderHome() {
   if (autoBtn && autoVal !== undefined) {
     const on = !!autoVal;
     updateToggle(autoBtn, { cls: on ? 'good' : 'idle', label: on ? t('common.on', 'On') : t('common.off', 'Off'), on: on });
-    // LG's own setting: changeable wherever the TV has it, Glasshouse Home or not.
+    // LG's own setting: changeable wherever the TV has it, Debloat-TV Home or not.
     autoBtn.disabled = homeSaving || st.writable === false;
   }
   const hideRow = q('home-hide-lg-row');
@@ -414,8 +414,8 @@ function renderHome() {
   if (blockedNote) {
     blockedNote.hidden = !searchBlocked;
     if (searchBlocked) q('home-search-blocked-text').textContent = searchBlocked.by === 'list'
-      ? t('home.searchBlockedList', 'Unavailable: the ad blocker\u2019s hosts list blocks {host}, which LG\u2019s search needs, so the search mark is hidden on Glasshouse Home. Take {host} out of the list to use it. This switch keeps its setting.', { host: searchBlocked.host })
-      : t('home.searchBlockedLevel', 'Unavailable: the ad blocker\u2019s Everything setting blocks {host}, which LG\u2019s search needs, so the search mark is hidden on Glasshouse Home. Set the ad blocker to Ads & telemetry or off to use it. This switch keeps its setting.', { host: searchBlocked.host });
+      ? t('home.searchBlockedList', 'Unavailable: the ad blocker\u2019s hosts list blocks {host}, which LG\u2019s search needs, so the search mark is hidden on Debloat-TV Home. Take {host} out of the list to use it. This switch keeps its setting.', { host: searchBlocked.host })
+      : t('home.searchBlockedLevel', 'Unavailable: the ad blocker\u2019s Everything setting blocks {host}, which LG\u2019s search needs, so the search mark is hidden on Debloat-TV Home. Set the ad blocker to Ads & telemetry or off to use it. This switch keeps its setting.', { host: searchBlocked.host });
   }
   // On unless switched off, and for webOS 11 only.
   const wakeRow = q('home-reopen-wake-row');
@@ -499,14 +499,14 @@ function renderHome() {
       choice(btn, 'gh', t('home.retryRestore', 'Retry restoring LG Home'), t('home.restorePending', 'LG Home restoration is incomplete'), false, false, cardBusy);
     } else {
       choice(lgBtn, 'lg', t('home.lgHome', 'LG Home'), t('home.lgHomeShort', 'LG\u2019s built-in home screen'), !st.enabled && !homeBarOn(), false, cardBusy);
-      choice(btn, 'gh', t('home.title', 'Glasshouse Home'), t('home.ghShort', 'Clock, rows, wallpapers & preview'), st.enabled && !chosenId, false, cardBusy);
+      choice(btn, 'gh', t('home.title', 'Debloat-TV Home'), t('home.ghShort', 'Clock, rows, wallpapers & preview'), st.enabled && !chosenId, false, cardBusy);
     }
   }
   const unavailable = !!st.restorePending || !st.supported.ok;
-  choice(q('home-mode-minimal'), 'minimal', t('home.minimalName', 'Glasshouse Minimal'), t('home.minimalShort', 'Plain text lists on black'), chosenId === 'minimal',
+  choice(q('home-mode-minimal'), 'minimal', t('home.minimalName', 'Debloat-TV Minimal'), t('home.minimalShort', 'Plain text lists on black'), chosenId === 'minimal',
     unavailable || !homeLaunchersAll().some(l => l.id === 'minimal'), cardBusy);
   // Offered where the input bar is: both are overlays over the picture.
-  choice(q('home-mode-bar'), 'bar', t('home.bar.name', 'Glasshouse Bar'), t('home.bar.short', 'Bottom bar over the picture'), homeBarOn(),
+  choice(q('home-mode-bar'), 'bar', t('home.bar.name', 'Debloat-TV Bar'), t('home.bar.short', 'Bottom bar over the picture'), homeBarOn(),
     !st.bar || !st.bar.offered || !!st.restorePending, cardBusy);
   choice(q('home-mode-launcher'), 'custom', t('home.custom', 'Custom'), customSub, !!chosenId && chosenId !== 'minimal',
     unavailable, cardBusy);
@@ -528,7 +528,7 @@ function renderHome() {
 
 const HOME_LOOK_NAMES = () => ({
   warm: t('home.colours.warm', 'Warm'),
-  glasshouse: t('home.colours.glasshouse', 'Glasshouse'),
+  glasshouse: t('home.colours.glasshouse', 'Debloat-TV'),
   pure: t('home.colours.pure', 'Pure white'),
   white: t('home.colours.white', 'White'),
   ice: t('home.colours.ice', 'Ice'),
@@ -536,7 +536,7 @@ const HOME_LOOK_NAMES = () => ({
   lilac: t('home.colours.lilac', 'Lilac')
 });
 
-// What a fresh Glasshouse Home starts with, the first preset (Pure white).
+// What a fresh Debloat-TV Home starts with, the first preset (Pure white).
 function homeDefaultLook() {
   const p = ((homeStatus && homeStatus.colourPresets) || [])[0];
   return p ? { text: p.text, accent: p.accent } : { text: '#ffffff', accent: '#ffffff' };
@@ -558,7 +558,7 @@ function homeHighlightDefault() {
   return '#141310';
 }
 
-// Each preset as a small Glasshouse Home: the clock in its text, a row's name in the quieter shade, the accent's mark.
+// Each preset as a small Debloat-TV Home: the clock in its text, a row's name in the quieter shade, the accent's mark.
 function renderHomeColours() {
   const box = q('home-looks');
   if (!box || !homeStatus) return;
@@ -721,7 +721,7 @@ function renderHomeRows() {
     const labelsOn = !homeLayout || homeLayout.showAppLabels !== false;
     const barLabelsRow = kind === 'app' ? `<div class="prot-row home-bar-only">
       <div class="prot-main"><div class="prot-title">${esc(t('home.showAppLabels', 'App labels'))}</div>
-        <div class="prot-desc">${esc(t('home.showAppLabelsDesc', 'Under each app icon on Glasshouse Home and Glasshouse Bar. Off leaves the icons on their own.'))}</div></div>
+        <div class="prot-desc">${esc(t('home.showAppLabelsDesc', 'Under each app icon on Debloat-TV Home and Debloat-TV Bar. Off leaves the icons on their own.'))}</div></div>
       <div class="prot-status">${renderToggle({ id: 'home-bar-app-labels', cls: labelsOn ? 'good' : 'idle', label: labelsOn ? t('common.on', 'On') : t('common.off', 'Off'),
         on: labelsOn, disabled: !usable, onclick: "homeShow('showAppLabels')" })}</div></div>` : '';
     return `<details class="home-row" data-kind="${kind}"${open.includes(kind) ? ' open' : ''}>
@@ -741,7 +741,7 @@ function homeRecRow(usable) {
   const shown = (homeCat.order.rec || []).length;
   const count = !on ? '' : n === null ? t('home.recUnavailable', 'This TV did not list any recommendations.')
     : !shown ? t('home.recNone', 'None of this TV\u2019s apps list any yet.')
-    : t('home.recCount', '{n} on Glasshouse Home now', { n: shown });
+    : t('home.recCount', '{n} on Debloat-TV Home now', { n: shown });
   return `<div class="prot-row">
     <div class="prot-main"><div class="prot-title">${esc(t('home.recommended', 'Show the apps’ recommendations'))}</div>
       <div class="prot-desc">${esc(t('home.recommendedDesc', 'The titles Netflix, Prime Video, Disney+, HBO Max, YouTube and other apps put on LG’s Home, such as Continue watching, as a row of cards. OK opens the app at the title. An app hidden from the Apps row shows none.'))}</div>
@@ -763,8 +763,8 @@ function homeSortRow(kind, usable) {
   return `<div class="prot-row">
     <div class="prot-main"><div class="prot-title"><label for="home-sort-${kind}">${esc(t('home.sort', 'Order'))}</label></div>
       <div class="prot-desc">${esc(sort === 'recent'
-        ? t('home.sortRecentDesc', 'The tile opened last comes first, whether it was opened from Glasshouse Home or not. Tiles not yet opened follow in this row’s own order.')
-        : t('home.sortCustomDesc', 'As arranged here, or by holding OK on Glasshouse Home.'))}</div></div>
+        ? t('home.sortRecentDesc', 'The tile opened last comes first, whether it was opened from Debloat-TV Home or not. Tiles not yet opened follow in this row’s own order.')
+        : t('home.sortCustomDesc', 'As arranged here, or by holding OK on Debloat-TV Home.'))}</div></div>
     <div class="prot-status"><select id="home-sort-${kind}" class="pill-sel" ${usable ? '' : 'disabled'} onchange="homeSetSort('${kind}', this.value)">
       <option value="custom"${sort === 'custom' ? ' selected' : ''}>${esc(t('home.sortCustom', 'Your order'))}</option>
       <option value="recent"${sort === 'recent' ? ' selected' : ''}>${esc(t('home.sortRecent', 'Last opened'))}</option>
@@ -816,7 +816,7 @@ function homeMoveRow(i, d) {
 }
 
 /*
- * The apps kept out of the Recent apps panel (Back on Glasshouse Home), and
+ * The apps kept out of the Recent apps panel (Back on Debloat-TV Home), and
  * their last screen with them; their tiles stay on the Apps row.
  */
 function renderHomeRecents() {
@@ -839,7 +839,7 @@ function renderHomeRecents() {
   box.innerHTML = `<details class="home-row"${open ? ' open' : ''}>
     <summary><span class="prot-title">${esc(t('home.recents.title', 'Recent apps'))}</span>
       <span class="home-row-move">${summary ? `<span class="sub">${esc(summary)}</span>` : ''}</span></summary>
-    <div class="sub">${esc(t('home.recents.desc', 'Apps hidden here never show in Glasshouse Home’s Recent apps (Back on Home), nor does their last screen. Their tiles stay on the Apps row.'))}</div>
+    <div class="sub">${esc(t('home.recents.desc', 'Apps hidden here never show in Debloat-TV Home’s Recent apps (Back on Home), nor does their last screen. Their tiles stay on the Apps row.'))}</div>
     <div class="prot-table">${rows || `<div class="sub">${esc(t('home.rowEmpty', 'Nothing to show in this row yet.'))}</div>`}</div>
   </details>`;
 }
@@ -947,15 +947,15 @@ function renderHomeCompat(st) {
   const bar = !!(st.bar && st.bar.offered && st.bar.standing === 'untried' && st.bar.report);
   // One note where both are untried, as on webOS 8, with each one's links.
   box.innerHTML = home && bar
-    ? homeCompatNote(t('home.compat.untriedBoth', 'Glasshouse Home, Minimal, custom launchers and Glasshouse Bar have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back.', { version: v }),
-        [{ name: t('home.title', 'Glasshouse Home'), report: st.supported.report }, { name: t('home.bar.name', 'Glasshouse Bar'), report: st.bar.report }])
+    ? homeCompatNote(t('home.compat.untriedBoth', 'Debloat-TV Home, Minimal, custom launchers and Debloat-TV Bar have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back.', { version: v }),
+        [{ name: t('home.title', 'Debloat-TV Home'), report: st.supported.report }, { name: t('home.bar.name', 'Debloat-TV Bar'), report: st.bar.report }])
     : home
-    ? homeCompatNote(t('home.compat.untried', 'Glasshouse Home, Minimal and custom launchers have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back.', { version: v }), st.supported.report)
+    ? homeCompatNote(t('home.compat.untried', 'Debloat-TV Home, Minimal and custom launchers have not yet been reported working on webOS {version}. If one misbehaves, choose LG Home to put everything back.', { version: v }), st.supported.report)
     : bar
-    ? homeCompatNote(t('home.compat.untriedBar', 'Glasshouse Bar has not yet been reported working on webOS {version}. If it misbehaves, choose LG Home to put everything back.', { version: (st.bar.webos || v) }), st.bar.report)
+    ? homeCompatNote(t('home.compat.untriedBar', 'Debloat-TV Bar has not yet been reported working on webOS {version}. If it misbehaves, choose LG Home to put everything back.', { version: (st.bar.webos || v) }), st.bar.report)
     : '';
-  // webOS 11: the Home key is LG's own, and Glasshouse changes its handler for the bar.
-  if (st.bar && st.bar.native) box.innerHTML += `<div class="pv-note">${esc(t('home.bar.native', 'On this TV the Home key needs a change to LG’s key handler for Glasshouse Bar. Choosing the bar, or any other launcher after it, restarts the TV’s screen once, and the change is made again each time the TV starts.'))}</div>`;
+  // webOS 11: the Home key is LG's own, and Debloat-TV changes its handler for the bar.
+  if (st.bar && st.bar.native) box.innerHTML += `<div class="pv-note">${esc(t('home.bar.native', 'On this TV the Home key needs a change to LG’s key handler for Debloat-TV Bar. Choosing the bar, or any other launcher after it, restarts the TV’s screen once, and the change is made again each time the TV starts.'))}</div>`;
 }
 
 function homeBarOn() { return !!(homeStatus && homeStatus.bar && homeStatus.bar.enabled); }
@@ -983,12 +983,12 @@ async function homeChooseBar(on) {
 
 function homeChooseMode(wantOn) {
   if (!homeStatus) return;
-  // LG Home from Glasshouse Bar.
+  // LG Home from Debloat-TV Bar.
   if (!wantOn && homeBarOn()) { homeChooseBar(false); return; }
   // Custom's settings belong to Custom alone.
   homeLauncherOpen = false;
   if (homeStatus.restorePending) { homeSwitch(); return; }
-  // From the custom launcher to Glasshouse Home: the same place, another page.
+  // From the custom launcher to Debloat-TV Home: the same place, another page.
   if (wantOn && homeLauncherOn()) { homeLauncherChoose(false); return; }
   if (Boolean(homeStatus.enabled) === Boolean(wantOn)) {
     if (wantOn && !homeStatus.supported.ok) homeSwitch();
@@ -1006,7 +1006,7 @@ async function homeSwitch() {
   const lgBtn = q('home-mode-lg');
   homeShowUpdating(want === 'off' && !homeStatus.restorePending && lgBtn ? lgBtn : btn);
   try {
-    // Glasshouse Home's own button: the custom launcher left set up, but not chosen.
+    // Debloat-TV Home's own button: the custom launcher left set up, but not chosen.
     if (want === 'on' && homeStatus.launchers && homeStatus.launchers.chosen) await homePost('/api/home/launcher', { choose: false });
     await homePost(want === 'on' ? '/api/home/enable' : '/api/home/disable');
   } catch (e) { showErr(e.message); }
@@ -1087,7 +1087,7 @@ function homeLauncherPick() {
   input.click();
 }
 
-// Your own, set up: it becomes the TV's Home at once where Glasshouse Home already is.
+// Your own, set up: it becomes the TV's Home at once where Debloat-TV Home already is.
 async function homeLauncherDone() {
   const note = q('home-launcher-note');
   if (homeStatus.enabled) {
@@ -1132,7 +1132,7 @@ async function homeLauncherSaveAddress() {
   await loadHome();
 }
 
-// Removed while it is the TV's Home, Glasshouse Home takes its place.
+// Removed while it is the TV's Home, Debloat-TV Home takes its place.
 async function homeLauncherRemove(id) {
   if (!homeWritable() || homeLauncherBusy) return;
   homeLauncherBusy = true;
@@ -1180,7 +1180,7 @@ function homePreviewOption(field) {
   homeSaveLayout({ [field]: homeLayout[field] !== true });
 }
 
-// The details Glasshouse Home shows unless switched off, and their toggles.
+// The details Debloat-TV Home shows unless switched off, and their toggles.
 const HOME_SHOW = [['showClock', 'home-show-clock'], ['showLastOn', 'home-show-last'], ['showAppCount', 'home-show-count'], ['showAppLabels', 'home-show-app-labels'], ['showCec', 'home-show-cec'], ['showTvLogos', 'home-show-tv-logos'], ['showPointer', 'home-show-pointer']];
 
 /*
@@ -2147,14 +2147,14 @@ function homeFade() {
   homeSaveLayout({ fade: homeLayout.fade !== true });
 }
 
-// Glasshouse Home's kinds of motion other than the fade, each on unless switched off.
+// Debloat-TV Home's kinds of motion other than the fade, each on unless switched off.
 const HOME_MOTION = ['wallDrift', 'wallCrossfade', 'smoothScroll', 'slidePanels'];
 function homeMotion(key) {
   homeSaveLayout({ [key]: homeLayout[key] === false });
 }
 
 // A group shows only while it has a row to show: LG's Home leaves only Starting
-// up, and Glasshouse Bar, which leaves LG's Home in place, the rows it follows
+// up, and Debloat-TV Bar, which leaves LG's Home in place, the rows it follows
 // too (home-bar-row: Smooth scrolling).
 function homeGroupsShown() {
   const lgHome = q('home-custom').classList.contains('lg-home');
@@ -2241,7 +2241,7 @@ const HOME_WALL_NAMES = () => ({
   evening: t('home.wall.slotEvening', 'Evening'), night: t('home.wall.slotNight', 'Night')
 });
 
-// A time in the TV's own hour cycle, as Glasshouse Home shows it.
+// A time in the TV's own hour cycle, as Debloat-TV Home shows it.
 function homeWallTime(h, m) {
   const mm = String(m || 0).padStart(2, '0');
   if (!homeStatus || !homeStatus.clockHour12) return String(h % 24).padStart(2, '0') + ':' + mm;
@@ -2457,7 +2457,7 @@ function homeWallPicked(input) {
   if (file && homeWallSlot) homeUploadWall(homeWallSlot, file);
 }
 
-// An image as the JPEG the TV takes: within 1920 x 1080, the size Glasshouse
+// An image as the JPEG the TV takes: within 1920 x 1080, the size Debloat-TV
 // Home is drawn at, which the server holds uploads to.
 async function homePrepareWall(file) {
   if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 25 * 1024 * 1024) {

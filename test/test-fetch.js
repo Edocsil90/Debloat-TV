@@ -82,11 +82,11 @@ function retries(done) {
               assert.ok(errCert && !errCert.offline);
               assert.ok(/certificate/i.test(errCert.message));
               var lines = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : [];
-              assert.strictEqual(lines.length, 2, 'tried once with the TV\'s roots and once with Glasshouse\'s, and wget never');
+              assert.strictEqual(lines.length, 2, 'tried once with the TV\'s roots and once with Debloat-TV\'s, and wget never');
               assert.strictEqual(lines[0].indexOf('--cacert'), -1);
-              assert.ok(/--cacert \S*ca-roots\.pem/.test(lines[1]), 'the retry names Glasshouse\'s roots: ' + lines[1]);
+              assert.ok(/--cacert \S*ca-roots\.pem/.test(lines[1]), 'the retry names Debloat-TV\'s roots: ' + lines[1]);
               assert.deepEqual(calls(), ['', ''], 'not retried across address families');
-              console.log('  ✓ a certificate failure (60) is tried once more with Glasshouse\'s roots, then fails without other clients');
+              console.log('  ✓ a certificate failure (60) is tried once more with Debloat-TV\'s roots, then fails without other clients');
 
               reset();
               // Verifies only with the bundled roots, as GitHub's release files on a 65SM8600 (#1595).
@@ -96,7 +96,7 @@ function retries(done) {
                 assert.ifError(errCa);
                 assert.strictEqual(docCa.ok, 3);
                 assert.strictEqual(calls().length, 2);
-                console.log('  ✓ a host the TV\'s roots cannot verify is reached with Glasshouse\'s');
+                console.log('  ✓ a host the TV\'s roots cannot verify is reached with Debloat-TV\'s');
                 try { fs.unlinkSync(dir + '/wget'); } catch (e) {}
 
               reset();
@@ -237,7 +237,7 @@ function retries(done) {
   assert.ok(big.join(' ').indexOf('--proto =http,https --proto-redir =http,https') > 0);
   assert.strictEqual(big.indexOf('--max-time'), -1);
   var wget = fetch._fetchArgs('/bin/wget', 'https://h/x.ipk', '/tmp/x', 'big');
-  assert.deepEqual(wget, ['-q', '-T', '30', '-U', 'tvweb/1.2.3 (+https://github.com/rorygallagher2024/glasshouse)', '-O', '/tmp/x', '--', 'https://h/x.ipk'],
+  assert.deepEqual(wget, ['-q', '-T', '30', '-U', 'tvweb/1.2.3 (+https://github.com/Edocsil90/Debloat-TV)', '-O', '/tmp/x', '--', 'https://h/x.ipk'],
     'named, with the project page, as Wikimedia\'s API rules ask');
   var text = fetch._fetchArgs('/usr/bin/curl', 'https://h/a.json', null);
   assert.strictEqual(text[text.indexOf('--max-time') + 1], '10');

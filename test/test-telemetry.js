@@ -395,7 +395,7 @@ console.log('Running test-telemetry.js ...');
   telemetry.hdmiInputs(function (r) {
     assert.strictEqual(r.inputs[1].active, true, 'the selected input on screen is active');
     assert.strictEqual(r.inputs[0].active, false);
-    mockEnv.luna[fg] = { returnValue: true, appId: 'io.github.rorygallagher2024.lg-webos-dashboard' };
+    mockEnv.luna[fg] = { returnValue: true, appId: 'io.github.edocsil90.debloat-tv' };
     telemetry.hdmiInputs(function (r2) {
       assert.strictEqual(r2.inputs[1].active, false, 'the selected input behind another app is not');
       mockEnv.luna[fg] = orig;

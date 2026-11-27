@@ -1,5 +1,5 @@
 /**
- * test/test-home-picture.js - Glasshouse Home's plate: the signal on the input
+ * test/test-home-picture.js - Debloat-TV Home's plate: the signal on the input
  * last watched, read off its receiver while Home is on screen, and the
  * picture mode the TV keeps for that input and dynamic range
  *
@@ -139,7 +139,7 @@ setUp({}, function (uri, payload, appId, handlers) {
 homePicture.picture('channel', null, function () {});
 assert.equal(subscribed.length, 0, 'a plate read does not enable tracking');
 homePicture.want('home', true);
-assert.equal(subscribed.length, 0, 'Glasshouse Home alone does not track, with picture details off');
+assert.equal(subscribed.length, 0, 'Debloat-TV Home alone does not track, with picture details off');
 homePicture.want('details', true);
 homePicture.want('details', true);
 assert.deepEqual(subscribed, ['com.webos.service.videooutput/getStatus']);
@@ -163,7 +163,7 @@ homePicture.want('details', false);
 assert.equal(stops, 2, 'switching picture details off stops tracking');
 homePicture.want('details', true);
 homePicture.want('home', false);
-assert.equal(stops, 3, 'switching Glasshouse Home off stops tracking');
+assert.equal(stops, 3, 'switching Debloat-TV Home off stops tracking');
 homePicture.picture('app', null, function (r) { assert.equal(r.signal.hdr, 'dolby_vision'); }, 'netflix');
 assert.equal(subscribed.length, 3, 'reading the plate after disabling does not restart tracking');
 console.log('  ✓ tracking runs while Home, picture details and the TV are on, and keeps what it saw');

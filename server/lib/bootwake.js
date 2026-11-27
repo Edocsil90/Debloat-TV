@@ -5,7 +5,7 @@
  * At a wake, bootd starts the last input under Home unless the power-on reason
  * is one it opens an app for (a G3, webOS 10.3: remoteKey reopens the last app).
  * Woken over the network, the TV put HDMI 2 in front and a PS5 on it woke over
- * HDMI-CEC, before Glasshouse Home covered the input. bootd reads
+ * HDMI-CEC, before Debloat-TV Home covered the input. bootd reads
  * /var/luna/preferences/bootd.json in place of /etc/palm/bootd.json, as a
  * whole config, once as it starts (a C9, webOS 4.10.0), so LG's config is copied
  * there with the Wake-on-LAN reasons opening Home, and is used from the next

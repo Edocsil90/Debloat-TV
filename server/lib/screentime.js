@@ -41,7 +41,7 @@ var THEN = {
   screenOff: 'The screen goes off in a minute.',
   home: 'Going to Home in a minute.'
 };
-var AGAIN = 'The screen goes off now, and the TV switches off in 5 minutes unless the limit is changed in Glasshouse.';
+var AGAIN = 'The screen goes off now, and the TV switches off in 5 minutes unless the limit is changed in Debloat-TV.';
 var DEFAULTS = {
   enabled: false, dailyMinutes: 0, bedtimeStart: '', bedtimeEnd: '',
   action: 'off', appAction: 'home', apps: {}
@@ -297,7 +297,7 @@ function assess() {
 /*
  * Switched back on after the TV was switched off at this limit: the toast,
  * the screen off soon after, and the TV off in 5 minutes, which leaves time
- * to change the limit from Glasshouse. The screen goes off again if it comes
+ * to change the limit from Debloat-TV. The screen goes off again if it comes
  * back on in that time.
  */
 function afterSwitchedOff(d, screenOn) {
@@ -417,7 +417,7 @@ function stop() {
 
 /*
  * Applies saved settings: restarts the checks, as a limit raised may cancel
- * what is pending. A change made in Glasshouse also ends a switch-off's 5
+ * what is pending. A change made in Debloat-TV also ends a switch-off's 5
  * minutes, as its toast says, so it is forgotten.
  */
 function apply(patch) {

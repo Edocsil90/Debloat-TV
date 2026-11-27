@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
- * scripts/emulate-tv.js - Runs Glasshouse locally on macOS/Linux in a virtual TV environment.
+ * scripts/emulate-tv.js - Runs Debloat-TV locally on macOS/Linux in a virtual TV environment.
  *
  * Simulates procfs, sysfs, Luna bus calls, installed apps, remote keys, recent apps,
  * and OLED care telemetry, allowing developers to preview and interact with:
  *   - The Web Dashboard:      http://localhost:8080/
  *   - The TV App Dashboard:   http://localhost:8080/assets/dashboard.html
- *   - Glasshouse Home:        http://localhost:8080/assets/home.html
+ *   - Debloat-TV Home:        http://localhost:8080/assets/home.html
  *
  * Usage:
  *   node scripts/emulate-tv.js [--port 8080] [--model c2|b8|c3|cx|c1] [--webos 6.5.3] [--home on|off] [--open]
@@ -45,7 +45,7 @@ for (let i = 0; i < args.length; i++) {
     console.log('  --port <number>    HTTP port to bind (default: 8080)');
     console.log('  --model <c2|b8|c3|cx|c1> TV profile to simulate (default: c2)');
     console.log('  --webos <version>  webOS version to report instead of the profile\'s, e.g. 6.5.3');
-    console.log('  --home <on|off>    start with Glasshouse Home switched on or off (default: on from webOS 7)');
+    console.log('  --home <on|off>    start with Debloat-TV Home switched on or off (default: on from webOS 7)');
     console.log('  --open             Automatically open the dashboard in browser');
     process.exit(0);
   }
@@ -209,7 +209,7 @@ async function main() {
     token: ''
   }, null, 2));
 
-  // Glasshouse Home starts switched on where main supports it, webOS 7 and
+  // Debloat-TV Home starts switched on where main supports it, webOS 7 and
   // later. Seeded on where it is not, the Home tab shows a switch-off left
   // unfinished, which no real TV would have; --home on is for a branch that
   // adds a version. Switching it here does nothing: nothing is mounted.
@@ -243,7 +243,7 @@ async function main() {
   const pointerSocket = startFakePointer(root);
 
   console.log(`\n======================================================`);
-  console.log(`  📺 Starting Glasshouse TV Emulator`);
+  console.log(`  📺 Starting Debloat-TV TV Emulator`);
   console.log(`  TV Model: ${profile.name}`);
   console.log(`  Local Port: ${chosenPort}`);
   console.log(`======================================================\n`);
@@ -313,7 +313,7 @@ async function main() {
   console.log(`\n✨ TV Emulator is READY! Open these in your browser:\n`);
   console.log(`  🌐 Web Dashboard:      ${base}/`);
   console.log(`  📺 TV App Dashboard:   ${base}/assets/dashboard.html`);
-  console.log(`  🏠 Glasshouse Home:    ${base}/assets/home.html`);
+  console.log(`  🏠 Debloat-TV Home:    ${base}/assets/home.html`);
   console.log(`\n  (Press Ctrl+C to stop the emulator)\n`);
 
   if (autoOpen) {

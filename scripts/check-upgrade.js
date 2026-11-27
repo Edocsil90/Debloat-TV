@@ -36,9 +36,19 @@ function version(src) {
   return m[1];
 }
 
+/*
+ * The earlier releases this repository has. A fork before its first release
+ * has none, and the original project's tags are not in it; their updaters
+ * fetch unsigned tarballs from the original repository anyway, which this
+ * fork's signed updates replace (docs/FORK-UPDATES.md).
+ */
 function releases() {
-  const latest = git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'HEAD']);
-  return latest === OLDEST ? [latest] : [OLDEST, latest];
+  let latest;
+  try { latest = git(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'HEAD']); } catch (e) { return []; }
+  let hasOldest = true;
+  try { git(['rev-parse', '--verify', '--quiet', OLDEST + '^{commit}']); } catch (e) { hasOldest = false; }
+  if (latest === OLDEST || !hasOldest) return [latest];
+  return [OLDEST, latest];
 }
 
 // Stand-in curl: the release check gets JSON naming this tree's version, the
@@ -58,6 +68,11 @@ if (/api\\.github\\.com\\/repos\\/.*\\/releases\\/latest/.test(url)) {
   write(JSON.stringify([rel]));
 } else if (/codeload\\.github\\.com\\/.*\\/tar\\.gz\\/refs\\/tags\\/v/.test(url)) {
   write(fs.readFileSync(process.env.UPGRADE_TARBALL));
+} else if (/github\\.com\\/[^/]+\\/[^/]+\\/releases\\/download\\/v[^/]+\\/[A-Za-z0-9._-]+$/.test(url)) {
+  // A signed release's assets (SHA256SUMS, its signature, the server tarball).
+  const file = require('path').join(process.env.UPGRADE_RELEASE_DIR, url.split('/').pop());
+  if (!fs.existsSync(file)) { process.stderr.write('curl: (22) The requested URL returned error: 404\\n'); process.exit(22); }
+  write(fs.readFileSync(file));
 } else {
   process.stderr.write('curl: (22) The requested URL returned error: 404\\n');
   process.exit(22);
@@ -77,9 +92,15 @@ function installWith(tag, work, tarball, ver, want) {
   // The updater finds tar where it finds curl.
   fs.symlinkSync(child.execSync('command -v tar', { encoding: 'utf8', shell: '/bin/sh' }).trim(), path.join(bin, 'tar'));
 
+  const config = { allowControl: true, update: { check: true, client: path.join(bin, 'curl') } };
+  // A release with signed updates gets this run's key and a repository name.
+  const keyFile = path.join(installDir, 'lib', 'updatekey.js');
+  if (fs.existsSync(keyFile)) {
+    fs.writeFileSync(keyFile, 'module.exports = { PUBLIC_KEY: ' + JSON.stringify(process.env.UPGRADE_PUBLIC_KEY) + ' };\n');
+    config.update.repo = 'debloat-tv-test/debloat-tv';
+  }
   const updater = require(path.join(installDir, 'lib', 'updater.js'));
   const fetch = require(path.join(installDir, 'lib', 'fetch.js'));
-  const config = { allowControl: true, update: { check: true, client: path.join(bin, 'curl') } };
   updater.init({ config, version: version(fs.readFileSync(path.join(installDir, 'tvweb.js'), 'utf8')), installDir });
   fetch.init({ config, clientDirs: [bin] });
 
@@ -96,7 +117,7 @@ function installWith(tag, work, tarball, ver, want) {
 (async () => {
   const want = fs.readFileSync(path.join(ROOT, 'server', 'tvweb.js'), 'utf8');
   const ver = version(want);
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'glasshouse-upgrade-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'debloat-tv-upgrade-'));
   process.on('exit', () => fs.rmSync(work, { recursive: true, force: true }));
 
   // As GitHub lays out a tag's tarball: everything under <repo>-<version>/.
@@ -105,11 +126,30 @@ function installWith(tag, work, tarball, ver, want) {
   let tree = 'HEAD';
   try { tree = git(['stash', 'create']) || 'HEAD'; } catch (e) { console.log('git stash create failed, checking HEAD: ' + e.message.split('\n')[0]); }
   const tarball = path.join(work, 'release.tar.gz');
-  child.execFileSync('git', ['archive', '--format=tar.gz', '--prefix=glasshouse-' + ver + '/', '-o', tarball, tree], { cwd: ROOT });
+  child.execFileSync('git', ['archive', '--format=tar.gz', '--prefix=debloat-tv-' + ver + '/', '-o', tarball, tree], { cwd: ROOT });
   process.env.UPGRADE_VERSION = ver;
   process.env.UPGRADE_TARBALL = tarball;
 
+  // The same tarball as a signed release carries it, signed with a key made
+  // for this run, as .github/workflows/homebrew-channel.yml signs a real one.
+  const crypto = require('crypto');
+  const releaseDir = path.join(work, 'release-assets');
+  fs.mkdirSync(releaseDir);
+  const asset = 'debloat-tv-server-v' + ver + '.tar.gz';
+  fs.copyFileSync(tarball, path.join(releaseDir, asset));
+  const sha = crypto.createHash('sha256').update(fs.readFileSync(tarball)).digest('hex');
+  const sums = sha + '  ' + asset + '\n';
+  const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  fs.writeFileSync(path.join(releaseDir, 'SHA256SUMS'), sums);
+  fs.writeFileSync(path.join(releaseDir, 'SHA256SUMS.sig'), crypto.createSign('RSA-SHA256').update(sums).sign(pair.privateKey, 'base64'));
+  process.env.UPGRADE_RELEASE_DIR = releaseDir;
+  process.env.UPGRADE_PUBLIC_KEY = pair.publicKey.export({ type: 'spki', format: 'pem' });
+
   const from = releases();
+  if (!from.length) {
+    console.log('no earlier release in this repository, so nothing to install from');
+    process.exit(0);
+  }
   const problems = [];
   for (const tag of from) {
     const p = await installWith(tag, work, tarball, ver, want);

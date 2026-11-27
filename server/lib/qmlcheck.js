@@ -4,7 +4,7 @@
  *
  * qml-runner reports nothing for a file it cannot load: the screen saver just
  * shows black. So the mistakes scripts/check-screensavers.py finds in
- * Glasshouse's own are looked for here too, in one added on the TV, before it
+ * Debloat-TV's own are looked for here too, in one added on the TV, before it
  * can be picked. The two lists of rules are kept the same.
  *
  * What reaches past the screen - the network, sound, other apps - is allowed,

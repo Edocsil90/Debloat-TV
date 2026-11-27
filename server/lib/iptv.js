@@ -1,8 +1,8 @@
 /*
- * lib/iptv.js - Internet TV on Glasshouse Home: the owner's IPTV playlists,
+ * lib/iptv.js - Internet TV on Debloat-TV Home: the owner's IPTV playlists,
  * the channels added from them, and the worker jobs that read them
  *
- * The owner gives Glasshouse the M3U link or Xtream login they gave IPTV
+ * The owner gives Debloat-TV the M3U link or Xtream login they gave IPTV
  * Smarters or TiviMate, or the address of an Enigma2 satellite tuner, whose
  * OpenWebif gives the bouquets, logos and guide. Everything that reads the provider's data runs in a
  * worker process (lib/iptv-worker.js), never here: this server is one node
@@ -563,7 +563,7 @@ function hasEpg(p) {
 // The job a type needs for a playlist, with its candidate's directory.
 function makeJob(type, p) {
   var cur = current[p.id] || {};
-  var job = { type: type, pl: p.id, generation: p.generation, ua: 'Glasshouse/' + version, clients: clientsFn(),
+  var job = { type: type, pl: p.id, generation: p.generation, ua: 'Debloat-TV/' + version, clients: clientsFn(),
     rssLimit: BUDGET.background };
   var prefix = { playlist: 'snap', select: 'sel', guide: 'guide', epg: 'guide', nownext: 'nn' }[type];
   job.name = prefix + '-' + p.generation + '-' + stamp();
@@ -1497,7 +1497,7 @@ function firstVariant(text, base) {
 function fetchText(url, cb) {
   var bins = clientsFn().filter(function (b) { try { return fs.statSync(b).isFile(); } catch (e) { return false; } });
   if (!bins.length || !/^https?:\/\//i.test(url)) return cb(null);
-  var bin = bins[0], ua = 'Glasshouse/' + version;
+  var bin = bins[0], ua = 'Debloat-TV/' + version;
   var args = /wget$/.test(bin) ? ['-q', '-T', '8', '-U', ua, '-O', '-', '--', url]
     : ['-fsSL', '--proto', '=http,https', '--proto-redir', '=http,https', '--max-time', '8', '-A', ua, '--', url];
   execFile(bin, args, { timeout: CHECK_MS + 2000, maxBuffer: CHECK_BYTES, encoding: 'utf8' }, function (err, out) {
@@ -1553,11 +1553,11 @@ function enigma2Get(p, pathQuery, cb) {
   if (!bins.length || !p.server) return cb(null);
   var bin = bins[0], url = p.server + pathQuery, args, config = null;
   if (/wget$/.test(bin)) {
-    args = ['-q', '-T', '8', '-U', 'Glasshouse/' + version, '-O', '-'];
+    args = ['-q', '-T', '8', '-U', 'Debloat-TV/' + version, '-O', '-'];
     if (p.user) args.push('--user=' + p.user, '--password=' + (p.pass || ''), '--auth-no-challenge');
     args.push('--', url);
   } else {
-    args = ['-fsS', '--max-time', '8', '-A', 'Glasshouse/' + version];
+    args = ['-fsS', '--max-time', '8', '-A', 'Debloat-TV/' + version];
     if (p.user) {
       args.push('--basic', '-K', '-');
       config = 'user = "' + String(p.user + ':' + (p.pass || '')).replace(/[\\"]/g, '\\$&') + '"\n';
@@ -1722,7 +1722,7 @@ function relayStream(id, key, req, res, as) {
   function ask(link, hops) {
     var u = urlLib.parse(link), lib = u.protocol === 'https:' ? https : u.protocol === 'http:' ? http : null;
     if (!lib || !u.hostname) return fail(502, 'network');
-    var headers = { 'User-Agent': tunerLogin ? 'Glasshouse/' + version : timeshift.UA, Connection: 'close' };
+    var headers = { 'User-Agent': tunerLogin ? 'Debloat-TV/' + version : timeshift.UA, Connection: 'close' };
     if (tunerLogin) headers.Authorization = 'Basic ' + toBuffer(p.user + ':' + (p.pass || ''), 'utf8').toString('base64');
     var port = +(u.port || (lib === https ? 443 : 80));
     reachableAddress(u.hostname, port, function (address) {

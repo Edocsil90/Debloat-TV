@@ -478,7 +478,7 @@ console.log('Running test-controls.js ...');
   console.log('  ✓ updateCheck and updateAutoCheck return unified updateSummary including daemon');
 })();
 
-// homeAutoLaunch and quickBoot sync with Glasshouse Home when present
+// homeAutoLaunch and quickBoot sync with Debloat-TV Home when present
 (function testHomeAutoLaunchAndQuickBoot() {
   var lastCall = null;
   var synced = 0;
@@ -517,7 +517,7 @@ console.log('Running test-controls.js ...');
     assert.strictEqual(res.ok, true);
     assert.strictEqual(delegated, false);
   });
-  console.log('  ✓ homeAutoLaunch and quickBoot coordinate with Glasshouse Home');
+  console.log('  ✓ homeAutoLaunch and quickBoot coordinate with Debloat-TV Home');
 })();
 
 (function testNightlyRefreshControl() {
@@ -663,7 +663,7 @@ console.log('Running test-controls.js ...');
   assert.ok(/^rcu home: queued \d+ ms, luna 31 ms, ok$/.test(debugs[1]), debugs[1]);
   console.log('  ✓ remote keys and Home use the urgent luna path and log their timing');
 
-  // With Glasshouse Bar chosen, Home opens the Bar, with a press of its own (#1537).
+  // With Debloat-TV Bar chosen, Home opens the Bar, with a press of its own (#1537).
   // Its timing is logged as Home's is; node 0.10 has no console.debug.
   var debugBefore = console.debug;
   console.debug = function () {};
@@ -680,7 +680,7 @@ console.log('Running test-controls.js ...');
   controls.doControl('rcu', 'home', function () {});
   assert.deepEqual(urgent, ['com.webos.applicationManager/launch {"id":"com.webos.app.home"}'], 'LG\'s Home with the Bar not chosen');
   console.debug = debugBefore;
-  console.log('  ✓ with Glasshouse Bar chosen, Home opens the Bar rather than LG\'s Home');
+  console.log('  ✓ with Debloat-TV Bar chosen, Home opens the Bar rather than LG\'s Home');
 })();
 
 // With LG's on-screen keyboard up, the D-pad, OK and Back go to the remote's

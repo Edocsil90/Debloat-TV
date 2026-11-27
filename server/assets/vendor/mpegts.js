@@ -1,5 +1,5 @@
 /*
- * mpegts.js, vendored for Glasshouse Home's Internet TV player.
+ * mpegts.js, vendored for Debloat-TV Home's Internet TV player.
  *
  * `mpegts.js` is [mpegts.js](https://github.com/xqq/mpegts.js) 1.8.0
  * (Apache-2.0, `mpegts-LICENSE.txt`), `dist/mpegts.js`, as changed by
@@ -10,7 +10,7 @@
  * fetch aborted so a one-connection account can reconnect, and a sound
  * timestamp jump filled with at most 10 s of silence.
  *
- * Glasshouse's own changes. In `_remuxAudio`, a gap in the sound that no silent
+ * Debloat-TV's own changes. In `_remuxAudio`, a gap in the sound that no silent
  * frame can fill (AC-3 and E-AC-3) is left as a gap: upstream filled it by
  * repeating the last frame, heard as a buzz for as long as the gap (up to 10 s).
  * In `parsePMT`: when a programme has an AAC track,

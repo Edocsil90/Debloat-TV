@@ -38,7 +38,7 @@ var newsFeedsFn = null;
 /** @type {typeof import('./haentity') | null} */
 var haEntityModule = null;
 /*
- * Brightness is a percentage. Glasshouse's own are drawn at two levels, each
+ * Brightness is a percentage. Debloat-TV's own are drawn at two levels, each
  * tuned by hand, their dim one about two thirds as bright as their bright
  * one: 100% is the bright level and TUNED_DIM% the dim one, each as it always
  * was, and a black layer over the nearer level above makes every step between
@@ -115,11 +115,11 @@ var lastPointerEnd = 0;
 
 /*
  * Screen savers are folders: one per saver, holding a saver.json, its QML and
- * anything else it uses, all of it staged together. Glasshouse's own are in
+ * anything else it uses, all of it staged together. Debloat-TV's own are in
  * assets/screensavers; ones added on the TV are in /var/lib/tvweb/screensavers,
  * which an update leaves alone. Both are read the same way. A folder's name is
  * its id, so two in one place cannot clash; an added one's id starts "user-",
- * so it cannot clash with one of Glasshouse's either. The format is described
+ * so it cannot clash with one of Debloat-TV's either. The format is described
  * in docs/development/SCREENSAVER-DESIGN.md.
  */
 var USER_SAVERS_DIR = '/var/lib/tvweb/screensavers';
@@ -131,7 +131,7 @@ var USER_PREFIX = 'user-';
 var FOLDER_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/;
 var MAX_SAVER_BYTES = 5 * 1024 * 1024;
 var MAX_SAVER_FILES = 200;
-// What a saver may ask Glasshouse to fill in, and the placeholder for each.
+// What a saver may ask Debloat-TV to fill in, and the placeholder for each.
 // "ha" has one placeholder per entity it declares, so it carries no value here.
 // "video-busy" is the address of videoBusy's answer, for a saver that plays video.
 // "audio" is the address of the sound output's levels and beat (audiolevels.js).
@@ -162,7 +162,7 @@ var NEEDS_HA_ERROR = msg('srv.saver.needsHa', 'Configure the Home Assistant API 
  * bind-mount over LG's qml/main.qml themselves: Custom Screensaver, the two
  * Aerial ones and Idlegif. That only works where LG's is QML (up to webOS 9),
  * and choosing anything here takes it off again (#1067). Listed here, one is
- * staged like Glasshouse's own. Each loads what else it needs by its full
+ * staged like Debloat-TV's own. Each loads what else it needs by its full
  * path into its own folder or state, so only the QML is staged.
  */
 var APPS_DIR = '/media/developer/apps/usr/palm/applications';
@@ -240,7 +240,7 @@ function readSaver(root, name) {
   e.homepage = typeof m.homepage === 'string' ? m.homepage : '';
   if (typeof m.order === 'number' && root.builtin) e.order = m.order;
   if (m.manifest !== MANIFEST_FORMAT) {
-    return problem(msg('srv.saver.format', '{file} is in format {format}, and this Glasshouse reads format {known}.',
+    return problem(msg('srv.saver.format', '{file} is in format {format}, and this Debloat-TV reads format {known}.',
                        { file: MANIFEST, format: String(m.manifest), known: String(MANIFEST_FORMAT) }));
   }
   if (!name_ || !desc || !e.version) {
@@ -254,21 +254,21 @@ function readSaver(root, name) {
   if (!Array.isArray(uses)) return problem(msg('srv.saver.badUses', '{file}: uses must be a list.', { file: MANIFEST }));
   for (var i = 0; i < uses.length; i++) {
     if (!Object.prototype.hasOwnProperty.call(USES, uses[i])) {
-      return problem(msg('srv.saver.unknownUse', '{file}: uses has "{value}", which Glasshouse does not know.', { file: MANIFEST, value: String(uses[i]) }));
+      return problem(msg('srv.saver.unknownUse', '{file}: uses has "{value}", which Debloat-TV does not know.', { file: MANIFEST, value: String(uses[i]) }));
     }
   }
   e.uses = uses;
   // The stats and audio addresses carry the dashboard's access token.
   if (!root.builtin && (uses.indexOf('stats') !== -1 || uses.indexOf('audio') !== -1)) {
-    return problem(msg('srv.saver.noStats', 'It asks for the TV\'s readings, which only Glasshouse\'s own screen savers are given.'));
+    return problem(msg('srv.saver.noStats', 'It asks for the TV\'s readings, which only Debloat-TV\'s own screen savers are given.'));
   }
   // So does the address of Art's pictures.
   if (!root.builtin && uses.indexOf('art') !== -1) {
-    return problem(msg('srv.saver.noArt', 'It asks for the picture frame\'s pictures, which only Glasshouse\'s own screen savers are given.'));
+    return problem(msg('srv.saver.noArt', 'It asks for the picture frame\'s pictures, which only Debloat-TV\'s own screen savers are given.'));
   }
   // And the addresses of the day's matches and of the headlines.
   if (!root.builtin && uses.indexOf('news') !== -1) {
-    return problem(msg('srv.saver.noNews', 'It asks for the news headlines, which only Glasshouse\'s own screen savers are given.'));
+    return problem(msg('srv.saver.noNews', 'It asks for the news headlines, which only Debloat-TV\'s own screen savers are given.'));
   }
   if (m.choices !== undefined) {
     var choices = readChoices(m.choices, id);
@@ -673,7 +673,7 @@ function readAppSaver(root, appId) {
 }
 
 // Every screen saver, read from the folders again: LG's first, then
-// Glasshouse's in their order, then the TV's own by name, then the apps'.
+// Debloat-TV's in their order, then the TV's own by name, then the apps'.
 function scanSavers() {
   var list = [], byId = { stock: STOCK };
   for (var r = 0; r < saverRoots.length; r++) {
@@ -1599,7 +1599,7 @@ function withLayer(qml, opacity) {
   var end = qml.lastIndexOf('}');
   if (!(opacity > 0) || end === -1) return qml;
   return qml.slice(0, end) +
-    '\n    // Glasshouse\'s brightness: a black layer over the screen saver.\n' +
+    '\n    // Debloat-TV\'s brightness: a black layer over the screen saver.\n' +
     '    Rectangle { anchors.fill: parent; color: "black"; opacity: ' + opacity + '; z: 1000000 }\n' +
     qml.slice(end);
 }
@@ -1783,7 +1783,7 @@ function switchTo(saver, mode, level, choice, cb) {
 
 /*
  * cb(wasShowing) once no screen saver is on screen: one tvpower shows is
- * closed with Back, as the remote would, and one Glasshouse opened itself is
+ * closed with Back, as the remote would, and one Debloat-TV opened itself is
  * closed. cb(wasShowing, error) where it would not close.
  */
 function closeShowing(cb) {
@@ -2116,7 +2116,7 @@ function adoptLaunched() {
  * one decoder, failed, and left Kodi unable to resume. A pipeline holding a
  * video decoder (VDEC) is one an app has: the TV's own inputs, HDMI and Live
  * TV (type "tv"), are left out, as the TV takes those back as it likes, and
- * Glasshouse Home lets its video go before the TV's screen saver can come.
+ * Debloat-TV Home lets its video go before the TV's screen saver can come.
  * cb({ ok, busy, apps }): busy null where the TV would not say.
  */
 function videoBusy(cb) {

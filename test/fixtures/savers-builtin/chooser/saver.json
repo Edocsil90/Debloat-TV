@@ -2,7 +2,7 @@
   "manifest": 1,
   "version": "1.0.0",
   "name": "Chooser",
-  "description": "One of Glasshouse's own with options to pick from, to test with.",
+  "description": "One of Debloat-TV's own with options to pick from, to test with.",
   "license": "MIT",
   "main": "main.qml",
   "uses": ["choice"],

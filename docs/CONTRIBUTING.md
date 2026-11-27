@@ -1,4 +1,4 @@
-# Contributing to Glasshouse
+# Contributing to Debloat-TV
 
 Contributions are welcome. This guide outlines how to propose changes, write compatible code, and review pull requests.
 
@@ -45,7 +45,7 @@ change: a docs-only change needs no TV testing or translation.
   language file in `server/assets/i18n/` that covers the page it is on: Arabic,
   Spanish, French, Hungarian, Italian, Polish, European and Brazilian
   Portuguese, Russian and Vietnamese for the dashboards, and German too for
-  Glasshouse Home.
+  Debloat-TV Home.
   `python3 scripts/check-strings.py --missing` lists what is left.
 * **Docs updated:** the pages that describe what it changes, as in
   [Docs](#docs).
@@ -201,7 +201,7 @@ All automated checks must pass cleanly.
 
 ### Previewing UI changes locally
 
-To visually preview and interact with the web dashboard, TV app, or Glasshouse Home on your computer without a physical TV:
+To visually preview and interact with the web dashboard, TV app, or Debloat-TV Home on your computer without a physical TV:
 
 ```bash
 npm run emulate
@@ -216,7 +216,7 @@ node scripts/emulate-tv.js [--model c2|b8|c3|cx|c1] [--webos 6.5.3] [--home on|o
 Direct URLs:
 * Web Dashboard: `http://localhost:8080/`
 * TV App Dashboard: `http://localhost:8080/assets/dashboard.html`
-* Glasshouse Home: `http://localhost:8080/assets/home.html`
+* Debloat-TV Home: `http://localhost:8080/assets/home.html`
 
 ### Previewing documentation locally
 
@@ -228,7 +228,7 @@ python3 -m venv .venv
 NO_MKDOCS_2_WARNING=1 .venv/bin/mkdocs serve
 ```
 
-Then open `http://127.0.0.1:8000/glasshouse/` in a browser. The page reloads automatically whenever a file under `docs/` or `mkdocs.yml` is saved. (With Nix, `nix develop` provides these packages directly so `mkdocs serve` works without a virtual environment.)
+Then open `http://127.0.0.1:8000/Debloat-TV/` in a browser. The page reloads automatically whenever a file under `docs/` or `mkdocs.yml` is saved. (With Nix, `nix develop` provides these packages directly so `mkdocs serve` works without a virtual environment.)
 
 To run the same strict build and link check that CI runs on pull requests:
 
@@ -253,7 +253,7 @@ Add a short **Testing** section to the pull request description:
 * the TV's model and webOS version, for example "OLED42C24LA, webOS 9.2";
 * what you did and what you saw;
 * what you didn't test, such as other webOS versions or something that needs hardware you don't have;
-* where the change shows on a screen, a screenshot of it: the dashboard, the TV app, Glasshouse Home or the TV's own screen. `scripts/tv.sh <tv-ip> capture out.jpg` takes one from the TV.
+* where the change shows on a screen, a screenshot of it: the dashboard, the TV app, Debloat-TV Home or the TV's own screen. `scripts/tv.sh <tv-ip> capture out.jpg` takes one from the TV.
 
 For example:
 
@@ -267,8 +267,8 @@ For example:
 
 ### If you can't test on the right TV
 
-If you don't have a TV to test on, or the change affects TVs you don't have, say so in the pull request and ask for testers. A maintainer will label it [testers wanted](https://github.com/rorygallagher2024/glasshouse/labels/testers%20wanted), where people with other TVs look for things to try.
+If you don't have a TV to test on, or the change affects TVs you don't have, say so in the pull request and ask for testers. A maintainer will label it [testers wanted](https://github.com/Edocsil90/Debloat-TV/labels/testers%20wanted), where people with other TVs look for things to try.
 
 ### Help by testing on your TV
 
-Some changes can only be checked on TVs the maintainers don't have, such as newer or less common models. If you have a rooted LG TV, you can help without writing any code: pull requests and issues labelled [testers wanted](https://github.com/rorygallagher2024/glasshouse/labels/testers%20wanted) say what to run and what to send back.
+Some changes can only be checked on TVs the maintainers don't have, such as newer or less common models. If you have a rooted LG TV, you can help without writing any code: pull requests and issues labelled [testers wanted](https://github.com/Edocsil90/Debloat-TV/labels/testers%20wanted) say what to run and what to send back.

@@ -20,7 +20,7 @@
  * restart sam as before. They also do if sam has not caught up in time.
  * webOS 5 (a CX on 5.5.0-19) and webOS 6 (a C1 on 6.5.3) have neither the
  * setting nor the block and release, so restart() is the only way to make
- * sam read an appinfo.json again there; Glasshouse Home switches itself on
+ * sam read an appinfo.json again there; Debloat-TV Home switches itself on
  * and off with it.
  *
  * On webOS 7 (a 65UQ801C0SB on 7.6.0) sam watches the list as well, its
@@ -58,7 +58,7 @@ var SAM_BIN = '/usr/sbin/sam';
 var COUNTRY_LISTS = '/var/preferences/com.webos.applicationManager/blockedAppList';
 var KEY = 'profile.blockedAppList';
 // Not an app: blocking it blocks nothing.
-var NUDGE_ID = 'io.github.rorygallagher2024.lg-webos-dashboard.rescan';
+var NUDGE_ID = 'io.github.edocsil90.debloat-tv.rescan';
 var NUDGE_MS = 1500;
 var CHECK_POLL_MS = 500;
 var CHECK_POLLS = 16;
@@ -378,7 +378,7 @@ function rereadApps(ids, makeCheck, cb) {
 
 /*
  * Restarts sam, and cb(true) once check(done) says sam has read the apps
- * again. Only for Glasshouse Home on webOS 7 where sam took neither the nudge
+ * again. Only for Debloat-TV Home on webOS 7 where sam took neither the nudge
  * nor a block and release (#1412): an A2 (webOS 7.3.0) had Home only through
  * this until 0.145.0 stopped it. The start limit of sam and the units that
  * require it is cleared first, LunaExecutable is killed since it ignores

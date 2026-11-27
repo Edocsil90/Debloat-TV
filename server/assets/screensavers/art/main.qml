@@ -4,7 +4,7 @@
  * the next. Next and Previous on the dashboard step through them: it asks
  * every couple of seconds whether one was pressed.
  *
- * Glasshouse picks each picture (lib/art.js) and serves it from this TV, so
+ * Debloat-TV picks each picture (lib/art.js) and serves it from this TV, so
  * nothing here reaches past the TV. The answer also carries how long each
  * stays, how it fits the screen and when its label shows, so a change on the
  * dashboard takes effect with the next picture.
@@ -89,7 +89,7 @@ WebOSWindow {
             next.show(win.origin + d.image, d.info);
         };
         x.open("GET", win.api + (dir ? (win.api.indexOf("?") === -1 ? "?" : "&") + "dir=" + dir : ""));
-        x.setRequestHeader("X-Glasshouse-Lang", win.lang());
+        x.setRequestHeader("X-Debloat-TV-Lang", win.lang());
         x.send();
     }
 

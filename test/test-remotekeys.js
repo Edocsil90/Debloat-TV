@@ -549,14 +549,14 @@ step(function (next) {
   }));
 });
 
-// The Guide key can open Glasshouse Home's Internet TV guide, where Home is on
+// The Guide key can open Debloat-TV Home's Internet TV guide, where Home is on
 // with a playlist: Home opens as the Home key opens it, asked for its guide.
 step(function (next) {
   var on = false;
   rk.init({ luna: luna, inputNames: { hdmi1: 'HDMI 1', hdmi2: 'Apple TV' }, stateDir: stateDir, filtersDir: filtersDir,
             homeGuide: function () { return on; } });
   rk.getRemoteKeys(guard(function (off) {
-    assert.ok(!off.choices.some(function (c) { return c.id === 'action:homeGuide'; }), 'not without Glasshouse Home and a playlist');
+    assert.ok(!off.choices.some(function (c) { return c.id === 'action:homeGuide'; }), 'not without Debloat-TV Home and a playlist');
     on = true;
     rk.getRemoteKeys(guard(function (r) {
       assert.ok(r.choices.some(function (c) { return c.id === 'action:homeGuide'; }));
@@ -575,8 +575,8 @@ step(function (next) {
         assert.equal(JSON.parse(f.launched[1].params).glasshouse, 'guide');
         rk.getRemoteKeys(guard(function (after) {
           var guide = after.keys.filter(function (k) { return k.key === 'guide'; })[0];
-          assert.strictEqual(guide.opens, 'Glasshouse Home\'s guide');
-          // Glasshouse Home switched off: Guide is LG's again, the choice kept for its return.
+          assert.strictEqual(guide.opens, 'Debloat-TV Home\'s guide');
+          // Debloat-TV Home switched off: Guide is LG's again, the choice kept for its return.
           on = false;
           rk.availabilityChanged();
           setTimeout(function () {
@@ -585,13 +585,13 @@ step(function (next) {
             assert.strictEqual(loadFilter().handle(1003, true, false), 'next');
             rk.getRemoteKeys(guard(function (whileOff) {
               var g = whileOff.keys.filter(function (k) { return k.key === 'guide'; })[0];
-              assert.strictEqual(g.opens, 'Glasshouse Home\'s guide', 'saved guide keeps its label while unavailable');
+              assert.strictEqual(g.opens, 'Debloat-TV Home\'s guide', 'saved guide keeps its label while unavailable');
               on = true;
               rk.availabilityChanged();
               setTimeout(function () {
                 assert.strictEqual(tv.keys.keys.guide, 'action:homeGuide', 'back once available');
                 rk.setRemoteKey('guide', 'lg', '', guard(function () {
-                  console.log('  ✓ with Glasshouse Home on and a playlist, Guide can open its Internet TV guide instead of LG\'s, and is LG\'s again while it cannot');
+                  console.log('  ✓ with Debloat-TV Home on and a playlist, Guide can open its Internet TV guide instead of LG\'s, and is LG\'s again while it cannot');
                   next();
                 }));
               }, 50);
@@ -673,7 +673,7 @@ step(function (next) {
 });
 
 step(function (next) {
-  // A key an earlier build set to its separate Glasshouse Home app, now gone.
+  // A key an earlier build set to its separate Debloat-TV Home app, now gone.
   fs.writeFileSync(MAP, JSON.stringify({ keys: { amazon: 'com.tvweb.home', red: 'netflix' } }), 'utf8');
   rk.ensure(guard(function (ok) {
     assert.strictEqual(ok, true);
@@ -684,7 +684,7 @@ step(function (next) {
       assert.strictEqual(amazon.opens, 'Home');
       rk.setRemoteKey('amazon', 'lg', '', guard(function () {
         rk.setRemoteKey('red', 'lg', '', guard(function () {
-          console.log('  ✓ a key set to the Glasshouse Home app of earlier builds is set to Home at start');
+          console.log('  ✓ a key set to the Debloat-TV Home app of earlier builds is set to Home at start');
           next();
         }));
       }));
@@ -907,7 +907,7 @@ step(function (next) {
         assert.strictEqual(tv.keys.home, undefined);
         f.tell(tv.keys);
         assert.strictEqual(f.handle(2001, true, false), 'next');
-        console.log('  \u2713 Glasshouse Home gives the Home key back, and reports a failed save without claiming it was cleared');
+        console.log('  \u2713 Debloat-TV Home gives the Home key back, and reports a failed save without claiming it was cleared');
         next();
       }));
     }));
@@ -915,18 +915,18 @@ step(function (next) {
 });
 
 step(function (next) {
-  rk.setStarting('Glasshouse Home is starting.', guard(function (s) {
+  rk.setStarting('Debloat-TV Home is starting.', guard(function (s) {
     assert.strictEqual(s.ok, true);
-    assert.strictEqual(tv.keys.starting, 'Glasshouse Home is starting.');
+    assert.strictEqual(tv.keys.starting, 'Debloat-TV Home is starting.');
     tv.homeType = 'native';
     var f = loadFilter();
-    // Before the boot hook has put Glasshouse Home in LG's Home's place.
+    // Before the boot hook has put Debloat-TV Home in LG's Home's place.
     assert.strictEqual(f.handle(2001, true, false), 'accepted');
     assert.strictEqual(f.handle(2001, false, false), 'accepted', 'the release is kept from LG\'s filters too');
     assert.deepEqual(f.launched, []);
     var toast = f.sent.filter(function (c) { return c.uri === 'com.webos.notification/createToast'; });
     assert.strictEqual(toast.length, 1);
-    assert.strictEqual(toast[0].payload.message, 'Glasshouse Home is starting.');
+    assert.strictEqual(toast[0].payload.message, 'Debloat-TV Home is starting.');
     // In place: the press opens Home, and later presses go to LG's filters as usual.
     tv.homeType = 'web';
     assert.strictEqual(f.handle(2001, true, false), 'accepted');
@@ -940,20 +940,20 @@ step(function (next) {
       tv.homeType = 'native';
       var g = loadFilter();
       assert.strictEqual(g.handle(2001, true, false), 'next', 'switched off, Home is LG\'s');
-      console.log('  \u2713 while Glasshouse Home is on and not yet in place, Home stays where it is and says it is starting; once in place it opens Home');
+      console.log('  \u2713 while Debloat-TV Home is on and not yet in place, Home stays where it is and says it is starting; once in place it opens Home');
       next();
     }));
   }));
 });
 
 step(function (next) {
-  rk.setStarting('Glasshouse Home is starting.', guard(function () {
+  rk.setStarting('Debloat-TV Home is starting.', guard(function () {
     tv.homeType = 'native';
     var f = loadFilter();
     assert.deepEqual(f.timers.map(function (t) { return t.ms; }), [90000]);
     assert.strictEqual(f.handle(2001, true, false), 'accepted');
     assert.strictEqual(f.handle(2001, false, false), 'accepted');
-    // Glasshouse no longer runs: nothing takes the place or clears the notice.
+    // Debloat-TV no longer runs: nothing takes the place or clears the notice.
     f.expire();
     assert.strictEqual(f.handle(2001, true, false), 'next', 'after 90 s Home goes on to LG\'s filters');
     assert.strictEqual(f.handle(2001, false, false), 'next');
@@ -1073,8 +1073,8 @@ step(function (next) {
   }));
 });
 
-// ---------------------------------------------------------------- Glasshouse Bar on a key
-// Beside Glasshouse Home, which keeps the Home key (#1499).
+// ---------------------------------------------------------------- Debloat-TV Bar on a key
+// Beside Debloat-TV Home, which keeps the Home key (#1499).
 var hb = { calls: [], installs: true, allowed: true, launcher: false, pokes: 0 };
 step(function (next) {
   rk.init({ luna: luna, inputNames: { hdmi1: 'HDMI 1', hdmi2: 'Apple TV' }, stateDir: stateDir, filtersDir: filtersDir,
@@ -1086,7 +1086,7 @@ step(function (next) {
     homeBarLauncher: function () { return hb.launcher; },
     onHomeBarKey: function () { hb.pokes++; } });
   rk.getRemoteKeys(guard(function (r) {
-    assert.ok(r.choices.some(function (c) { return c.id === 'com.tvweb.homebar' && c.title === 'Glasshouse Bar'; }), 'Glasshouse Bar is offered');
+    assert.ok(r.choices.some(function (c) { return c.id === 'com.tvweb.homebar' && c.title === 'Debloat-TV Bar'; }), 'Debloat-TV Bar is offered');
     hb.allowed = false;
     rk.getRemoteKeys(guard(function (r2) {
       assert.ok(!r2.choices.some(function (c) { return c.id === 'com.tvweb.homebar'; }), 'not offered where the bars are not');
@@ -1101,7 +1101,7 @@ step(function (next) {
           assert.deepEqual(hb.calls, ['install', 'install']);
           assert.strictEqual(rk.opensHomeBar(), true);
           assert.strictEqual(hb.pokes, 1, 'lib/homebar is told, to keep it loaded');
-          console.log('  ✓ Glasshouse Bar is offered for a key where the bars are, and choosing it installs its app first');
+          console.log('  ✓ Debloat-TV Bar is offered for a key where the bars are, and choosing it installs its app first');
           next();
         }));
       }));
@@ -1123,7 +1123,7 @@ step(function (next) {
   var p1 = JSON.parse(f.launched[0].params), p2 = JSON.parse(f.launched[1].params);
   assert.strictEqual(p1.glasshouse, 'bar');
   assert.ok(p2.press > p1.press, 'each press numbered, as the Home key opens it, so a second press closes it');
-  console.log('  ✓ the key opens Glasshouse Bar as the Home key does, a number for each press');
+  console.log('  ✓ the key opens Debloat-TV Bar as the Home key does, a number for each press');
   next();
 });
 
@@ -1147,7 +1147,7 @@ step(function (next) {
               rk.restore(guard(function (ok) {
                 assert.ok(ok);
                 assert.deepEqual(tv.removed, ['com.tvweb.homebar'], 'restore() removes its app with the keys');
-                console.log('  ✓ Glasshouse Bar\'s app is removed when no key opens it, unless it is the launcher, and by restore()');
+                console.log('  ✓ Debloat-TV Bar\'s app is removed when no key opens it, unless it is the launcher, and by restore()');
                 next();
               }));
             }));

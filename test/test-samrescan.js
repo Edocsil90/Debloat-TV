@@ -337,7 +337,7 @@ step(function () {
   next();
 });
 
-// 11b. Neither the nudge nor the block and release (webOS 7 for Glasshouse Home,
+// 11b. Neither the nudge nor the block and release (webOS 7 for Debloat-TV Home,
 //      #1412): sam is restarted, the app in front opened again afterwards.
 step(function () {
   var tv = fakeTV(null, { hasBlock: false });

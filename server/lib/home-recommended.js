@@ -1,5 +1,5 @@
 /*
- * lib/home-recommended.js - the Recommended row on Glasshouse Home: the cards
+ * lib/home-recommended.js - the Recommended row on Debloat-TV Home: the cards
  * the TV's apps publish for LG's Home (lib/home)
  *
  * Netflix, Prime Video, Disney+, HBO Max and YouTube each hand the TV's
@@ -14,7 +14,7 @@
  * A card opens its app at the title the way LG's Home does: contentId is the
  * app's contentTarget launch parameter. Only a card on the list now can be
  * opened, so this is not a way to launch anything at all. LG's Home also calls
- * each card's onShow to tell the app it was seen; Glasshouse does not.
+ * each card's onShow to tell the app it was seen; Debloat-TV does not.
  *
  * Strict ES5: runs on node 0.12.
  */
@@ -87,7 +87,7 @@ function open(id, cb) {
     /** @type {any} */
     var hit = null;
     list.forEach(function (c) { if (c.id === id) hit = c; });
-    if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Glasshouse Home') });
+    if (!hit) return cb({ ok: false, error: msg('srv.home.unknownTile', 'that is not on Debloat-TV Home') });
     lunaFn('com.webos.applicationManager/launch', { id: hit.app, params: { contentTarget: hit.contentId } }, function (r) {
       cb({ ok: !!(r && r.returnValue), app: hit.app,
         error: r && r.returnValue ? undefined : msg('srv.home.launchRefused', 'the TV would not open it') });

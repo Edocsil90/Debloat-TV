@@ -1,9 +1,9 @@
 /*
- * lib/home-recent-apps.js - the recent apps panel Back opens on Glasshouse
+ * lib/home-recent-apps.js - the recent apps panel Back opens on Debloat-TV
  * Home, in place of the one inside LG's Home (lib/home)
  *
  * LG's panel is a view of its own Home app with no way in from outside, so
- * Glasshouse draws its own from the same source: the surface manager's
+ * Debloat-TV draws its own from the same source: the surface manager's
  * com.webos.service.recent, newest first, with each app's snapshot. Its
  * removeRecent closes the apps it removes on a G3 (webOS 9.2.2) but only
  * takes them off the list on a G5 (webOS 10.3.1). Stop the listed apps first,

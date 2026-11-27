@@ -1,6 +1,6 @@
-<p align="center"><img src="logo/glasshouse-512.png" width="112" alt="Glasshouse logo: a G whose top is a roof"></p>
+<p align="center"><img src="logo/debloat-tv-512.png" width="112" alt="Debloat-TV logo: a TV screen with a spark"></p>
 
-# Glasshouse
+# Debloat-TV
 
 **Own the glass.** A dashboard, privacy controls and Home Assistant bridge for rooted LG webOS TVs.
 
@@ -20,10 +20,10 @@
 > experience — alongside a wide range of useful features, customisation and
 > local smart-home integration.
 >
-> Glasshouse itself is local, transparent, and requires no cloud service.
+> Debloat-TV itself is local, transparent, and requires no cloud service.
 > No nonsense, no data collection, no ads, no dark patterns. I don't want your data.
 
-**Glasshouse** is a server that runs directly on a rooted LG webOS TV, providing both a live browser dashboard and a dashboard app.
+**Debloat-TV** is a server that runs directly on a rooted LG webOS TV, providing both a live browser dashboard and a dashboard app.
 
 Use it for remote control, app installation and removal, OLED panel care, privacy controls, service menu access, and hardware telemetry. It also includes an MQTT bridge for integrating the TV with Home Assistant and other smart-home software.
 
@@ -58,20 +58,20 @@ Use it for remote control, app installation and removal, OLED panel care, privac
       <sub><a href="dashboard/control/#the-remote-on-its-own">The remote</a> comes up over any tab from the Remote button, or keeps its own icon on a phone's Home Screen.</sub>
     </p>
 
-=== "Glasshouse Home"
+=== "Debloat-TV Home"
 
     <p align="center">
-      <a href="screenshots/home.jpg"><img src="screenshots/home.jpg" alt="Glasshouse Home on the TV screen with apps and inputs" width="440"></a>
+      <a href="screenshots/home.jpg"><img src="screenshots/home.jpg" alt="Debloat-TV Home on the TV screen with apps and inputs" width="440"></a>
       &nbsp;
-      <a href="screenshots/home-evening.jpg"><img src="screenshots/home-evening.jpg" alt="Glasshouse Home with an evening colour theme" width="440"></a>
+      <a href="screenshots/home-evening.jpg"><img src="screenshots/home-evening.jpg" alt="Debloat-TV Home with an evening colour theme" width="440"></a>
       <br>
-      <sub><a href="dashboard/home/">Glasshouse Home</a> replaces LG's ad-heavy launcher with a clean, instant app and input row on the TV.</sub>
+      <sub><a href="dashboard/home/">Debloat-TV Home</a> replaces LG's ad-heavy launcher with a clean, instant app and input row on the TV.</sub>
     </p>
 
 === "TV app"
 
     <p align="center">
-      <a href="screenshots/tv-app.png"><img src="screenshots/tv-app.png" alt="Glasshouse TV app running on the TV screen" width="680"></a>
+      <a href="screenshots/tv-app.png"><img src="screenshots/tv-app.png" alt="Debloat-TV TV app running on the TV screen" width="680"></a>
       <br>
       <sub><a href="apps/tv-app/">The TV app</a> puts the same readings and controls on the TV screen itself, driven by the remote.</sub>
     </p>
@@ -86,32 +86,6 @@ Use it for remote control, app installation and removal, OLED panel care, privac
       <sub>The TV arrives over <a href="HOME-ASSISTANT/">MQTT Discovery</a> as a single unified device with its controls, sensors, and remote button events.</sub>
     </p>
 
-=== "Android app"
-
-    <p align="center">
-      <a href="screenshots/android-tvs.png"><img src="screenshots/android-tvs.png" alt="Android app showing a TV with its volume, Remote, Turn off and Open dashboard" width="280"></a>
-      &nbsp;&nbsp;
-      <a href="screenshots/android-dashboard.png"><img src="screenshots/android-dashboard.png" alt="Android app showing the full-screen TV dashboard" width="280"></a>
-      <br>
-      <sub><a href="apps/android/">Glasshouse for Android</a> keeps a list of TVs, shows which are online, wakes them with Wake-on-LAN, and opens each dashboard or remote full screen.</sub>
-    </p>
-
-=== "Pane (macOS)"
-
-    <p align="center">
-      <a href="apps/pane/"><img src="https://raw.githubusercontent.com/denisvinciguerra/pane-for-glasshouse/main/docs/screenshots/hero.png" alt="Pane macOS menu-bar remote" width="560"></a>
-      <br>
-      <sub><a href="apps/pane/">Pane</a> is a macOS menu-bar remote to control the TV, switch inputs, and adjust settings without opening a browser.</sub>
-    </p>
-
-=== "Pane (iOS)"
-
-    <p align="center">
-      <a href="apps/pane-ios/"><img src="https://raw.githubusercontent.com/denisvinciguerra/pane-for-glasshouse/main/docs/screenshots/iphone-remote.png" alt="Pane on an iPhone" width="220"></a>
-      <br>
-      <sub><a href="apps/pane-ios/">Pane for iPhone and iPad</a> brings the remote to the couch with sources, picture settings, and pinned shortcuts.</sub>
-    </p>
-
 ## What it's for
 
 This project is intended to give a rooted webOS TV a useful local control surface instead of requiring the owner to work around the TV's built-in menus, vendor services and cloud dependencies.
@@ -122,7 +96,7 @@ This project is intended to give a rooted webOS TV a useful local control surfac
 
     ---
 
-    A replacement Home app with full control over what displays, and no ads: your own pictures or videos as the background, the remote's battery after the date, and a row of Internet TV channels from your own IPTV playlist or satellite tuner. Or choose Glasshouse Minimal, Glasshouse Bar along the bottom of the picture, a launcher of your own, or a web page such as a Home Assistant dashboard. Reported working on webOS 3 to 7 and 9 to 11, and offered with a note on other versions.
+    A replacement Home app with full control over what displays, and no ads: your own pictures or videos as the background, the remote's battery after the date, and a row of Internet TV channels from your own IPTV playlist or satellite tuner. Or choose Debloat-TV Minimal, Debloat-TV Bar along the bottom of the picture, a launcher of your own, or a web page such as a Home Assistant dashboard. Reported working on webOS 3 to 7 and 9 to 11, and offered with a note on other versions.
 
 -   **[Controlling the TV without the cloud](dashboard/control.md)**
 
@@ -146,7 +120,7 @@ This project is intended to give a rooted webOS TV a useful local control surfac
 
     ---
 
-    Point Netflix, Prime Video, Guide, the color keys and the TV's other shortcut buttons at any installed app, an HDMI input, Live TV, the input bar or Glasshouse Bar, or turn them off.
+    Point Netflix, Prime Video, Guide, the color keys and the TV's other shortcut buttons at any installed app, an HDMI input, Live TV, the input bar or Debloat-TV Bar, or turn them off.
 
 -   **[Replacing the screen saver](dashboard/screen-savers.md)**
 
@@ -190,24 +164,6 @@ This project is intended to give a rooted webOS TV a useful local control surfac
 
     An optional app on the home screen puts the same readings and controls on the TV, driven by the remote, for when there is no phone or laptop to hand.
 
--   **[Managing TVs from Android](apps/android.md)**
-
-    ---
-
-    A phone app that keeps a list of TVs, shows which are online, wakes them over Wake-on-LAN, and opens each one's dashboard or remote full screen, with the phone's volume keys stepping the TV's volume while the remote shows.
-
--   **[Menu-bar remote for macOS](apps/pane.md)**
-
-    ---
-
-    A macOS menu-bar companion app by the community for controlling TVs, switching inputs, adjusting settings, and running keyboard shortcuts.
-
--   **[Remote for iPhone and iPad](apps/pane-ios.md)**
-
-    ---
-
-    An iOS and iPadOS companion app by the community for couch remote control, input switching, picture settings, and pinned shortcuts.
-
 </div>
 
 ---
@@ -223,4 +179,8 @@ This project is intended to give a rooted webOS TV a useful local control surfac
 
 ## License
 
-MIT. See [LICENSE](https://github.com/rorygallagher2024/glasshouse/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/Edocsil90/Debloat-TV/blob/main/LICENSE).
+
+---
+
+Debloat-TV is based on [Glasshouse](https://github.com/rorygallagher2024/glasshouse) by Rory Gallagher, used under the MIT licence.

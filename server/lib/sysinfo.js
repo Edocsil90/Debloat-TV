@@ -5,7 +5,7 @@
  * addresses, the kernel and Node.js it runs, and the Homebrew Channel.
  * Strict ES5 for Node 0.12.2 on webOS 4.
  *
- * None of it changes while Glasshouse runs, so it is read once, at the first
+ * None of it changes while Debloat-TV runs, so it is read once, at the first
  * request. Each field is null where the TV does not give it: nyx's device
  * info is not on every webOS release, and its keys vary between them.
  */

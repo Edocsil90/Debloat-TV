@@ -1,6 +1,6 @@
 # Screen saver design principles
 
-What a Glasshouse screen saver should do, for OLED and LCD panels alike, and
+What a Debloat-TV screen saver should do, for OLED and LCD panels alike, and
 the measurements behind the numbers. For how screen savers are staged and
 started, see [IMPLEMENTATION.md](../IMPLEMENTATION.md); for the ones there
 are, see [Screen savers](../dashboard/screen-savers.md); for making one of your
@@ -48,7 +48,7 @@ An OLED pixel that is off does not wear and draws no power.
 * Black saves little on an edge-lit panel, and shows as gray or clouding;
   switching the screen off is the real saving.
 * With local dimming, points of light on black bloom. Softer, larger shapes
-  suit them better. Glasshouse's panel detection (`capabilities.oled`) can tell
+  suit them better. Debloat-TV's panel detection (`capabilities.oled`) can tell
   a saver which kind it is on.
 
 ## Light on the hardware
@@ -136,7 +136,7 @@ hours.
 
 ## Licensing
 
-Glasshouse is MIT. A screen saver is written from scratch; ideas can come
+Debloat-TV is MIT. A screen saver is written from scratch; ideas can come
 from anywhere, code only from compatible licenses.
 
 * Usable: Butterchurn (MIT), Qt's examples (BSD), webgl-noise (MIT), Inigo
@@ -150,9 +150,9 @@ from anywhere, code only from compatible licenses.
 
 Each screen saver is a folder, read the same way wherever it is:
 
-* `server/assets/screensavers/<folder>/`, Glasshouse's own, installed with it.
-* `/var/lib/tvweb/screensavers/<folder>/` on the TV, added there. A Glasshouse
-  update leaves this folder alone. Glasshouse installs one there itself, from
+* `server/assets/screensavers/<folder>/`, Debloat-TV's own, installed with it.
+* `/var/lib/tvweb/screensavers/<folder>/` on the TV, added there. A Debloat-TV
+  update leaves this folder alone. Debloat-TV installs one there itself, from
   `server/screensavers/`, as an example.
 
 A folder's name is up to you, within these rules:
@@ -162,13 +162,13 @@ A folder's name is up to you, within these rules:
 * starting with a letter or a digit;
 * 1 to 32 characters.
 
-`my-clock`, `pigs2` and `clock` (the same as one of Glasshouse's) are fine;
+`my-clock`, `pigs2` and `clock` (the same as one of Debloat-TV's) are fine;
 `My Clock`, `pigs_2` and `-pigs` are not. A folder named otherwise is still
 listed, with the rule it breaks, and cannot be picked. A folder whose name
-starts with `.` is hidden and left out. Glasshouse gives each screen saver an id from its
+starts with `.` is hidden and left out. Debloat-TV gives each screen saver an id from its
 folder's name, for its own use: the setting that remembers which is in use, the
 API and Home Assistant. For one added on the TV it puts `user-` in front - the
-folder `pigs` is `user-pigs` - so it never clashes with one of Glasshouse's.
+folder `pigs` is `user-pigs` - so it never clashes with one of Debloat-TV's.
 Only the id changes: the folder is not renamed, and the list shows the name
 from `saver.json`. Everything in the folder except `saver.json` is staged, folders
 below it too, with its main file as `main.qml`, so the QML refers to its own
@@ -198,16 +198,16 @@ files and 5 MB.
 | `choices` | no | `{"default": "a", "options": [{"id": "a", "name": "A", "value": "x=1"}]}`: options the dashboard offers as a dropdown, the picked one's `value` (letters, digits and `. = & - _`) put in for `__TVWEB_CHOICE__`. An option's `group` puts it under a heading. `label` names the dropdown, `Animation` otherwise. Clock's is an example: `"true"` or `"false"` for a `bool`. Needs `choice` in `uses`. |
 | `entities` | no | `{"daylight": "sensor.outdoor_daylight"}`: fixed Home Assistant entity slots (`sensor_1`, etc.) whose defaults can be overridden (with optional custom `label`) on the **Screensaver** tab. A blank id (`""`) leaves the slot for the owner to fill in; until then its placeholder is put in as an empty string. Each filled one is put in for `__TVWEB_HA_<name>__` as this server's local entity URL, carrying the dashboard's token. Up to 24. Needs `ha` or `ha-all` in `uses`. |
 | `entityList` | no | `{"min": 2, "max": 100}`: an ordered, user-managed list of Home Assistant entities (1 to 100 items, with optional per-item `label`) configured on the **Screensaver** tab and injected into `__TVWEB_HA_LIST__` as a JSON array of `{ entity, label, url }`. Needs `ha-list` in `uses`. Starting the saver is refused when fewer than `min` entities are configured. |
-| `author`, `license`, `homepage` | no | Shown under an added one. Glasshouse's own are MIT. |
-| `uses` | no | What Glasshouse fills in: `level` puts `1` above 65% brightness and `0` at or below it for `__TVWEB_LEVEL__`, with a black layer over the screen saver for the steps between and below; `choice` puts the picked option's value for `__TVWEB_CHOICE__`; `stats` puts the TV's stats address, with the dashboard's token, for `__TVWEB_URL__`. Only what is listed is filled in. Only Glasshouse's own are given `stats`. `ha` fills in one address per slot in `entities`; `ha-list` fills in the configured array for `entityList`; `ha-all` puts one address for `/api/homeassistant`, which answers with every entity in `entities` in one request, for a saver with more readings than requests it wants to make; `color` replaces `__TVWEB_COLOR__` with a brightness-adjusted hex for the owner's selected colour preset (`White` by default); `news` puts the address of `/api/news` for `__TVWEB_NEWS__`, answering `{ ok, note, items: [{ source, title }] }` from the feeds on the Home tab, and like `stats` is given only to Glasshouse's own. Every saver has `__TVWEB_CLOCK12__` (`true` for 12-hour time) and `__TVWEB_LOCALE__`, the TV's menu language as Qt names a locale (`sv_SE`, empty before the TV has said), filled in whatever `uses` lists: LG's screen saver app keeps the QML locale at `en_US`, so a date is written with `d.toLocaleDateString(Qt.locale("__TVWEB_LOCALE__"), format)` rather than `Qt.formatDate`. |
+| `author`, `license`, `homepage` | no | Shown under an added one. Debloat-TV's own are MIT. |
+| `uses` | no | What Debloat-TV fills in: `level` puts `1` above 65% brightness and `0` at or below it for `__TVWEB_LEVEL__`, with a black layer over the screen saver for the steps between and below; `choice` puts the picked option's value for `__TVWEB_CHOICE__`; `stats` puts the TV's stats address, with the dashboard's token, for `__TVWEB_URL__`. Only what is listed is filled in. Only Debloat-TV's own are given `stats`. `ha` fills in one address per slot in `entities`; `ha-list` fills in the configured array for `entityList`; `ha-all` puts one address for `/api/homeassistant`, which answers with every entity in `entities` in one request, for a saver with more readings than requests it wants to make; `color` replaces `__TVWEB_COLOR__` with a brightness-adjusted hex for the owner's selected colour preset (`White` by default); `news` puts the address of `/api/news` for `__TVWEB_NEWS__`, answering `{ ok, note, items: [{ source, title }] }` from the feeds on the Home tab, and like `stats` is given only to Debloat-TV's own. Every saver has `__TVWEB_CLOCK12__` (`true` for 12-hour time) and `__TVWEB_LOCALE__`, the TV's menu language as Qt names a locale (`sv_SE`, empty before the TV has said), filled in whatever `uses` lists: LG's screen saver app keeps the QML locale at `en_US`, so a date is written with `d.toLocaleDateString(Qt.locale("__TVWEB_LOCALE__"), format)` rather than `Qt.formatDate`. |
 | `requires` | no | `{"webos": 5}`: the oldest webOS it runs on. |
 | `panels` | no | `["oled"]` or `["lcd"]`, for one made for one kind of panel. |
-| `order` | no | Its place among Glasshouse's own. Added ones follow, by name. |
+| `order` | no | Its place among Debloat-TV's own. Added ones follow, by name. |
 
 ### A screen saver's own values
 
 A screen saver that draws Home Assistant values declares which ones in
-`entities`, and reads each from the address Glasshouse puts in for it:
+`entities`, and reads each from the address Debloat-TV puts in for it:
 
 ```json
 {
@@ -275,7 +275,7 @@ webOS 4, 2.9 on webOS 5, 2.12 on webOS 9 and 10). `lib/qmlcheck.js` checks
 these on the TV; `scripts/check-screensavers.py` checks the same for every
 folder in the repository.
 
-The principles above are what Glasshouse's own follow. For one added on the
+The principles above are what Debloat-TV's own follow. For one added on the
 TV they are a guide, not a rule: it is not refused for being bright, busy or
 still. What it does past the screen is noted under it in the list - reaching
 the network, playing sound, opening apps or using the TV's services - and it

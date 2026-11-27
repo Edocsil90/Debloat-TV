@@ -83,7 +83,7 @@ const STOR_NAMES = {
   },
   data: {
     'var/lib/wam': () => t('metrics.stor.n.wam', 'Web app cache'),
-    'var/lib/tvweb': () => t('metrics.stor.n.glasshouse', 'Glasshouse'),
+    'var/lib/tvweb': () => t('metrics.stor.n.glasshouse', 'Debloat-TV'),
     'var/lib/airplay': () => t('metrics.stor.n.airplay', 'AirPlay'),
     'var/spool/faultmanager': () => t('metrics.stor.n.crash', 'Crash reports'),
     'var/palm/jail': () => t('metrics.stor.n.jail', 'App sandboxes'),

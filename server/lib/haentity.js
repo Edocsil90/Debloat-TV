@@ -1,7 +1,7 @@
 /*
  * lib/haentity.js - one Home Assistant entity's state and attributes
  *
- * The read behind a screen saver's own values. Glasshouse holds the token in
+ * The read behind a screen saver's own values. Debloat-TV holds the token in
  * config.json, a screen saver asks this server, and this asks Home Assistant,
  * so no token reaches a saver's QML. Nothing here interprets the answer: only
  * the saver knows whether 9.1112 hours should read 9h 07m.

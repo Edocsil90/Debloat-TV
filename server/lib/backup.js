@@ -4,14 +4,14 @@
  *
  * It holds LG's settings that lgsettings.js understands, the settings
  * backup-parts.js reads (LG's with a control of their own, privacy, and what
- * Glasshouse keeps for apps, keys and the screen saver), and the Glasshouse
+ * Debloat-TV keeps for apps, keys and the screen saver), and the Debloat-TV
  * settings that are the same on any TV. Left out:
  * - LG's game settings, which LG keeps per input and genre: restoring them
  *   would change whichever is current.
  * - What decides who can reach or change this server (port, host, token,
  *   allowControl and the like), so a file cannot open a TV up.
  * - MQTT, whose topic prefix and device id must differ between TVs.
- * - The experimental switches, Glasshouse Home's among them: its layout is
+ * - The experimental switches, Debloat-TV Home's among them: its layout is
  *   carried, but not whether it is on, nor the settings it would put back.
  *
  * A restore sets only what this TV has and offers, one setting at a time
@@ -37,7 +37,7 @@ var SECTIONS = ['promotions', 'uploads', 'sound', 'devices', 'hdmi'];
 var SECTIONS_NOT_CARRIED = ['game', 'picture'];
 
 /*
- * The Glasshouse settings a backup carries, each with a check of the value it
+ * The Debloat-TV settings a backup carries, each with a check of the value it
  * may take. syslog.hostname is left out: it names one TV.
  */
 function isString(v) { return typeof v === 'string' && v.length <= 260; }
@@ -258,17 +258,17 @@ function offers(row, value) {
 /**
  * Restores a backup onto this TV. cb gets { ok, lg: { applied, unchanged,
  * skipped, failed }, glasshouse: [keys changed], restart }, or { ok: false,
- * error } for something that is not a backup. restart: Glasshouse's own
+ * error } for something that is not a backup. restart: Debloat-TV's own
  * settings changed, which take effect when it restarts.
  * @param {any} backup
  * @param {function(Object): void} cb
  */
 function restore(backup, cb) {
   if (!backup || backup.format !== FORMAT || typeof backup.version !== 'number') {
-    return cb({ ok: false, error: msg('srv.backup.notBackup', 'That file is not a Glasshouse backup') });
+    return cb({ ok: false, error: msg('srv.backup.notBackup', 'That file is not a Debloat-TV backup') });
   }
   if (backup.version > VERSION) {
-    return cb({ ok: false, error: msg('srv.backup.newer', 'That backup is from a newer Glasshouse: update this TV first') });
+    return cb({ ok: false, error: msg('srv.backup.newer', 'That backup is from a newer Debloat-TV: update this TV first') });
   }
   var wanted = backup.lg && typeof backup.lg === 'object' ? backup.lg : {};
   var result = { applied: [], unchanged: 0, skipped: [], failed: [] };
@@ -350,7 +350,7 @@ function planApps(list, cb) {
   });
 }
 
-// The layout is checked and trimmed by Glasshouse Home as the dashboard's is.
+// The layout is checked and trimmed by Debloat-TV Home as the dashboard's is.
 function restoreHome(layout, cb) {
   if (!home || !layout || typeof layout !== 'object') return cb(null);
   home.setLayout(layout, cb);
@@ -372,7 +372,7 @@ function restoreGlasshouse(src, lgResult, cb) {
   function done(err) {
     cb({
       ok: !err,
-      error: err ? msg('srv.backup.saveFailed', 'Could not save Glasshouse’s own settings: {error}', { error: err.message }) : undefined,
+      error: err ? msg('srv.backup.saveFailed', 'Could not save Debloat-TV’s own settings: {error}', { error: err.message }) : undefined,
       lg: lgResult,
       glasshouse: err ? [] : changed,
       restart: !err && changed.length > 0
@@ -465,19 +465,19 @@ function dailyStatus() {
 /**
  * @param {Object} opts
  * @param {typeof import('./lgsettings')} opts.lgSettings
- * @param {any} opts.config the server's config, read for the Glasshouse part
+ * @param {any} opts.config the server's config, read for the Debloat-TV part
  * @param {function(Object, function(?Error): void): void} opts.writeSettings
  *   saves a patch to config.json
  * @param {function(): {model: ?string, version: ?string}} [opts.about] the TV
- *   and Glasshouse version, for the backup's from
+ *   and Debloat-TV version, for the backup's from
  * @param {function(string, Object, function(any): void): void} [opts.luna]
  * @param {typeof import('./repo')} [opts.repo] the Homebrew Channel catalog
  * @param {function(string): boolean} [opts.keepApp] whether an app id belongs
- *   in a backup: not the Homebrew Channel or Glasshouse itself
+ *   in a backup: not the Homebrew Channel or Debloat-TV itself
  * @param {string} [opts.pendingFile] where the apps left to install are kept
  * @param {string} [opts.dailyDir] where daily backups are kept, for tests
  * @param {function(): number} [opts.now] wall clock, for tests
- * @param {typeof import('./home')} [opts.home] Glasshouse Home, whose layout a backup carries
+ * @param {typeof import('./home')} [opts.home] Debloat-TV Home, whose layout a backup carries
  * @param {typeof import('./backup-parts')} [opts.parts] the settings carried beyond LG's rows
  */
 function init(opts) {
