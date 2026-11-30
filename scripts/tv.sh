@@ -50,7 +50,7 @@ case "$cmd" in
   version)
     # shellcheck disable=SC2016 # expanded on the TV
     on_tv 'head -1 /etc/issue 2>/dev/null; grep -h -E "^(RELEASE_VERSION|BUILD_VERSION|VERSION)=" /etc/starfish-release /etc/os-release 2>/dev/null | head -2;
-      echo "glasshouse $(sed -n "s/^var TVWEB_VERSION = .\(.*\).;$/\1/p" /var/lib/tvweb/tvweb.js 2>/dev/null)"'
+      echo "debloat-tv $(tr -d "\r" < /var/lib/tvweb/tvweb.js 2>/dev/null | sed -n "s/^var TVWEB_VERSION = .\(.*\).;$/\1/p")"'
     ;;
   app)
     # Empty while LG's Home or Debloat-TV Home is in front (webOS 9.2.2, C2).
