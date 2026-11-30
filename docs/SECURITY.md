@@ -229,13 +229,23 @@ already exists. Enabling SSH without a key installed therefore gets you
 password login as root with a password everybody knows &mdash; no safer than
 telnet.
 
-1. In the Homebrew Channel, turn **SSH** on.
+1. In the Homebrew Channel, turn **SSH** on. Debloat-TV Channel starts with
+   SSH on and telnet off, so there steps 1, 2 and 6 are already done.
 2. **Reboot.** The flag is only read at boot.
-3. Install your key. The Server tab's **SSH keys**, under Advanced, takes a
-   pasted public key, with no password involved. Or the placeholder password
-   `alpine` gets you in this once:
+3. Install your key. Without one, make it on your computer (on Windows, in
+   Git Bash):
+   ```bash
+   ssh-keygen -t ed25519
+   ```
+   The Server tab's **SSH keys**, under Advanced, takes the pasted public key
+   (`~/.ssh/id_ed25519.pub`), with no password involved. Or the placeholder
+   password `alpine` gets you in this once:
    ```bash
    ssh-copy-id root@<tv-ip>
+   ```
+   Where `ssh-copy-id` is missing:
+   ```bash
+   cat ~/.ssh/id_ed25519.pub | ssh root@<tv-ip> 'mkdir -p /home/root/.ssh && cat >> /home/root/.ssh/authorized_keys && chmod 700 /home/root/.ssh && chmod 600 /home/root/.ssh/authorized_keys'
    ```
    Prefer not to use that password at all? Append your key over telnet instead:
    ```bash
@@ -245,7 +255,9 @@ telnet.
    ```
 4. **Reboot again.** With a key present the placeholder password is no longer
    set, and only key auth works.
-5. Confirm it: `ssh root@<tv-ip>`
+5. Confirm it: `ssh root@<tv-ip>` logs in without asking for a password, and
+   `ssh -o PubkeyAuthentication=no root@<tv-ip>` is refused with
+   `Permission denied (publickey)`.
 6. Now turn **telnet** off in the Homebrew Channel.
 
 **Do not turn telnet off before step 5.** If SSH does not come up you will have

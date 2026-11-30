@@ -1,7 +1,7 @@
 # Tested TVs
 
 > [!NOTE]
-> These reports were collected by the [Glasshouse](https://github.com/rorygallagher2024/glasshouse) project, whose code Debloat-TV is built on. They show where that code ran; Debloat-TV's own changes have not been tried on all of them.
+> These reports were collected by the [Glasshouse](https://github.com/rorygallagher2024/glasshouse) project, whose code Debloat-TV is built on. They show where that code ran; Debloat-TV itself has been tried on a G2 (OLED65G26LA, webOS 9.2.1, firmware 23.20.74).
 
 Confirmed on **92 TVs across 58 series** running **webOS 2.2 through 11** (LG's webOS 26). Any other rooted webOS model should work as well.
 
