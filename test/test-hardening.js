@@ -131,6 +131,27 @@ function expect(code, msgText) {
   console.log('  ✓ restoring a backup needs the token from the network');
 })();
 
+// 3b. Community add-ons are installs too
+(function testCommunityInstall() {
+  var installs = [];
+  var catalogStub = {
+    installFromCatalog: function (kind, id, cb) { installs.push(kind + ':' + id); cb({ ok: true }); },
+    installFromUrl: function (kind, u, cb) { installs.push(u); cb({ ok: true }); },
+    remove: function (kind, id, cb) { installs.push('-' + id); cb({ ok: true }); }
+  };
+  setup({ allowControl: true, token: '' });
+  routes.init({ catalog: catalogStub });
+  call({ url: '/api/community/install', method: 'POST', headers: json(), body: { kind: 'launcher', id: 'neon' } }, expect(403, 'a community launcher from the network without the token'));
+  call({ url: '/api/community/remove', method: 'POST', headers: json(), body: { kind: 'launcher', id: 'neon' } }, expect(403, 'removing one too'));
+  assert.deepEqual(installs, []);
+  call({ url: '/api/community/install', method: 'POST', remote: '127.0.0.1', headers: json({ host: '127.0.0.1:8080' }), body: { kind: 'launcher', id: 'neon' } }, expect(200, 'the TV itself'));
+  setup({ allowControl: true, token: 'tok' });
+  routes.init({ catalog: catalogStub });
+  call({ url: '/api/community/install?k=tok', method: 'POST', headers: json(), body: { kind: 'screensaver', id: 'pigs' } }, expect(200, 'with the token'));
+  assert.deepEqual(installs, ['launcher:neon', 'screensaver:pigs']);
+  console.log('  \u2713 community add-ons need the token from the network, as other installs do');
+})();
+
 // 4. Secrets keep their destination
 (function testSecrets() {
   setup({ allowControl: true, token: '', homeAssistant: { url: 'http://ha.lan:8123', token: 'LLAT' },
@@ -263,5 +284,5 @@ function expect(code, msgText) {
 })();
 
 try { fs.unlinkSync(cfgFile); } catch (e) {}
-assert.strictEqual(answered, 23, 'every request was answered');
+assert.strictEqual(answered, 27, 'every request was answered');
 console.log('ALL test-hardening.js assertions passed!');
