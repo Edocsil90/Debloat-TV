@@ -6,7 +6,7 @@ check was a sha256 published in that same release. In this fork the updater:
 
 - asks only the repository you name, and with none named does nothing;
 - installs only a release whose `SHA256SUMS` is signed with **your** key;
-- installs the release's own server tarball (`glasshouse-server-v<version>.tar.gz`),
+- installs the release's own server tarball (`debloat-tv-server-v<version>.tar.gz`),
   so what a TV installs is exactly what was signed, not the archive GitHub
   generates for a tag.
 
@@ -20,7 +20,8 @@ Debloat-TV's own key is in `server/lib/updatekey.js`, and its private half is
 the `UPDATE_SIGNING_KEY` secret of `Edocsil90/Debloat-TV`. These steps are
 for a fork of it, or for replacing that key.
 
-1. **Make a key pair**, on your own computer, not on the TV:
+1. **Make a key pair**, on your own computer, not on the TV (on Windows, in
+   Git Bash, which includes `openssl`):
 
     ```sh
     openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out update-signing.pem
