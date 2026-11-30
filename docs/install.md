@@ -23,7 +23,7 @@ The models confirmed so far are listed under [Tested TVs](tested-tvs.md). LG nam
 ### 1. Get the files
 
 > [!TIP]
-> **Git is required.** On Windows, install [Git for Windows](https://git-scm.com/download/win), which also provides the Git Bash window used by the commands below. macOS and most Linux distributions already include Git or make it available through their standard package manager.
+> **Git is required.** On Windows, install [Git for Windows](https://git-scm.com/download/win), which also provides the Git Bash window used by the commands below. Run them in Git Bash, not PowerShell or Command Prompt: `deploy.sh` is a bash script. macOS and most Linux distributions already include Git or make it available through their standard package manager.
 
 Download the project onto a computer on the same network as the TV.
 

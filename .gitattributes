@@ -1,6 +1,10 @@
-# These run under bash on the computer and under the TV's own shell, and a
-# carriage return at the end of each line breaks both. Git for Windows adds one
-# on checkout by default, so pin them to plain line endings.
+# Git for Windows adds a carriage return to every line on checkout by default,
+# and deploy.sh sends the files to the TV as they are on disk. Every text file
+# keeps plain line endings, so a Windows checkout installs the same files as
+# any other. The scripts below break outright with a carriage return (bash on
+# the computer, the TV's own shell), so they are also named explicitly.
+* text=auto eol=lf
+
 *.sh            text eol=lf
 *.py            text eol=lf
 server/tvwebctl text eol=lf
