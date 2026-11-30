@@ -2,17 +2,18 @@
 
 ## Quick start
 
-1. Root the TV and install the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
-2. Clone this repository on a computer on the same network as the TV.
+1. On a rooted TV, install [Debloat-TV Channel](https://github.com/Edocsil90/Debloat-TV-Channel) (or the upstream [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)), with SSH on and your computer's key on the TV.
+2. Clone this repository on a computer that can reach the TV.
 3. Run `./deploy.sh <tv-ip>` from the `server/` directory.
-4. Open `http://<tv-ip>:8080/` in a browser.
+4. Open the link it prints, `http://<tv-ip>:8080/?k=<token>`, in a browser.
 
 That's it. The dashboard is ready to use.
 
 ## Requirements
 
-* A rooted LG webOS TV ([Root tool here](https://github.com/throwaway96/dejavuln-autoroot/)) with the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
-* A computer on the same network to install from: a Mac, a Linux machine, or a Windows PC. The installation uses Git and requires no other software on the computer. The TV does not need internet access.
+* A rooted LG webOS TV with [Debloat-TV Channel](https://github.com/Edocsil90/Debloat-TV-Channel) or the upstream [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+* A computer to install from that can reach the TV over the network: a Mac, a Linux machine, or a Windows PC. The installation uses Git and requires no other software on the computer. The TV does not need internet access.
+* Where the TV is on its own network or VLAN, a firewall rule letting the computer reach the TV on TCP port 22 (SSH) and 8080 (the dashboard). Nothing needs opening towards the internet.
 
 The MQTT bridge also needs an MQTT broker on the network. Home Assistant's Mosquitto add-on is one option, but any compatible MQTT broker works.
 
@@ -34,7 +35,7 @@ cd Debloat-TV/server
 
 ### 2. Install the dashboard
 
-Find the TV's address under Settings → Network on the TV, or in the router's list of devices. The installer automatically uses SSH if the TV has it, and falls back to the Homebrew Channel's telnet if not.
+Find the TV's address under Settings → Network on the TV, or in the router's list of devices. The installer automatically uses SSH if the TV has it, and falls back to the Homebrew Channel's telnet if not. It cannot type a password, so SSH needs your computer's key on the TV first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). Debloat-TV Channel starts with telnet off and SSH on.
 
 > [!CAUTION]
 > Rooting an LG TV will often open an unauthenticated telnet server by default, leaving a root shell open on the local network. It is good practice to turn telnet off and turn SSH on, for more secure access — [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh) takes about five minutes and is strongly recommended.
@@ -51,9 +52,9 @@ For example:
 ./deploy.sh 192.168.1.50
 ```
 
-The script takes about ten seconds to copy the server files and verify that the service is running. Once complete:
+The script takes about ten seconds to copy the server files and verify that the service is running. It ends with `done - open http://<tv-ip>:8080/?k=<token>`. Once complete:
 
-* **In your browser:** Open **`http://<tv-ip>:8080/`** on any phone, tablet, or computer on your home network.
+* **In your browser:** Open that link on any phone, tablet, or computer on your home network. Type `http://` in full: the dashboard has no HTTPS. The browser keeps the token after the first visit and takes it out of the address bar, so later visits need only `http://<tv-ip>:8080/`. A browser without it, such as a private window, shows the page empty with "Unauthorised — token missing or wrong". Keep the link private: anyone with it can use the dashboard.
 * **On the TV:** Open the new **Debloat-TV** tile on your TV's home screen using your remote (see [The TV app](apps/tv-app.md)).
 
 > [!TIP]
@@ -164,7 +165,10 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
 
 ## Troubleshooting
 
-* **Connection refused or password prompt during install.** The installer tries passwordless SSH first, then telnet. If SSH prompts for a password, make sure telnet is toggled **ON** in the TV's Homebrew Channel app settings, or run `./deploy.sh <tv-ip> --telnet` to connect directly over telnet. The installer can't type a password, so to use SSH, add your computer's key first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh).
+* **`ssh: connect to host <tv-ip> port 22: Connection timed out`.** SSH is off on the TV, or a firewall between your computer's network and the TV's drops the connection. Switch on **SSH** in the Homebrew Channel's settings and restart the TV: the setting is read at boot. Where the TV is on another VLAN, allow the computer to reach it on TCP 22 and 8080.
+* **Connection refused or password prompt during install.** The installer tries passwordless SSH first, then telnet. The installer can't type a password, so add your computer's key first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). `./deploy.sh <tv-ip> --telnet` connects over telnet instead, while telnet is still on.
+* **The browser says `SSL_ERROR_RX_RECORD_TOO_LONG` or "secure connection failed".** It tried HTTPS, which the dashboard does not serve. Type `http://<tv-ip>:8080/` in full, and where the browser's HTTPS-only mode keeps upgrading it, add an exception for the TV's address.
+* **The dashboard loads but shows "Unauthorised — token missing or wrong".** This browser does not have the token. Open the link with `?k=<token>` that `deploy.sh` printed; on the TV, `grep token /var/lib/tvweb/config.json` shows it.
 * **"Couldn't reach the TV" on a Mac, though the TV is on.** macOS lets an app reach devices on your home network only once you have allowed it. Switch on your terminal app under System Settings → Privacy & Security → Local Network, then run the installer again.
 * **Nothing on port 8080.** On the TV, `/var/lib/tvweb/tvwebctl status` says whether the server is running and `/var/lib/tvweb/tvweb.log` says why it is not.
 * **Panel hours and OLED Care missing on an OLED TV**, or showing on an LCD one. Panel detection went the wrong way: set `"panel": "oled"` or `"panel": "lcd"` in `server/config.json` before a first deploy, or in `/var/lib/tvweb/config.json` on a TV that already has one.
