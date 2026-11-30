@@ -16,6 +16,10 @@ TVs without the private key.
 
 ## Setting it up (once)
 
+Debloat-TV's own key is in `server/lib/updatekey.js`, and its private half is
+the `UPDATE_SIGNING_KEY` secret of `Edocsil90/Debloat-TV`. These steps are
+for a fork of it, or for replacing that key.
+
 1. **Make a key pair**, on your own computer, not on the TV:
 
     ```sh

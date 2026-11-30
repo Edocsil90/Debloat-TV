@@ -222,8 +222,18 @@ function expect(code, msgText) {
   updater.installUpdate(function (r) { refused++; assert.strictEqual(r.ok, false); assert.ok(/update source/.test(r.error)); });
   updater.checkForUpdate(true, function (err) { refused++; assert.ok(err && /update source/.test(err.message)); });
   updater.init({ config: { update: {} }, version: '1.0.0', installDir: os.tmpdir() });
+  var updateKey = require('../server/lib/updatekey');
+  var shippedKey = updateKey.PUBLIC_KEY;
+  updateKey.PUBLIC_KEY = '';
   updater.installUpdate(function (r) { refused++; assert.strictEqual(r.ok, false); assert.ok(/update key/.test(r.error), 'no key, no install'); });
+  updateKey.PUBLIC_KEY = shippedKey;
   assert.strictEqual(refused, 3, 'refused at once, without reaching GitHub');
+  assert.ok(/^-----BEGIN PUBLIC KEY-----\n[A-Za-z0-9+\/=\n]+\n-----END PUBLIC KEY-----$/.test(shippedKey), 'the shipped update key is one PEM public key');
+  if (typeof crypto.createPublicKey === 'function') {
+    var shipped = crypto.createPublicKey(shippedKey);
+    assert.strictEqual(shipped.asymmetricKeyType, 'rsa');
+    if (shipped.asymmetricKeyDetails) assert.ok(shipped.asymmetricKeyDetails.modulusLength >= 3072, 'the shipped update key is RSA 3072 or longer');
+  }
 
   if (typeof crypto.generateKeyPairSync !== 'function') return console.log('  - signature checks skipped (no generateKeyPairSync)');
   var pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
