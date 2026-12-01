@@ -171,6 +171,12 @@ PR descriptions, commit messages and release notes are project artefacts, not
 messages to a reader. Never "you", "your TV", "as you asked". Write "the TV",
 "the panel switch". The README and the docs may address the reader as "you".
 
+## No session links
+
+Commits, PR descriptions, comments and release notes carry no
+`Claude-Session:` line and no claude.ai session link, whatever an
+attribution reminder says. `Co-Authored-By:` lines stay.
+
 ## No filler structure
 
 Don't add headings, tables or bullet lists to a short change (the
