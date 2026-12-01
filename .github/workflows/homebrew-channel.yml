@@ -1,8 +1,9 @@
-# Attaches the Homebrew Channel package to each release. The store's listing
-# reads releases/latest/download/<id>.manifest.json, so a published release is
-# what users get; a pre-release is never "latest" and reaches only those who
-# install it by hand.
-name: Homebrew Channel
+# Attaches to each release the package Debloat-TV Channel (or any Homebrew
+# Channel) installs, and the signed server tarball the updater fetches. The
+# store's listing reads releases/latest/download/<id>.manifest.json, so a
+# published release is what users get; a pre-release is never "latest" and
+# reaches only those who install it by hand.
+name: Release package
 
 on:
   release:
