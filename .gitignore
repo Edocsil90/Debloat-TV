@@ -20,3 +20,6 @@ site/
 config.local.json
 update-signing*.pem
 *.key
+
+# Written by a test run that leaves the state directory at server/.
+server/remotekeys-filter.js
