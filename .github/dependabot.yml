@@ -1,0 +1,8 @@
+# Keeps the workflows' actions current. The server has no npm dependencies on
+# the TV; package.json holds only the CI's own tools.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

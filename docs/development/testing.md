@@ -175,7 +175,7 @@ shows the Picture tab.
 | [`check-screensavers.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L44-L45) | Screen saver QML that the TV's QtQuick version cannot load, `entityList` manifest bounds, and placeholders (`level`, `stats`, `choice`, `ha`, `ha-list`, `color`) a folder's `uses` does not name. |
 | [`check-drift.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L47-L48) | The [entity reference](../HOME-ASSISTANT-ENTITIES.md) out of step with the entities the server publishes, a dashboard file missing from `deploy.sh`'s list, which would never be installed, and [the remotes page](remotes.md) that is not what the remote catalogue makes. [The remote keys page](remote-keys.md) is checked by `test/test-remote-keys-doc.js` instead, with each key's LG button name against a TV's key table. |
 | [`check-entity-stability.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L51-L52) | A Home Assistant entity from the last release that has gone, been renamed or changed domain, which leaves it unavailable and stops every automation that used it. A deliberate removal is listed in [`scripts/retired-entities.txt`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/retired-entities.txt) with the reason. |
-| [`shellcheck`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L55-L56) | Mistakes in `deploy.sh`, `tvwebctl`, the boot script, `check-all.sh` and `tv.sh`. |
+| [`shellcheck`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L55-L56) | Mistakes in `deploy.sh`, `tvwebctl`, the boot script, `check-all.sh`, `tv.sh` and `upstream-watch.sh`. |
 | [`TypeScript`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L58-L59) | Type errors, from the JSDoc types in the server's JavaScript. |
 | [`check-entities.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L61-L62) | A Home Assistant entity reading a field the TV's telemetry does not have, checked against a B8's real telemetry. A field read with a fallback (`else`, or `or` another field) may be absent. |
 | [`check-upgrade.js`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L65-L66) | A release the updater already installed on a TV would refuse. The updaters of the latest release and the oldest still in use install the change in place, from a local copy, as a TV does when it updates; 0.82.0 and 0.82.1 could not be installed that way (#586). |
@@ -421,6 +421,45 @@ pull requests. The Server tab, the TV app and Home Assistant's update entity
 show only the summary, so it leaves out changes to the docs and the code
 that people using it would not notice. Releases before 0.91 have no summary,
 and show none.
+
+## Code scanning
+
+[`codeql.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/codeql.yml)
+runs GitHub's CodeQL over the JavaScript, the Python scripts and the workflows
+on each pull request, each merge to main and every Wednesday; findings show
+under Security → Code scanning. [`dependabot.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/dependabot.yml)
+opens a pull request each month for actions with a newer release. Dependabot
+alerts, secret scanning and push protection are repository settings, under
+Settings → Code security; CodeQL's default setup stays off there, as it
+cannot run beside this workflow.
+
+## Glasshouse releases
+
+Debloat-TV is built on Glasshouse, and takes its releases by hand: a TV
+installs only releases of this repository, signed with its key.
+[`upstream-watch.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/upstream-watch.yml)
+runs [`scripts/upstream-watch.sh`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/upstream-watch.sh)
+every Monday. When Glasshouse's latest release is not in main's history, it
+opens an issue naming the files it changed where the hardening lives (routes,
+updates, installs, the network, MQTT, `deploy.sh`, CI) and the addresses new
+server code reaches. `DRY_RUN=1` prints the issue instead.
+
+Taking a release:
+
+1. Merge Glasshouse's release tag on a branch. Before resolving conflicts,
+   run [`scripts/rebrand-upstream.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/rebrand-upstream.py)
+   over Glasshouse's side and the merge base of each conflicted file and
+   merge them again with `git merge-file`, so only real conflicts remain;
+   then run it over every file the release changed.
+2. Keep the hardening: the Host check on every `/api/` route, the token for
+   installs from the network (community add-ons included), the MQTT
+   allowlist, signed updates from this repository, no built-in community
+   catalog, and the fork's modules in `deploy.sh`'s `FILES`.
+3. Audit what changed in the files the issue names, run every check above
+   and `check-upgrade.js`, and open the pull request as a draft.
+4. Deploy the branch to a TV, record it under Testing, then merge with a
+   merge commit (a squash loses the record that the release is merged) and
+   publish a release.
 
 ## Running them locally
 
