@@ -426,7 +426,8 @@ and show none.
 
 [`codeql.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/codeql.yml)
 runs GitHub's CodeQL over the JavaScript, the Python scripts and the workflows
-on each pull request, each merge to main and every Wednesday; findings show
+on each pull request, each merge to main and every Wednesday, leaving out the
+tests and the `check-*.py` checkers, which never run on a TV; findings show
 under Security → Code scanning. [`dependabot.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/dependabot.yml)
 opens a pull request each month for actions with a newer release. Dependabot
 alerts, secret scanning and push protection are repository settings, under

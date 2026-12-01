@@ -281,7 +281,7 @@ function isArray(v) { return Object.prototype.toString.call(v) === '[object Arra
 
 function str(v, max) {
   if (typeof v !== 'string') return '';
-  v = v.replace(/^\s+|\s+$/g, '');
+  v = v.trim();
   return v.length <= max && !/[\u0000-\u001f\u007f]/.test(v) ? v : '';
 }
 
@@ -1482,7 +1482,7 @@ function hlsProtected(text) {
 function firstVariant(text, base) {
   var lines = String(text || '').split(/\r?\n/), inf = false;
   for (var i = 0; i < lines.length; i++) {
-    var l = lines[i].replace(/^\s+|\s+$/g, '');
+    var l = lines[i].trim();
     if (/^#EXT-X-STREAM-INF:/.test(l)) { inf = true; continue; }
     if (inf && l && l.charAt(0) !== '#') {
       if (/^https?:\/\//i.test(l)) return l;

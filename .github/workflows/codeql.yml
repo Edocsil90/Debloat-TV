@@ -31,10 +31,13 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # Left out: tests and the repository's own checkers, which read only
+          # this repository's files and never run on a TV.
           config: |
             paths-ignore:
               - docs
-              - test/fixtures
+              - test
+              - scripts/check-*.py
               - native
 
       - uses: github/codeql-action/analyze@v4

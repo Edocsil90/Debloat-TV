@@ -741,9 +741,10 @@ var getTextFn = function (url, cb) {
 };
 
 function plain(htmlText) {
-  return String(htmlText || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+  // &amp; last, so "&amp;lt;" reads as "&lt;", not "<".
+  return String(htmlText || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
     .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, '\'').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(+n); })
+    .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(+n); }).replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
 }
 
@@ -1142,6 +1143,7 @@ function merge(a, b) {
 module.exports = {
   init: init,
   status: status,
+  plain: plain,
   save: save,
   upload: upload,
   remove: remove,

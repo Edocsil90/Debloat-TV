@@ -152,6 +152,23 @@ function expect(code, msgText) {
   console.log('  \u2713 community add-ons need the token from the network, as other installs do');
 })();
 
+// 3c. Code scanning findings: text from the network or from files
+(function testCodeScanningFixes() {
+  // A header of spaces took seconds to trim with /^\s+|\s+$/g; trim() is linear.
+  var started = Date.now();
+  assert.strictEqual(routes.acceptsGzip('gzip' + new Array(80001).join(' ') + ';q=1'), true);
+  assert.ok(Date.now() - started < 200, 'a long Accept-Encoding is read at once');
+  assert.strictEqual(routes.acceptsGzip(' identity , gzip ; q = 0 '), false);
+  // &amp; is decoded last, so an escaped entity stays one.
+  assert.strictEqual(require('../server/lib/art').plain('<b>Tom &amp;amp; Jerry</b> &amp;lt;3'), 'Tom &amp; Jerry &lt;3');
+  var launcherDir = path.join(os.tmpdir(), 'dtv-launcher-' + process.pid);
+  try { fs.mkdirSync(launcherDir); } catch (e) {}
+  fs.writeFileSync(path.join(launcherDir, 'index.html'), '<html><head><title>A &amp;lt;b&amp;gt; launcher</title></head></html>');
+  assert.strictEqual(require('../server/lib/home-launcher').describe(launcherDir, 'x').title, 'A &lt;b&gt; launcher');
+  fs.unlinkSync(path.join(launcherDir, 'index.html')); fs.rmdirSync(launcherDir);
+  console.log('  \u2713 long headers, and entities decoded once');
+})();
+
 // 4. Secrets keep their destination
 (function testSecrets() {
   setup({ allowControl: true, token: '', homeAssistant: { url: 'http://ha.lan:8123', token: 'LLAT' },

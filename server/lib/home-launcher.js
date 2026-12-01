@@ -508,7 +508,8 @@ function describe(root, fallbackTitle) {
   // Without an appinfo.json title, the start page's own <title>.
   if (!title) {
     var m = /<title[^>]*>([^<]*)<\/title>/i.exec(readHead(path.join.apply(path, [root].concat(segs))));
-    if (m) title = m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    // &amp; last, so "&amp;lt;" reads as "&lt;", not "<".
+    if (m) title = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   }
   return { main: segs.join('/'), title: cleanTitle(title, fallbackTitle) };
 }
@@ -707,6 +708,7 @@ module.exports = {
   install: install,
   unpackZip: unpackZip,
   resolve: resolve,
+  describe: describe,
   withKit: withKit,
   store: store,
   setStore: setStore,
