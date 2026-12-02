@@ -37,7 +37,7 @@ function isArray(v) { return Object.prototype.toString.call(v) === '[object Arra
 
 function str(v, max) {
   if (typeof v !== 'string') return '';
-  v = v.replace(/^\s+|\s+$/g, '').replace(/[\u0000-\u001f\u007f]/g, '');
+  v = v.trim().replace(/[\u0000-\u001f\u007f]/g, '');
   return v.length > max ? v.slice(0, max) : v;
 }
 

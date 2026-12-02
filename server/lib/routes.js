@@ -1900,13 +1900,13 @@ function acceptsGzip(acceptEncoding) {
   var wildcardAccepted = false;
   for (var i = 0; i < encodings.length; i++) {
     var parts = encodings[i].split(';');
-    var coding = parts[0].replace(/^\s+|\s+$/g, '').toLowerCase();
+    var coding = parts[0].trim().toLowerCase();
     if (coding !== 'gzip' && coding !== '*') continue;
     var quality = 1;
     for (var j = 1; j < parts.length; j++) {
-      var parameter = parts[j].replace(/^\s+|\s+$/g, '');
+      var parameter = parts[j].trim();
       if (!/^q\s*=/i.test(parameter)) continue;
-      var value = parameter.slice(parameter.indexOf('=') + 1).replace(/^\s+|\s+$/g, '');
+      var value = parameter.slice(parameter.indexOf('=') + 1).trim();
       quality = /^(0(?:\.\d*)?|1(?:\.0*)?)$/.test(value) ? Number(value) : 0;
       break;
     }
@@ -3575,5 +3575,6 @@ module.exports = {
   updateSummary: updateSummary,
   missingAssetsPage: missingAssetsPage,
   parseUrl: parseUrl,
+  acceptsGzip: acceptsGzip,
   MIME: MIME
 };

@@ -93,7 +93,7 @@ function parseExtinf(line) {
   }
   var head = comma === -1 ? body : body.slice(0, comma);
   var name = comma === -1 ? '' : body.slice(comma + 1);
-  return { attrs: parseAttrs(head), name: name.replace(/^\s+|\s+$/g, '') };
+  return { attrs: parseAttrs(head), name: name.trim() };
 }
 
 // key="value" pairs, keys lower-cased; unquoted values run to the next space.
@@ -126,7 +126,7 @@ function M3uReader(onEntry, onGuide) {
 M3uReader.prototype.push = function (text) { this.lines.push(text); };
 M3uReader.prototype.end = function () { this.lines.end(); };
 M3uReader.prototype.line = function (line) {
-  var t = line.replace(/^\s+|\s+$/g, '');
+  var t = line.trim();
   if (!t) return;
   if (/^#EXTM3U/i.test(t)) {
     this.seenHeader = true;
@@ -135,7 +135,7 @@ M3uReader.prototype.line = function (line) {
     if (guides) {
       var self = this;
       guides.split(',').forEach(function (u) {
-        u = u.replace(/^\s+|\s+$/g, '');
+        u = u.trim();
         if (u) self.onGuide(u);
       });
     }
@@ -345,14 +345,22 @@ function unescapeXml(s) {
   });
 }
 
+// Removes every match of re, again until none is left, so a removal cannot
+// join the pieces around it into a new match.
+function removeAll(s, re) {
+  var before;
+  do { before = s; s = s.replace(re, ''); } while (s !== before);
+  return s;
+}
+
 // An element's text: CDATA as written, the rest unescaped, tags dropped.
 function xmlText(s) {
   var out = '', re = /<!\[CDATA\[([\s\S]*?)\]\]>/g, last = 0, m;
   while ((m = re.exec(s))) {
-    out += unescapeXml(s.slice(last, m.index).replace(/<[^>]*>/g, '')) + m[1];
+    out += unescapeXml(removeAll(s.slice(last, m.index), /<[^>]*>/g)) + m[1];
     last = re.lastIndex;
   }
-  return out + unescapeXml(s.slice(last).replace(/<[^>]*>/g, ''));
+  return out + unescapeXml(removeAll(s.slice(last), /<[^>]*>/g));
 }
 
 function xmlAttrs(tag) {
@@ -425,7 +433,7 @@ XmltvReader.prototype.end = function () {
  */
 XmltvReader.prototype.noteClose = function (between) {
   if (this.closed) return;
-  var r = between.replace(/<!--[\s\S]*?-->/g, '');
+  var r = removeAll(between, /<!--[\s\S]*?-->/g);
   var close = r.search(/<\/tv\s*>/);
   if (close === -1) return;
   var open = r.search(/<(programme|channel)[\s>\/]/);
@@ -469,7 +477,7 @@ XmltvReader.prototype.scan = function (final) {
     if (name === 'channel') {
       this.channels++;
       var names = [], re = /<display-name(\s[^>]*)?>([\s\S]*?)<\/display-name\s*>/g, m;
-      while ((m = re.exec(body)) && names.length < 8) names.push(xmlText(m[2]).replace(/^\s+|\s+$/g, ''));
+      while ((m = re.exec(body)) && names.length < 8) names.push(xmlText(m[2]).trim());
       this.onChannel({ id: attrs.id || '', names: names });
     } else {
       this.programmes++;
