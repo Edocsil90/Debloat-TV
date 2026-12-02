@@ -36,6 +36,13 @@ Connecting Debloat-TV to Home Assistant takes only a few minutes.
    - Search for **Mosquitto broker**, install it, and start the add-on.
    - Navigate to **Settings** → **Devices & Services** and ensure the **MQTT** integration is configured (Home Assistant prompts to set it up automatically once Mosquitto is running).
 3. Dedicated MQTT credentials for the TV (recommended; see [Hardening the MQTT bridge](SECURITY.md#hardening-the-mqtt-bridge)).
+4. Where the TV and Home Assistant are on separate networks (an IoT VLAN, say), a firewall rule letting the TV open connections to the broker on TCP `1883` (`8883` with TLS), and to Home Assistant on TCP `8123` for [Reading Home Assistant entities](#reading-home-assistant-entities). Nothing needs opening the other way, nor towards the internet. To check it from the TV, over SSH:
+
+    ```sh
+    node -e 'var s=require("net").connect(1883,"<broker-ip>");s.setTimeout(4000);s.on("connect",function(){console.log("open");process.exit()});s.on("timeout",function(){console.log("blocked");process.exit()});s.on("error",function(e){console.log(e.code);process.exit()})'
+    ```
+
+    `open` means the TV reaches the broker; `blocked` points at the firewall, and `ECONNREFUSED` at the broker itself.
 
 ### Setting it up from the dashboard
 
@@ -466,6 +473,68 @@ action:
         {% endfor %}
         {{ {'title': 'Football today', 'minutes': 30, 'lines': ns.lines} | to_json }}
 ```
+
+### 10. Notes on Debloat-TV Home until someone clears them
+
+A [Local To-do](https://www.home-assistant.io/integrations/local_todo/) list makes the board a noticeboard: each open item is a line, an item marked done or deleted leaves the TV, and the list keeps them while the TV is off. Create the list under **Settings** → **Devices & Services** → **Add integration** → **Local To-do** (here named *TV notes*, so `todo.tv_notes`), and set the Home tab's **Home Assistant: board** to **Sent by an automation**. The board is not kept across a restart, so the automation sends it again when the TV comes back online:
+
+```yaml
+alias: "Notes on Debloat-TV Home"
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: todo.tv_notes
+  - trigger: mqtt
+    topic: lgtv/status
+    payload: "online"
+  - trigger: homeassistant
+    event: start
+  - trigger: time_pattern          # an edit that keeps the count does not change the list's state
+    minutes: "/10"
+actions:
+  - action: todo.get_items
+    target:
+      entity_id: todo.tv_notes
+    data:
+      status: needs_action
+    response_variable: notes
+  - action: mqtt.publish
+    data:
+      topic: lgtv/command/homeBoard
+      payload: >-
+        {%- set ns = namespace(l=[]) -%}
+        {%- for i in notes['todo.tv_notes']['items'][:20] -%}
+          {%- set ns.l = ns.l + [{'label': i.summary | string, 'value': ((i.description or '') | string)[:20]}] -%}
+        {%- endfor -%}
+        {{- ({'title': 'Notes', 'lines': ns.l} | to_json) if ns.l | count > 0 else '' -}}
+```
+
+Build the whole payload in one template, as here: a list made in a `variables` step can reach `to_json` as text, and the TV ignores a board whose lines are not a list. An empty payload, when the list has nothing open, takes the board away.
+
+### 11. Keeping the last answer until it is cleared
+
+`event.lg_tv_question_answer` changes with every question, and has no value to clear. To keep an answer on a dashboard until someone clears it, copy it into a helper. The answer's button text is in the event's `label` attribute, next to its `choice` id. With a text helper `input_text.tv_last_answer` (up to 255 characters):
+
+```yaml
+alias: "Keep the TV's last answer"
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: event.lg_tv_question_answer
+conditions:
+  - "{{ trigger.to_state.state not in ['unknown', 'unavailable'] }}"
+actions:
+  - variables:
+      a: "{{ trigger.to_state.attributes }}"
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.tv_last_answer
+    data:
+      value: >-
+        {{ (a.id ~ ': ' ~ (a.label if a.event_type == 'answer' else a.event_type) ~ ' · ' ~ now().strftime('%H:%M'))[:255] }}
+```
+
+A button on the dashboard clears it with `input_text.set_value` and an empty `value`. A note that wants an answer is a question with its text as the message, such as `{"id": "note", "title": "Note", "message": "Did you take the washing out?", "options": [{"id": "seen", "label": "Seen"}, {"id": "yes", "label": "Yes"}, {"id": "no", "label": "No"}], "timeout": 600}`; ten minutes is the longest a question stays up.
 
 ---
 
