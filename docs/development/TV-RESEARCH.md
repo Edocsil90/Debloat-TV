@@ -3748,7 +3748,7 @@ with that wait. execFile reports such a child with `err.signal` set and
 `err.killed` false, which tells it apart from one killed by its own timeout.
 The debugger rule in `devtools.js` tries an aborted call once more.
 
-Issue [#1248](https://github.com/Edocsil90/Debloat-TV/issues/1248)
+Issue [#1248](https://github.com/rorygallagher2024/glasshouse/issues/1248)
 shows the same assertion on an OLED65CX9LA, from the curl or wget the
 Internet TV worker starts: the worker itself goes on and reports the failed
 download. A job's later downloads start from the previous one's exit
