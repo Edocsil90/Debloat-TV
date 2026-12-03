@@ -80,23 +80,23 @@ Confirmed on **95 TVs across 61 series** running **webOS 2.2 through 11** (LG's 
     | Model       | webOS        | Firmware | Panel | Notes                                                          |
     | :---------- | :----------- | :------- | :---- | :------------------------------------------------------------- |
     | 49LF632V-ZC | 2.2.3        | —        | LCD   | Settings service under its older name; server on Node 0.10     |
-    | 55UF850T-TB | 2.2.1        | 04.05.60 | LCD   | Remote button events needed a fix for Node 0.10 ([#1256](https://github.com/Edocsil90/Debloat-TV/issues/1256)) |
-    | 55UH600V-ZA | 2.2.3        | 04.26.35 | LCD   | PicCap withheld on webOS 2 to prevent watchdog reboot ([#746](https://github.com/Edocsil90/Debloat-TV/issues/746)); runs cleanly |
-    | 55EG910V-ZB | 2.2.3        | 04.06.75 | OLED  | Debloat-TV Home confirmed ([#1725](https://github.com/Edocsil90/Debloat-TV/issues/1725)) |
+    | 55UF850T-TB | 2.2.1        | 04.05.60 | LCD   | Remote button events needed a fix for Node 0.10 ([#1256](https://github.com/rorygallagher2024/glasshouse/issues/1256)) |
+    | 55UH600V-ZA | 2.2.3        | 04.26.35 | LCD   | PicCap withheld on webOS 2 to prevent watchdog reboot ([#746](https://github.com/rorygallagher2024/glasshouse/issues/746)); runs cleanly |
+    | 55EG910V-ZB | 2.2.3        | 04.06.75 | OLED  | Debloat-TV Home confirmed ([#1725](https://github.com/rorygallagher2024/glasshouse/issues/1725)) |
     | 43UH610V-ZB | 3.4.3        | 05.70.50 | LCD   | No SoC temp, eMMC wear, or OLED metrics by hardware design     |
     | 55UH6030-UC | 3.4.3        | —        | LCD   |                                                                |
     | 58UH635V    | 3.x          | 05.70.40 | LCD   | no eMMC wear reported                                          |
-    | OLED65B6D-Z | 3.4.3        | 05.70.55 | OLED  | Rooted with mvpd-autoroot; tracking and ads disabled; custom screen savers refused without sam restart ([#1012](https://github.com/Edocsil90/Debloat-TV/issues/1012)) |
+    | OLED65B6D-Z | 3.4.3        | 05.70.55 | OLED  | Rooted with mvpd-autoroot; tracking and ads disabled; custom screen savers refused without sam restart ([#1012](https://github.com/rorygallagher2024/glasshouse/issues/1012)) |
     | OLED65B7V-Z | 3.9.3        | 06.10.65 | OLED  | No SoC temperature or eMMC wear readings                       |
     | 55SJ800V-ZB | 3.9.3        | 06.10.65 | LCD   | Working fine                                                   |
     | 43UJ634V-ZD | 3.9.3        | 06.10.70 | LCD   | Rooted with dejavuln-autoroot; tracking and ads disabled       |
-    | 60UJ6519-ZA | 3.9.3        | 06.10.75 | LCD   | Debloat-TV Home opens from Home, after LG's ribbon for about a second ([#1222](https://github.com/Edocsil90/Debloat-TV/issues/1222)) |
-    | 43UJ750V-ZB | 3.9.3        | 06.10.65 | LCD   | Debloat-TV Home, Minimal, photos, weather and the Magic Remote confirmed ([#1573](https://github.com/Edocsil90/Debloat-TV/issues/1573)) |
+    | 60UJ6519-ZA | 3.9.3        | 06.10.75 | LCD   | Debloat-TV Home opens from Home, after LG's ribbon for about a second ([#1222](https://github.com/rorygallagher2024/glasshouse/issues/1222)) |
+    | 43UJ750V-ZB | 3.9.3        | 06.10.65 | LCD   | Debloat-TV Home, Minimal, photos, weather and the Magic Remote confirmed ([#1573](https://github.com/rorygallagher2024/glasshouse/issues/1573)) |
     | OLED65C8PUA | 4.4.0        | 05.50.15 | OLED  | No `getAdid` on this firmware                                  |
     | OLED65B8SLC | 4.4.3        | 05.50.70 | OLED  | Everything works. Misses a few metrics found on newer versions |
     | OLED65C8PJA | 4.4.3        | 05.50.70 | OLED  | Working fine; adblock and screen saver confirmed               |
     | 32LK6100PLB | 4.4.3        | 05.50.70 | LCD   | Rooted with faultmanager; dashboard, apps and SSH confirmed    |
-    | 55UK6300PVB | 4.4.3        | 05.50.70 | LCD   | Working; the Privacy tab's consents come back on after a restart ([#1145](https://github.com/Edocsil90/Debloat-TV/issues/1145)) |
+    | 55UK6300PVB | 4.4.3        | 05.50.70 | LCD   | Working; the Privacy tab's consents come back on after a restart ([#1145](https://github.com/rorygallagher2024/glasshouse/issues/1145)) |
     | 43LM5760PTC | 4.5          | —        | LCD   | Configured with panel: lcd; service and web UI confirmed       |
     | OLED55C9PLA | 4.9.0        | 05.30.40 | OLED  | Working fine                                                   |
     | OLED65C9AUA | 4.9.x (4.5+) | 05.50.00 | OLED  |                                                                |
@@ -110,32 +110,32 @@ Confirmed on **95 TVs across 61 series** running **webOS 2.2 through 11** (LG's 
     | OLED48CXPUB | 5.6.2        | 04.64.00 | OLED  | Rooted with slopbro; dashboard, telemetry and API .ipk installs |
     | OLED65CXPUA | 5.6.2        | 04.64.00 | OLED  | Rooted with slopbro; dashboard, telemetry and API .ipk installs |
     | OLED55GX6LA | 5.6.2        | 04.64.00 | OLED  | MQTT bridge and screen savers confirmed                        |
-    | 43UN73003LC | 5.6.2        | 04.64.00 | LCD   | Debloat-TV Home opened from the Home button, and an app from it ([#931](https://github.com/Edocsil90/Debloat-TV/pull/931)) |
-    | OLED48CX8LC | 5.6.2        | 04.74.00 | OLED  | Debloat-TV Bar and the input bar confirmed ([#1506](https://github.com/Edocsil90/Debloat-TV/issues/1506), [#1507](https://github.com/Edocsil90/Debloat-TV/issues/1507)) |
-    | OLED55CX3LA | 5.6.2        | 04.64.00 | OLED  | Debloat-TV Bar confirmed; Back from an app shows LG's Home ([#1500](https://github.com/Edocsil90/Debloat-TV/issues/1500)) |
+    | 43UN73003LC | 5.6.2        | 04.64.00 | LCD   | Debloat-TV Home opened from the Home button, and an app from it ([#931](https://github.com/rorygallagher2024/glasshouse/pull/931)) |
+    | OLED48CX8LC | 5.6.2        | 04.74.00 | OLED  | Debloat-TV Bar and the input bar confirmed ([#1506](https://github.com/rorygallagher2024/glasshouse/issues/1506), [#1507](https://github.com/rorygallagher2024/glasshouse/issues/1507)) |
+    | OLED55CX3LA | 5.6.2        | 04.64.00 | OLED  | Debloat-TV Bar confirmed; Back from an app shows LG's Home ([#1500](https://github.com/rorygallagher2024/glasshouse/issues/1500)) |
     | OLED55C17LB | 6.x          | —        | OLED  | HDMI 2.1 diagnostics and remote battery reporting              |
     | OLED55C1PUB | 6.x (6.3+)   | 03.53.45 | OLED  | SSH install and MQTT bridge confirmed                          |
     | OLED65C15LA | 6.5.3        | 03.53.45 | OLED  | In-app updates confirmed, 0.130.0 to 0.141.1                   |
-    | OLED55A16LA | 6.5.3        | 03.53.45 | OLED  | Homebrew Channel install; dashboard, MQTT bridge and Debloat-TV Home confirmed; in-app updates 0.139.0 to 0.146.2 ([#1418](https://github.com/Edocsil90/Debloat-TV/issues/1418)) |
+    | OLED55A16LA | 6.5.3        | 03.53.45 | OLED  | Homebrew Channel install; dashboard, MQTT bridge and Debloat-TV Home confirmed; in-app updates 0.139.0 to 0.146.2 ([#1418](https://github.com/rorygallagher2024/glasshouse/issues/1418)) |
     | 50UP81006LR | 6.5.0        | 03.51.16 | LCD   | Installed over telnet; in-app update confirmed                 |
     | 43UP80006LA | 6.5.3        | 03.53.45 | LCD   | MQTT bridge confirmed                                          |
     | 50NANO753PR | 6.5.3        | 03.53.45 | LCD   | Rooted with slopbro; kernel 4.4.84 has no firewall, so the web app debugger stays open to the network; telnet install confirmed |
     | 65NANO85APA | 6.5.3        | 03.53.45 | LCD   | SSH install; web and TV dashboards, telemetry, remote navigation, volume/mute and LCD backlight verified |
     | OLED55G19LA | 6.5.3        | 03.53.45 | OLED  | Advertising ID reset accepted without ID change on this firmware |
-    | 43SQ700S-WB | 7.0.0        | 03.07.00 | LCD   | Smart Monitor; Debloat-TV Bar confirmed ([#1496](https://github.com/Edocsil90/Debloat-TV/issues/1496)) |
-    | OLED55A26LA | 7.3.0        | 03.30.14 | OLED  | Input bar confirmed ([#1508](https://github.com/Edocsil90/Debloat-TV/issues/1508)) |
+    | 43SQ700S-WB | 7.0.0        | 03.07.00 | LCD   | Smart Monitor; Debloat-TV Bar confirmed ([#1496](https://github.com/rorygallagher2024/glasshouse/issues/1496)) |
+    | OLED55A26LA | 7.3.0        | 03.30.14 | OLED  | Input bar confirmed ([#1508](https://github.com/rorygallagher2024/glasshouse/issues/1508)) |
     | OLED65G29LA | 7.4.0        | 04.40.90 | OLED  | Confirmed working                                              |
     | 55QNED826QB | 7.6.0        | 04.60.90 | LCD   | Installed over SSH; MQTT bridge confirmed                      |
     | 50QNED80UQA | 7.6.0        | 04.60.85 | LCD   | Rooted with slopbro; SSH install; telemetry disabled and ad blocker confirmed |
     | 65UQ801C0SB | 7.6.0        | 04.60.90 | LCD   | Rooted with slopbro; SSH install; Debloat-TV Home confirmed    |
-    | 50UQ8050PSB | 7.6.0        | 04.60.90 | LCD   | Debloat-TV Bar and the input bar confirmed ([#1503](https://github.com/Edocsil90/Debloat-TV/issues/1503), [#1504](https://github.com/Edocsil90/Debloat-TV/issues/1504)) |
+    | 50UQ8050PSB | 7.6.0        | 04.60.90 | LCD   | Debloat-TV Bar and the input bar confirmed ([#1503](https://github.com/rorygallagher2024/glasshouse/issues/1503), [#1504](https://github.com/rorygallagher2024/glasshouse/issues/1504)) |
     | OLED42C3PUA | 8.3.1        | 03.33.25 | OLED  | First webOS 8 report                                           |
-    | OLED77G3PUA | 8.4.0        | 13.40.76 | OLED  | Debloat-TV Bar confirmed; Debloat-TV Home not taken as Home ([#1493](https://github.com/Edocsil90/Debloat-TV/issues/1493)) |
+    | OLED77G3PUA | 8.4.0        | 13.40.76 | OLED  | Debloat-TV Bar confirmed; Debloat-TV Home not taken as Home ([#1493](https://github.com/rorygallagher2024/glasshouse/issues/1493)) |
     | OLED42C24LA | 9.2.2        | 23.25.55 | OLED  | Rooted with jsbro-autoroot                                     |
     | OLED55C4PUA | 9.2.0        | 23.20.35 | OLED  | Rooted with faultmanager; SSH install; no internet access      |
     | OLED55B46LA | 9.24.8       | 23.23.30 | OLED  | Installed over telnet                                          |
     | OLED55G42LW | 10           | 33.31.68 | OLED  | Rooted with slopbro, not the Homebrew Channel                  |
-    | OLED55B3PSA | 10.x         | 33.31.75 | OLED  | Rooted with SlopBro; Debloat-TV Home daily for a month ([#1505](https://github.com/Edocsil90/Debloat-TV/issues/1505)) |
+    | OLED55B3PSA | 10.x         | 33.31.75 | OLED  | Rooted with SlopBro; Debloat-TV Home daily for a month ([#1505](https://github.com/rorygallagher2024/glasshouse/issues/1505)) |
     | OLED55C41LA | 10.2.0       | 33.21.85 | OLED  | OLED Care, remote keys, privacy controls and screen saver confirmed |
     | 50UT81006LA | 10.2.1       | 33.22.56 | LCD   | Partial: blocking works; some settings reported not to apply   |
     | OLED55C31LA | 10.2.2       | 33.22.80 | OLED  | Installed over SSH; in-app updates confirmed                   |
@@ -153,12 +153,12 @@ Confirmed on **95 TVs across 61 series** running **webOS 2.2 through 11** (LG's 
     | OLED48C5PUA | 10.3.1       | 33.31.69 | OLED  | Rooted with slopbro; dashboard, telemetry and API .ipk installs |
     | 55UA73006LA | 10.3.1       | 33.31.61 | LCD   | Homebrew Channel; SSH install; dashboard and telemetry confirmed |
     | 55QNED82AUA | 10.3.1       | 33.31.61 | LCD   | Rooted with slopbro; SSH install; privacy switches, Debloat-TV Home confirmed |
-    | 50UA7500ZUA | 10.3.1       | 33.31.61 | LCD   | Debloat-TV Bar did not open ([#1501](https://github.com/Edocsil90/Debloat-TV/issues/1501)) |
-    | OLED42C26LB | 10.3.1       | 33.31.68 | OLED  | Debloat-TV Bar confirmed ([#1510](https://github.com/Edocsil90/Debloat-TV/issues/1510)) |
-    | OLED65C51LA | 10.3.1       | 33.31.68 | OLED  | Debloat-TV Bar confirmed; AirPlay tile cannot be hidden in it ([#1502](https://github.com/Edocsil90/Debloat-TV/issues/1502)) |
+    | 50UA7500ZUA | 10.3.1       | 33.31.61 | LCD   | Debloat-TV Bar did not open ([#1501](https://github.com/rorygallagher2024/glasshouse/issues/1501)) |
+    | OLED42C26LB | 10.3.1       | 33.31.68 | OLED  | Debloat-TV Bar confirmed ([#1510](https://github.com/rorygallagher2024/glasshouse/issues/1510)) |
+    | OLED65C51LA | 10.3.1       | 33.31.68 | OLED  | Debloat-TV Bar confirmed; AirPlay tile cannot be hidden in it ([#1502](https://github.com/rorygallagher2024/glasshouse/issues/1502)) |
     | 86UR8000AUA | 10.3.2       | 33.31.75 | LCD   | Working; no firewall in its kernel, so the web app debugger stays open to the network |
     | OLED65B2PUA | 10.3.2       | 33.31.75 | OLED  | Rooted with Homebrew Channel; SSH install; Debloat-TV Home and HDMI confirmed working after reboot |
-    | OLED77B46LA | 10.3.2       | 33.31.75 | OLED  | Rooted with WTFBro; SSH install; Debloat-TV Home, eARC audio and the input bar confirmed ([#1572](https://github.com/Edocsil90/Debloat-TV/issues/1572)) |
+    | OLED77B46LA | 10.3.2       | 33.31.75 | OLED  | Rooted with WTFBro; SSH install; Debloat-TV Home, eARC audio and the input bar confirmed ([#1572](https://github.com/rorygallagher2024/glasshouse/issues/1572)) |
     | 55QNED80SRA | 10.3.2       | 33.31.75 | LCD   | Rooted with slopbro; SSH install; Debloat-TV Home, privacy switches and app installs confirmed |
     | 75QNED86T6A | 10.3.2       | 33.31.75 | LCD   | Rooted with slopbro; SSH install; MQTT bridge confirmed; SoC temperature and eMMC wear reported; app install through the dashboard confirmed |
     | 55UA75006LA | 10.3.2       | 33.31.80 | LCD   | Rooted with slopbro; SSH install; Debloat-TV Home and MQTT bridge confirmed; SoC temperature and eMMC wear reported |
@@ -167,13 +167,13 @@ Confirmed on **95 TVs across 61 series** running **webOS 2.2 through 11** (LG's 
     | 43UT73006LA | —            | —        | LCD   | Reported working                                               |
     | 43NU800BPSC | 11.0.0       | 43.02.50 | LCD   | Rooted with slopbro; privacy controls confirmed                |
     | 85QNED84BUA | 11.0.1       | 43.11.76 | LCD   | Dashboard, telemetry disabling and privacy controls confirmed |
-    | OLED65G6WUA | 11.1.0       | 43.10.69 | OLED  | Rooted with slopbro; dashboard, telemetry, privacy, ad blocker, background services, Debloat-TV Home, Clock screen saver, No Signal screen, remote keys, Picture/Audio, NTP, in-app update and MQTT bridge confirmed ([#1752](https://github.com/Edocsil90/Debloat-TV/issues/1752)) |
+    | OLED65G6WUA | 11.1.0       | 43.10.69 | OLED  | Rooted with slopbro; dashboard, telemetry, privacy, ad blocker, background services, Debloat-TV Home, Clock screen saver, No Signal screen, remote keys, Picture/Audio, NTP, in-app update and MQTT bridge confirmed ([#1752](https://github.com/rorygallagher2024/glasshouse/issues/1752)) |
     | OLED77C5PUA | 11.2.0       | 43.21.31 | OLED  | Installed over SSH; dashboard, telemetry, privacy and log upload switches, ad blocker, preload (from the preload manager) and custom screen savers confirmed |
     | OLED65G36LA | 11.2.0       | 43.21.71 | OLED  | Rooted with DualBro; privacy, app installs and custom screen savers confirmed |
     | OLED83G5WUA | 11.2.0       | 43.21.71 | OLED  | Rooted with DualBro; runs with internet access blocked         |
     | OLED42C35LA | 11.2.0       | 43.21.71 | OLED  | Working                                                        |
     | OLED55C61LA | 11.2.0       | 43.21.79 | OLED  | Rooted with Dualbro; screen saver and remote keys confirmed    |
-    | 65MRGB87B6B | 11.2.0       | 43.21.88 | LCD   | Rooted with slopbro; SSH install; dashboard, privacy, ad blocker, background services, Debloat-TV Home, Clock screen saver, remote keys and NTP confirmed; kernel has no firewall ([#1721](https://github.com/Edocsil90/Debloat-TV/issues/1721)) |
+    | 65MRGB87B6B | 11.2.0       | 43.21.88 | LCD   | Rooted with slopbro; SSH install; dashboard, privacy, ad blocker, background services, Debloat-TV Home, Clock screen saver, remote keys and NTP confirmed; kernel has no firewall ([#1721](https://github.com/rorygallagher2024/glasshouse/issues/1721)) |
 
 > [!TIP]
 > **Tested on another model?** Please [open an issue](https://github.com/Edocsil90/Debloat-TV/issues/new) with the TV model, webOS version, and the contents of `/var/lib/tvweb/tvweb.log` — whether everything worked or something broke — and we will add a row.

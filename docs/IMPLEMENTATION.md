@@ -554,7 +554,7 @@ USERTrust roots, which GitHub's hosts chain to. The API and `github.com` chain
 to USERTrust, release files on `release-assets.githubusercontent.com` to ISRG
 Root X1, which a 65SM8600 on webOS 4.9.5 did not have: its update check worked
 and every download failed with error 60
-([#1595](https://github.com/Edocsil90/Debloat-TV/issues/1595)). Still
+([#1595](https://github.com/rorygallagher2024/glasshouse/issues/1595)). Still
 verified, only against roots that ship with Debloat-TV; any other host fails the
 retry as before.
 
@@ -614,7 +614,7 @@ Writing through the service works, but the flag alone does not survive a boot.
 documents with an accepted flag on each. At boot the firmware rebuilds every
 mapped flag from the accepted documents, so a flag written on its own is
 overwritten by whatever its agreement still says. Reported on a C8 (webOS 4.4.0)
-in [#61](https://github.com/Edocsil90/Debloat-TV/issues/61).
+in [#61](https://github.com/rorygallagher2024/glasshouse/issues/61).
 
 **Both firmwares rebuild.** An earlier note here said a B8 on 4.4.3 did not, on
 the strength of `cookiesAllowed` surviving a reboot. That flag is absent from
@@ -1062,7 +1062,7 @@ writing nothing while all is in place. After a wake from standby, though, a
 list that reads as set is not always the one LG's launch library acts on: on a
 C6 (webOS 11, 43.11.77) a Netflix button set to **Nothing** opened Netflix
 after some hours off, with `mapping_info` still saying Nothing, until the
-button was changed and changed back ([#1671](https://github.com/Edocsil90/Debloat-TV/issues/1671)).
+button was changed and changed back ([#1671](https://github.com/rorygallagher2024/glasshouse/issues/1671)).
 So each check after a wake writes the list twice even where it reads as set:
 the buttons Debloat-TV holds with `launch_param` changed, then as they should
 be. Both are changes, which the library takes up, and a button set to
@@ -1141,7 +1141,7 @@ keys set restarts the compositor, as the other changes to LG's libraries do.
 
 What the [Remote](dashboard/remote.md#webos-11) page sums up, button by button:
 
-* **Guide:** **Debloat-TV Home's guide** is offered on the Guide key alone, on TVs whose key handler Debloat-TV knows how to change (an OLED48C31LA on firmware 44.00.92 and an OLED65C35LA on 43.21.71 so far). Setting it changes a few bytes of LG's `libappLaunch.so.1` in a copy mounted over it and restarts the TV's screen once, about 35 s, and again each time the TV starts. Where the TV's build is not known, it is not offered. Without it (or on a build that does not skip the input branch), LG hands the Guide key to the input before Debloat-TV's setting is read, so on Live TV and the HDMI inputs it opens the input's own guide whatever the key is set to, while the setting applies on Home and in apps ([#1615](https://github.com/Edocsil90/Debloat-TV/issues/1615)). On the OLED65C35LA with Debloat-TV Home's guide set, Guide on an HDMI input opens Debloat-TV Home's guide too.
+* **Guide:** **Debloat-TV Home's guide** is offered on the Guide key alone, on TVs whose key handler Debloat-TV knows how to change (an OLED48C31LA on firmware 44.00.92 and an OLED65C35LA on 43.21.71 so far). Setting it changes a few bytes of LG's `libappLaunch.so.1` in a copy mounted over it and restarts the TV's screen once, about 35 s, and again each time the TV starts. Where the TV's build is not known, it is not offered. Without it (or on a build that does not skip the input branch), LG hands the Guide key to the input before Debloat-TV's setting is read, so on Live TV and the HDMI inputs it opens the input's own guide whatever the key is set to, while the setting applies on Home and in apps ([#1615](https://github.com/rorygallagher2024/glasshouse/issues/1615)). On the OLED65C35LA with Debloat-TV Home's guide set, Guide on an HDMI input opens Debloat-TV Home's guide too.
 * **Input:** offered on the same TVs, with the same change to LG's library and the same restart of the screen. It can open an app, an HDMI input, Live TV or the input bar, or stay as LG has it; it cannot do nothing, take a media key or an action, or open an app whose id is longer than 30 characters.
 * **Screen off:** on Netflix, Prime Video and Home Hub. The button shows LG's "This function is not supported" notice, and Debloat-TV turns the screen off about 0.5 s after the press. LG restores its streaming button assignments when the screen goes off, and Debloat-TV applies them again moments later.
 * **Brightness up and down, Ambient light:** on the same buttons as Screen off, and the patched channel keys, answered from the system log in the same way. A press is one step; holding a streaming button does not repeat, and two presses less than half a second apart count as one.
@@ -1239,13 +1239,13 @@ and stays until the next reboot.
 Spying binds its own file there. A mount on it then reaches its peers, so the
 table also covered `/tmp/hosts` or that tool's file, and the tool, which
 copies `/etc/hosts` into its file, failed
-([#1571](https://github.com/Edocsil90/Debloat-TV/issues/1571)). So
+([#1571](https://github.com/rorygallagher2024/glasshouse/issues/1571)). So
 before and after the table is bound (and on server start if an already-mounted
 table is shared), both by the server and by `50-tvweb`, the mount at
 `/etc/hosts` is made a slave (`mount --make-slave`): before binding it stops the
 table from reaching peers underneath, and after binding it stops the new mount
 from inheriting `/var/lib`'s shared group and passing later mounts onto
-`adblock_hosts` ([#1712](https://github.com/Edocsil90/Debloat-TV/issues/1712)). A line is the
+`adblock_hosts` ([#1712](https://github.com/rorygallagher2024/glasshouse/issues/1712)). A line is the
 blocker's own if it is a comment, a localhost line, one of its sinkholes above
 that header, or a non-sinkhole line naming a host the table decides on, and
 anyone else's otherwise. The last rule is for the Homebrew Channel's update
@@ -1335,14 +1335,14 @@ and APM reporting are on Ads & telemetry. Home, account, ThinQ and LG Channels
 dependencies stay on Everything, among them `cdpsvc.lgtvcommon.com` with its
 region and country prefixes: it is LG Channels' content API, and blocked, the
 app's `/dashboard` and `/gnb` calls fail and it shows NH501
-([#1662](https://github.com/Edocsil90/Debloat-TV/issues/1662)). Its
+([#1662](https://github.com/rorygallagher2024/glasshouse/issues/1662)). Its
 beacons, `cdpbeacon` and `cdpbeacon2`, stay on Ads & telemetry. Existing country/region generation is used
 instead of importing every country's names. Classification and unobserved
 variants are [documented as upstream evidence](development/TV-RESEARCH.md#additional-categorized-domain-coverage).
 
 The ad hosts take the same macro-regions as prefixes, beside `aic`, `eic`, `kic`,
 `eu` and the country: a C1 on webOS 6.5 looked up `eu7.info.lgsmartad.com`,
-which no tier blocked ([#1556](https://github.com/Edocsil90/Debloat-TV/issues/1556)).
+which no tier blocked ([#1556](https://github.com/rorygallagher2024/glasshouse/issues/1556)).
 
 The clock gate also covers the documented SDP macro-regions `af`, `as`, `la`,
 `me`, `na` and `eu7`, and WiseLG's `ruc` host. A saved country gets its `country7`
