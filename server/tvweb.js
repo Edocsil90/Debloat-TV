@@ -64,6 +64,7 @@ var preload = require('./lib/preload');
 var appDns = require('./lib/appdns');
 var appHosts = require('./lib/apphosts');
 var doh = require('./lib/doh');
+var dnslog = require('./lib/dnslog');
 var quickAccess = require('./lib/quickaccess');
 var remoteKeys = require('./lib/remotekeys');
 var inputBar = require('./lib/inputbar');
@@ -717,6 +718,7 @@ servicesModule.init({ stateDir: __dirname });
 preload.init({ luna: luna, stateDir: __dirname });
 doh.init({});
 appDns.init({ luna: luna, stateDir: __dirname, doh: doh });
+dnslog.init({ luna: luna, stateDir: __dirname, appDns: appDns });
 quickAccess.init({
   luna: luna,
   inputNames: telemetry.inputNameMap,
@@ -1353,6 +1355,7 @@ routes.init({
   services: servicesModule,
   preload: preload,
   appDns: appDns,
+  dnslog: dnslog,
   quickAccess: quickAccess,
   remoteKeys: remoteKeys,
   remoteDetect: remoteDetect,
@@ -1453,6 +1456,7 @@ if (!CLI_MODE) {
 
 if (!CLI_MODE) servicesModule.startEnforcing();
 if (!CLI_MODE) appDns.start();
+if (!CLI_MODE) dnslog.start();
 if (!CLI_MODE) appsModule.syncLauncherPort(CONFIG.port);
 // Discovery carries the icons' address once the server is listening.
 if (!CLI_MODE) iconServer.start(function (err, started) { if (started) republishDiscovery(); });
@@ -2666,12 +2670,15 @@ if (!CLI_MODE) {
    * first. With no bridge it is the only handler, and exits itself.
    */
   process.on('SIGTERM', function () {
+    // The TV's own DNS back before anything else, as the relay goes with the server.
+    dnslog.stop();
     history.flush();
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
     if (process.listeners('SIGTERM').length === 1) process.exit(0);
   });
   process.on('SIGINT', function () {
+    dnslog.stop();
     history.flush();
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();

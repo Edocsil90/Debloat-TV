@@ -46,7 +46,43 @@ The **Privacy** tab (`/?tab=privacy`) surfaces the TV's telemetry, advertising, 
 
     Blackholes LG's tracking, ad, and Alphonso ACR endpoints directly on the TV by bind-mounting a blocklist over `/etc/hosts` on boot.
 
+-   **Who the TV contacts**
+
+    ---
+
+    Off by default. Lists each name the TV and its apps look up, which app asked and how often, with a block for any of them.
+
 </div>
+
+## Who the TV contacts
+
+Switched on, the server answers the TV's DNS lookups first and notes each
+one before sending it on to the TV's own resolver, so the list shows every
+name looked up, the app that asked, how many times, and when last. LG's
+software and the web apps run in one process and share one line, **LG's
+software and web apps**; each native app, such as Netflix, YouTube or
+Stremio's service, has its own. Reverse lookups (which name an address on the
+network has) are counted as one entry each for IPv4 and IPv6.
+
+**Block** answers a name with "no such name" from then on; **Block with
+subdomains** does the same for every name under it too. Blocks apply only
+while the log is on, are kept when the record is emptied, and are listed
+under **Blocked here** with an **Unblock** each.
+
+The record stays on the TV, in `/var/lib/tvweb/dnslog.json`; a name not looked
+up for 7 days drops off. Turning it on or off, and blocking, need the
+dashboard's token or the TV itself.
+
+Not seen:
+
+- names the ad blocker already answers from `/etc/hosts`, which never reach DNS;
+- apps given DNS servers of their own on the Apps tab;
+- apps that use encrypted DNS of their own, or reach an address directly;
+- an app already open when the log is switched on, until its next launch.
+
+If the server stops, the TV falls back to its own resolver, waiting at most a
+second a lookup, and the TV's own `resolv.conf` is put back when the server is stopped
+or at the next boot.
 
 ## On-TV ad & telemetry blocker
 

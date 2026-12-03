@@ -120,7 +120,7 @@ function showTab(name) {
   gamePolling(name === 'game');
   if (name === 'advanced') { loadAdvSettings(); loadUpdate(); loadScreenTime(); loadServiceMenu(); }
   if (name === 'screensaver') loadScreensavers();
-  if (name === 'privacy') loadPrivacy();
+  if (name === 'privacy') { loadPrivacy(); loadDnslog(); }
   if (name === 'mqtt') loadSettings();
   // Opened at the newest line, wherever it was left scrolled.
   if (name === 'tools') { toolsAutoScroll = true; loadLogs(); scheduleToolsPoll(); loadLogForwarding(); }

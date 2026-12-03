@@ -376,6 +376,7 @@ module.exports = {
   start: start,
   stop: stop,
   ensure: ensure,
+  configuredIds: configuredIds,
   getAppDns: getAppDns,
   setAppDns: setAppDns,
   parseSetting: parseSetting,

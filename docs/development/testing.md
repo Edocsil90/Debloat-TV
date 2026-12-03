@@ -98,6 +98,13 @@ apps with a jail are offered; and that addresses are checked, three at most.
 over UDP and over TCP goes on with ID 0 and comes back with its own, a failure
 comes back as SERVFAIL with the error kept, an answer too long for UDP sends
 the resolver to TCP, and an address no longer used is closed.
+`test-dnslog.js` checks the lookup log: a query on the system's address and on
+an app's comes back from the resolver with its own ID and is counted under the
+right app, a blocked name, alone or with every name under it, is answered
+NXDOMAIN and goes no further, the TV's `resolv.conf` is rewritten through its
+link and put back, an app's jail is pointed at its own address unless it has
+DNS of its own, and a server killed while on puts the TV's back at its next
+start.
 `test-appdns-ui.js` runs the Apps tab's renderer for it on Node 8 and later:
 hidden without app sandboxes, a row per app with its servers escaped, the
 editor filled in, and a refused address shown beside the field.

@@ -2217,6 +2217,33 @@
     <div class="pv-note" id="ps-keep" hidden></div>
   </div>
 
+  <details class="pv-d" id="pv-dnslog">
+  <summary><span data-t="pv.dnslog.heading">Who the TV contacts</span> <span class="cur" data-t="pv.dnslog.summary">Every name it looks up</span></summary>
+    <div class="pv-sub" data-t="pv.dnslog.desc">While this is on, Debloat-TV notes each name the TV and its apps look up
+      before going online, and which app asked. A name can be blocked here, on its own or with every name under it.
+      The record stays on the TV.</div>
+    <div class="pv-row">
+      <div><div class="n" data-t="pv.dnslog.switch">Log lookups</div>
+        <div class="d" id="dl-state">&mdash;</div></div>
+      <div id="dl-switch"></div>
+    </div>
+    <div class="sub" id="dl-msg" role="alert"></div>
+    <form class="toast-form" onsubmit="event.preventDefault();">
+      <input type="search" id="dl-filter" placeholder="Filter by name or app" data-t-placeholder="pv.dnslog.filter" maxlength="80"
+        autocomplete="off" spellcheck="false" oninput="renderDnslog()">
+    </form>
+    <div class="sub" id="dl-count"></div>
+    <div class="pv-list" id="dl-list"></div>
+    <div class="pv-h" data-t="pv.dnslog.blockedHeading">Blocked here</div>
+    <div class="pv-list" id="dl-blocked"></div>
+    <div class="btns" style="max-width:260px;margin-top:18px">
+      <button type="button" onclick="clearDnslog()" data-t="pv.dnslog.clear">Empty the record</button>
+    </div>
+    <div class="pv-note" data-t="pv.dnslog.unseen">Not seen here: names the ad blocker already stops, apps given DNS
+      servers of their own, and apps that use their own encrypted DNS. A blocked name may be reached by address
+      instead.</div>
+  </details>
+
   <details class="pv-d" id="pv-adv">
   <summary><span data-t="tab.advanced">Advanced</span> <span class="cur" data-t="pv.advanced.sub">Every setting, one by one</span></summary>
 
@@ -3139,6 +3166,7 @@
 <script src="/assets/ui/motion.js"></script>
 <script src="/assets/ui/controls.js"></script>
 <script src="/assets/ui/privacy.js"></script>
+<script src="/assets/ui/dnslog.js"></script>
 <script src="/assets/ui/lgsettings.js"></script>
 <script src="/assets/ui/game.js"></script>
 <script src="/assets/ui/system.js"></script>

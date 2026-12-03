@@ -86,6 +86,8 @@ var servicesModule = null;
 var preloadModule = null;
 /** @type {typeof import('./appdns')} */
 var appDnsModule = null;
+/** @type {typeof import('./dnslog')} */
+var dnslogModule = null;
 /** @type {typeof import('./quickaccess')} */
 var quickAccessModule = null;
 /** @type {typeof import('./remotekeys')} */
@@ -3239,6 +3241,32 @@ function handleRequest(req, res) {
     });
   }
 
+  /*
+   * Who the TV contacts (lib/dnslog). Reading it is a dashboard view like the
+   * rest; changing it moves the TV's DNS, so it needs the token on the request
+   * or the TV itself.
+   */
+  if (pathname === '/api/dnslog' && req.method === 'GET') {
+    if (!dnslogModule) return send(res, 503, JSON.stringify({ ok: false, error: 'lookup log unavailable' }));
+    return dnslogModule.status(function (r) { send(res, 200, JSON.stringify(r)); });
+  }
+  if (pathname === '/api/dnslog' && req.method === 'POST') {
+    if (!config.allowControl) {
+      return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
+    }
+    if (!strongAuth(u.query, req)) return refuseStrong(res);
+    return readJsonBody(req, res, function (body) {
+      if (!dnslogModule) return send(res, 503, JSON.stringify({ ok: false, error: 'lookup log unavailable' }));
+      body = body || {};
+      function done(r) { send(res, r && r.ok ? 200 : 400, JSON.stringify(r)); }
+      if (typeof body.enabled === 'boolean') return dnslogModule.setEnabled(body.enabled, done);
+      if (typeof body.block === 'string') return dnslogModule.setBlocked(body.block, true, done);
+      if (typeof body.unblock === 'string') return dnslogModule.setBlocked(body.unblock, false, done);
+      if (body.clear === true) return dnslogModule.clear(done);
+      done({ ok: false, error: 'nothing to do' });
+    });
+  }
+
   if (pathname === '/api/appdns' && req.method === 'POST') {
     if (!config.allowControl) {
       return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
@@ -3469,6 +3497,7 @@ function init(opts) {
   if (opts.services) servicesModule = opts.services;
   if (opts.preload) preloadModule = opts.preload;
   if (opts.appDns) appDnsModule = opts.appDns;
+  if (opts.dnslog) dnslogModule = opts.dnslog;
   if (opts.quickAccess) quickAccessModule = opts.quickAccess;
   if (opts.remoteKeys) remoteKeysModule = opts.remoteKeys;
   if (opts.remoteDetect) remoteDetectModule = opts.remoteDetect;
