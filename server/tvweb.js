@@ -67,6 +67,8 @@ var appHosts = require('./lib/apphosts');
 var doh = require('./lib/doh');
 var quickAccess = require('./lib/quickaccess');
 var remoteKeys = require('./lib/remotekeys');
+var cecVolume = require('./lib/cecvolume');
+var speakerBar = require('./lib/speakerbar');
 var inputBar = require('./lib/inputbar');
 var askQuestion = require('./lib/ask');
 var updateAsk = require('./lib/updateask');
@@ -766,10 +768,18 @@ remoteKeys.init({ detectRemotes: detectRemotes, luna: luna, subscription: lunaTr
       !!(glasshouseHome && glasshouseHome.haBarInHomeBar() && (homebar.enabled() || remoteKeys.opensHomeBar()));
   },
   onHaBarKey: function () { haBar.keySet(); },
+  // The receiver's volume bar switched on or off on the Remote tab.
+  speakerBarChanged: function () { speakerBar.refresh(); },
   // A channel key set to Brightness, on webOS 11, while Debloat-TV Home has a Home Assistant tile that steps in focus.
   homeAdjustStep: function (id, dir, cb) {
     haBar.act(id, 'step', dir, function (r) { cb(r && r.ok ? r.tile : null); });
   } });
+// An ARC receiver's level, from LG's CEC log, drawn by the remote key filter's
+// bar in place of LG's, which over ARC shows only the first. Only while switched on.
+speakerBar.init({ cecVolume: cecVolume, subscription: lunaTransport.Subscription,
+  setLevel: function (level) { remoteKeys.setSpeakerVolume(level); },
+  enabled: remoteKeys.speakerBarOn });
+speakerBar.refresh();
 // A question on the screen from Home Assistant; the answer goes back to MQTT
 // once the bridge is up (onAskAnswer is set in setupHomeAssistant).
 var onAskAnswer = null;
@@ -2683,6 +2693,7 @@ if (!CLI_MODE) {
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
     pushedApps.stop();
+    speakerBar.shutdown();
     if (process.listeners('SIGTERM').length === 1) process.exit(0);
   });
   process.on('SIGINT', function () {
@@ -2690,6 +2701,7 @@ if (!CLI_MODE) {
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
     pushedApps.stop();
+    speakerBar.shutdown();
     if (process.listeners('SIGINT').length === 1) process.exit(0);
   });
 
