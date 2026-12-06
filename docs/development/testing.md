@@ -250,6 +250,8 @@ before its first read.
 
 `test-home.js` also checks that a port whose tile changes once a CEC device on it is listed has the view draw its tiles again, and that the tile drawn before still opens that port, and only that port.
 
+`test-audio-detection-ui.js` verifies the Audio tab's live signal path, including `Live audio status unavailable` vs `No audio reported`, CEC detection vs `ARC`/`eARC`, speaker-map rendering for `2.0 Stereo` and `5.1 Surround`, downmix notices, output pipeline delay, and omitting the speaker map when channel counts are absent.
+
 `test-bootwake.js` checks that LG's bootd config is copied with the Wake-on-LAN reasons opening Home, written again when LG's changes, left alone where it already maps them or someone else's file is in place, and removed again only when written here.
 
 `test-home.js` also checks that apps take card icons from the card icon folder by title, or by a part of their app id only where the title has it, or the one chosen for them, that only names an app title can match are listed or served, that the card and pulse switches are saved only when sent as true or false, that the sound as focus moves is one Home has and that the two it ships with are there, that card transparency keeps to steps of ten from 0 to 90, and that card icons and the own sound uploaded from a dashboard are held to a card icon name, a PNG of at most 1280 × 720, and an OGG, WAV or MP3 file, that a new sound replaces the last whatever its kind, and that removing an icon clears any app's choice of it.
@@ -439,22 +441,22 @@ alerts, secret scanning and push protection are repository settings, under
 Settings → Code security; CodeQL's default setup stays off there, as it
 cannot run beside this workflow.
 
-## Glasshouse releases
+## Debloat-TV releases
 
-Debloat-TV is built on Glasshouse, and takes its releases by hand: a TV
+Debloat-TV is built on Debloat-TV, and takes its releases by hand: a TV
 installs only releases of this repository, signed with its key.
 [`upstream-watch.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/upstream-watch.yml)
 runs [`scripts/upstream-watch.sh`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/upstream-watch.sh)
-every Monday. When Glasshouse's latest release is not in main's history, it
+every Monday. When Debloat-TV's latest release is not in main's history, it
 opens an issue naming the files it changed where the hardening lives (routes,
 updates, installs, the network, MQTT, `deploy.sh`, CI) and the addresses new
 server code reaches. `DRY_RUN=1` prints the issue instead.
 
 Taking a release:
 
-1. Merge Glasshouse's release tag on a branch. Before resolving conflicts,
+1. Merge Debloat-TV's release tag on a branch. Before resolving conflicts,
    run [`scripts/rebrand-upstream.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/rebrand-upstream.py)
-   over Glasshouse's side and the merge base of each conflicted file and
+   over Debloat-TV's side and the merge base of each conflicted file and
    merge them again with `git merge-file`, so only real conflicts remain;
    then run it over every file the release changed.
 2. Keep the hardening: the Host check on every `/api/` route, the token for
