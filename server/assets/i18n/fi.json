@@ -4106,6 +4106,8 @@
  "srv.update.badSignature": {"text": "versiota v{version} ei ole allekirjoitettu tämän asennuksen päivitysavaimella", "from": "the release v{version} is not signed with this install's update key"},
  "srv.update.notSigned": {"text": "versio v{version} ei allekirjoita tiedostoa {file}", "from": "the release v{version} does not sign {file}"},
  "srv.update.noKey": {"text": "ei päivitysavainta: lisää julkinen avaimesi tiedostoon lib/updatekey.js", "from": "no update key: put your public key in lib/updatekey.js"},
+ "inputs.banner.hide": {"from": "Hide the input launch banner", "text": "Piilota tulobanneri vaihdettaessa"},
+ "inputs.banner.hideDesc": {"from": "Stops LG’s banner from appearing when switching to an HDMI input. Pressing OK or Info still shows it manually.", "text": "Estää LG:n bannerin ilmestymisen HDMI-tuloon vaihdettaessa. OK tai Info näyttää sen edelleen käsin."},
  "ha.connect.desc": {"text": "Debloat-TV lukee Home Assistantiasi verkon yli ohjauspalkkia, näytönsäästäjiä ja Debloat-TV Homea varten. Muutokset tulevat voimaan heti.", "from": "Debloat-TV reads your Home Assistant over your network for the control bar, the screen savers and Debloat-TV Home. Changes here take effect at once."},
  "ha.connect.title": {"text": "Yhdistä Home Assistantiin", "from": "Connect to Home Assistant"},
  "ha.done.connected": {"text": "Yhdistetty Home Assistantiin osoitteessa {address}.", "from": "Connected to Home Assistant at {address}."},
@@ -4321,5 +4323,7 @@
  "pic.wbResetTitle": {"text": "Palauta valkotasapaino", "from": "Reset white balance"},
  "pic.wbResetDesc": {"text": "Palauttaa tämän kuvatilan valkotasapainon tälle tulolle LG:n oletuksiin, kuten LG:n oman Valkotasapaino-valikon Palauta tekee.", "from": "Puts the white balance of this picture mode, for this input, back to LG’s defaults, as Reset in LG’s own White Balance menu does."},
  "pic.wbResetConfirm": {"text": "Palautetaanko tilan {mode} valkotasapaino LG:n oletuksiin?\n\nTilan {mode} menetelmä, vahvistus, siirtymä ja jokainen piste tulolle {input} palaavat sellaisiksi kuin LG ne asetti. Muut tulot ja kuvatilat pysyvät ennallaan. Tätä ei voi perua.", "from": "Reset the white balance of {mode} to LG’s defaults?\n\nThe method, gain, offset and every point of {mode} for {input} go back to how LG set them. Other inputs and picture modes stay as they are. This cannot be undone."},
- "srv.lgs.wbResetFailed": {"text": "Televisio ei palauttanut valkotasapainoa.", "from": "The TV did not reset the white balance."}
+ "srv.lgs.wbResetFailed": {"text": "Televisio ei palauttanut valkotasapainoa.", "from": "The TV did not reset the white balance."},
+ "srv.remoteKeys.homeGuideInstall": {"from": "Debloat-TV Home's guide could not be put on the TV. Try again in a moment.", "text": "Debloat-TV Homen ohjelmaopasta ei voitu asentaa TV:hen. Yritä hetken kuluttua uudelleen."},
+ "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "tämän television tulobanneria ei voida piilottaa turvallisesti tällä laiteohjelmistolla"}
 }
