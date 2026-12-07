@@ -1,6 +1,6 @@
-# Opens an issue when Glasshouse publishes a release main has not merged,
-# naming the sensitive files it changed. It changes no code: each release is
-# merged, audited and tried on a TV before Debloat-TV takes it.
+# Opens an issue when Glasshouse publishes a release newer than the last one
+# reviewed, naming the sensitive files it changed. It changes no code: the
+# owner picks which features Debloat-TV takes.
 name: Glasshouse watch
 
 on:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # the history, to see whether a release is merged
+          fetch-depth: 0   # the history, for the commits between the releases
 
       - name: new Glasshouse release
         env:
