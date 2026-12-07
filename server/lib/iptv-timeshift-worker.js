@@ -1,5 +1,5 @@
 /*
- * lib/iptv-timeshift-worker.js - records the Internet TV channel Debloat-TV
+ * lib/iptv-timeshift-worker.js - records the IPTV channel Debloat-TV
  * Home plays full screen to a USB stick, and serves it back to Home's player
  *
  * A child of the server (lib/iptv-timeshift), so the bytes never pass

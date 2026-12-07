@@ -22,7 +22,7 @@ SKIP_FILES = {'LICENSE'}
 CREDIT = '[Glasshouse](https://github.com/rorygallagher2024/glasshouse)'
 
 URLS = [
-    (re.compile(r'rorygallagher2024\.github\.io/glasshouse'), 'edocsil90.github.io/Debloat-TV'),
+    (re.compile(r'rorygallagher2024\.github\.io/glasshouse(?![-\w])'), 'edocsil90.github.io/Debloat-TV'),
     (re.compile(r'raw\.githubusercontent\.com/rorygallagher2024/glasshouse/'), 'raw.githubusercontent.com/Edocsil90/Debloat-TV/'),
     # Links to Glasshouse's own issues, pull requests and discussions stay theirs.
     (re.compile(r'github\.com/rorygallagher2024/glasshouse(?![-\w]|/(?:issues|pull|discussions)/\d)'), 'github.com/Edocsil90/Debloat-TV'),

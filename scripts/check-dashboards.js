@@ -1105,6 +1105,102 @@ async function visitHomeWeather(browser, base, problems) {
   await page.close();
 }
 
+// The order beside the clock: the lines before the weather once chosen, and
+// the Alternative View's own order kept whatever is chosen.
+async function visitHomeTopOrder(browser, base, problems) {
+  const page = await browser.newPage();
+  page.on('pageerror', e => problems.push('Home top order: ' + e.message));
+  const fail = what => problems.push('Home top order: ' + what);
+  const layout = { rows: ['app'], order: { app: [] }, hidden: { app: [] }, channels: [], hintSeen: true, searchHintSeen: true,
+    topOrder: ['info', 'weather', 'board'] };
+  const weather = { condition: 'sunny', temp: 6, city: 'Conflans' };
+  const info = [{ icon: 'trash-can', label: 'Bin', value: 'Tuesday' }];
+  await page.route('**/api/home/**', route => {
+    const url = new URL(route.request().url());
+    const reply = body => route.fulfill({ json: body });
+    if (url.pathname.endsWith('/catalogue')) return reply({ ok: true, layout, layoutVersion: 1,
+      apps: [{ id: 'app', title: 'App' }], devices: [], channels: [], sources: { channels: 0 }, order: { app: ['app', 'lg-home'] } });
+    if (url.pathname.endsWith('/weather')) return reply(Object.assign({ ok: true }, weather));
+    if (url.pathname.endsWith('/guide')) return reply({ ok: true, guide: {} });
+    return reply({ ok: true, build: 'order', layoutVersion: 1, weather, info });
+  });
+  const lefts = () => page.evaluate(() => ({
+    weather: document.getElementById('weather').getBoundingClientRect().left,
+    info: document.getElementById('info').getBoundingClientRect().left }));
+  try {
+    await page.clock.install();
+    await page.goto(base + '/assets/home.html');
+    await page.waitForSelector('.tile');
+    await page.clock.fastForward(5000);
+    await page.waitForFunction(() => document.getElementById('info').className !== 'none' && document.getElementById('weather').className !== 'none');
+    const chosen = await lefts();
+    if (!(chosen.info < chosen.weather)) fail('the lines were not before the weather as chosen: ' + JSON.stringify(chosen));
+    layout.view = 'alternative';
+    await page.reload();
+    await page.waitForSelector('.tile');
+    await page.clock.fastForward(5000);
+    await page.waitForFunction(() => document.getElementById('weather').className !== 'none');
+    const alt = await page.evaluate(() => ({ inline: document.getElementById('weather').style.order,
+      shown: getComputedStyle(document.getElementById('weather')).order }));
+    if (alt.inline !== '' || alt.shown !== '4') fail('the Alternative View did not keep its own order: ' + JSON.stringify(alt));
+  } catch (e) {
+    fail(e.message);
+  }
+  await page.close();
+}
+
+// The Home tab's Order beside the clock: the saved order listed, a move saved
+// as the whole order, and the row left out in the Alternative View.
+async function visitHomeTopOrderSetting(browser, base, problems) {
+  const page = await browser.newPage();
+  page.on('pageerror', e => problems.push('Home top order setting: ' + e.message));
+  const fail = what => problems.push('Home top order setting: ' + what);
+  const layout = { rows: ['app'], order: { app: [] }, sort: { app: 'custom' }, hidden: { app: [] }, channels: [],
+    hintSeen: true, searchHintSeen: true, topOrder: ['weather', 'info', 'board'], view: 'standard' };
+  let haLines = { api: true, mqtt: false };
+  const saves = [];
+  await page.route('**/api/home**', async route => {
+    const url = new URL(route.request().url());
+    let body;
+    if (url.pathname === '/api/home') body = { ok: true, supported: { ok: true }, installed: true, enabled: true, active: true, writable: true, layout, haLines, history: true };
+    else if (url.pathname.endsWith('/catalogue')) body = { ok: true, apps: [], channels: [], devices: [], layout, order: { app: ['lg-home'] } };
+    else if (url.pathname.endsWith('/layout')) {
+      const patch = route.request().postDataJSON();
+      saves.push(patch);
+      if (patch.topOrder) layout.topOrder = patch.topOrder;
+      body = { ok: true, layout: JSON.parse(JSON.stringify(layout)) };
+    } else body = { ok: true };
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  const names = () => page.locator('#home-top-order .ss-li-name').allTextContents();
+  try {
+    await page.goto(base + '/?tab=home');
+    await page.locator('#home-subnav button[data-home-view="behavior"]').click();
+    await page.waitForFunction(() => { const r = document.getElementById('home-top-order-row'); return r && r.offsetParent && r.querySelector('.ss-li-name'); });
+    const before = await names();
+    if (before[0] !== 'Weather' || before.length !== 3) fail('listed as ' + JSON.stringify(before));
+    const saved = page.waitForResponse(r => new URL(r.url()).pathname === '/api/home/layout');
+    await page.locator('#home-top-order .ss-li-item').nth(1).getByRole('button', { name: 'Move up' }).click();
+    await saved;
+    if (JSON.stringify(saves[saves.length - 1]) !== JSON.stringify({ topOrder: ['info', 'weather', 'board'] })) fail('a move saved ' + JSON.stringify(saves));
+    await page.waitForFunction(() => document.querySelector('#home-top-order .ss-li-name').textContent !== 'Weather');
+    layout.view = 'alternative';
+    await page.reload();
+    await page.locator('#home-subnav button[data-home-view="behavior"]').click();
+    await page.waitForFunction(() => { const s = document.getElementById('home-weather-sel'); return s && s.offsetParent; });
+    if (await page.locator('#home-top-order-row').isVisible()) fail('offered in the Alternative View');
+    layout.view = 'standard';
+    haLines = { api: false, mqtt: false };
+    await page.reload();
+    await page.locator('#home-subnav button[data-home-view="behavior"]').click();
+    await page.waitForFunction(() => { const s = document.getElementById('home-weather-sel'); return s && s.offsetParent; });
+    if (await page.locator('#home-top-order-row').isVisible()) fail('offered without Home Assistant');
+  } catch (e) {
+    fail(e.message);
+  }
+  await page.close();
+}
+
 // The Home tab's Weather setting: the source, and a place found by name for
 // Open-Meteo. The search is answered here, so the check never reaches Open-Meteo.
 // The remote's battery after the date: a percentage, or a step remote's word,
@@ -4073,7 +4169,7 @@ async function visitTvNonOled(browser, base, problems) {
 }
 
 /*
- * Internet TV on Debloat-TV Home, its API answered here: the row with names
+ * IPTV on Debloat-TV Home, its API answered here: the row with names
  * tidied, a stream previewed after its dwell with the lease taken, the
  * preview grown into the player without opening the stream again, the
  * channel list and a channel change releasing the last stream before the
@@ -4082,7 +4178,7 @@ async function visitTvNonOled(browser, base, problems) {
  */
 async function visitHomeInternetTv(browser, base, problems) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  const fail = m => problems.push('Home Internet TV: ' + m);
+  const fail = m => problems.push('Home IPTV: ' + m);
   page.on('pageerror', e => fail(e.message));
   // What happened, in order: the page's releases and plays, and the stream requests answered here.
   const trace = [];
@@ -4150,6 +4246,13 @@ async function visitHomeInternetTv(browser, base, problems) {
     for (const code of list) for (const type of ['keydown', 'keyup']) document.dispatchEvent(new KeyboardEvent(type, { keyCode: code, bubbles: true }));
   }, codes);
   const key = code => keys([code]);
+  // Yellow lists the stream formats with the one playing in focus: the other one, then OK.
+  const otherFormat = async () => {
+    await key(405);
+    await page.waitForSelector('#player.list #clItems .cl.on');
+    const on = await page.locator('#clItems .cl.on').getAttribute('data-lp');
+    await keys([on === '0' ? 40 : 38, 13]);
+  };
   // Back closes the band if it is up, then the player: the band shows itself on each channel change.
   const leavePlayer = async () => {
     if (/band/.test(await page.locator('#player').getAttribute('class'))) await key(461);
@@ -4177,14 +4280,14 @@ async function visitHomeInternetTv(browser, base, problems) {
     if (streams.length !== 1) fail('the preview grown to the player opened the stream again');
     if (!await waitUntil(page, () => leases.some(l => l.full === true))) fail('the player did not say it is full screen');
     await page.waitForFunction(() => document.getElementById('bdFmt').textContent.includes('Yellow: play as MPEG-TS'));
-    await key(405);
+    await otherFormat();
     await page.waitForFunction(() => /x1\.ts/.test(document.getElementById('pvVideo').getAttribute('src')));
     await playing();
     if (!(await page.locator('#bdFmt').textContent()).includes('Yellow: play as HLS')) fail('Yellow did not switch the adopted preview to MPEG-TS');
 
     refuseOutput = true;
     const beforeRefused = streams.length;
-    await key(405);
+    await otherFormat();
     await page.waitForFunction(() => document.getElementById('pmsg').textContent.includes('That didn’t save'));
     if (streams.length !== beforeRefused) fail('a refused format save silently reopened the old stream');
     await key(13);
@@ -4194,7 +4297,7 @@ async function visitHomeInternetTv(browser, base, problems) {
 
     holdOutput = true;
     const pendingOutput = page.waitForRequest(r => new URL(r.url()).pathname === '/api/iptv/output');
-    await key(405);
+    await otherFormat();
     await pendingOutput;
     await leavePlayer();
     await page.waitForFunction(() => !!document.getElementById('pvVideo').getAttribute('src'));
@@ -4338,7 +4441,7 @@ async function visitHomeInternetTv(browser, base, problems) {
  * remote. Each edit is the POST the server would get.
  */
 async function visitIptvChannels(browser, base, problems) {
-  const fail = m => problems.push('Internet TV channels: ' + m);
+  const fail = m => problems.push('IPTV channels: ' + m);
   const posts = [];
   const channels = [
     { id: 'p1:x1', pl: 'p1', key: 'x1', sid: 's00000001', number: '101', name: 'Harbour News', group: 'UK | News' },
@@ -4455,7 +4558,7 @@ async function visitIptvChannels(browser, base, problems) {
         order: { iptv: ['p1:x2', 'p1:x1'] }, iptv: channels }
     } }));
     await page.goto(base + '/assets/dashboard.html?tab=home');
-    await page.locator('#rows .row').filter({ hasText: /^Internet TV/ }).first().click();
+    await page.locator('#rows .row').filter({ hasText: /^IPTV/ }).first().click();
     const peek = await page.locator('#hintPeek span').allTextContents();
     if (peek.join(',') !== 'World Today,Harbour News') fail('TV app: the row preview did not follow Last opened order: ' + peek.join(','));
     await page.keyboard.press('Enter');
@@ -4484,6 +4587,47 @@ async function visitIptvChannels(browser, base, problems) {
  * choice of LG's list or the input bar and the No Signal switch on Inputs; the remote's keys on
  * Remote, which is left out where a TV has none to set.
  */
+/*
+ * Use Home Assistant, switched off with nothing set up: saved at once, since
+ * Save & restart leaves Home Assistant's settings alone until an address or
+ * token is there, and a switch left for it came back On (#1934).
+ */
+async function visitHaUseSwitch(browser, base, problems) {
+  const page = await browser.newPage();
+  const fail = message => problems.push('Use Home Assistant: ' + message);
+  page.on('pageerror', error => fail(error.message));
+  const saves = [];
+  let enabled = true;
+  try {
+    await page.route('**/api/settings', async route => {
+      if (route.request().method() !== 'GET') return route.continue();
+      try {
+        const s = await (await route.fetch()).json();
+        s.writable = true;
+        s.homeAssistant = { enabled, url: '', tokenSet: false, tlsRejectUnauthorized: true, configured: false, status: null };
+        await route.fulfill({ json: s });
+      } catch (e) { /* closed */ }
+    });
+    await page.route('**/api/ha/save', async route => {
+      const body = route.request().postDataJSON();
+      saves.push(body);
+      if (typeof body.enabled === 'boolean') enabled = body.enabled;
+      await route.fulfill({ json: { ok: true, enabled, url: '', tokenSet: false, tlsRejectUnauthorized: true, configured: false, status: null } });
+    });
+    await page.goto(base + '/?tab=mqtt');
+    await page.locator('#cfg-ha-enabled.good').waitFor();
+    await page.locator('#cfg-ha-enabled').click();
+    await page.locator('#cfg-ha-enabled:not(.good):enabled').waitFor();
+    if (saves.length !== 1 || saves[0].enabled !== false) fail('switching it off with nothing set up was not saved: ' + JSON.stringify(saves));
+    await page.reload();
+    await page.locator('#cfg-ha-enabled:not(.good):enabled').waitFor();
+  } catch (e) {
+    fail(e.message);
+  } finally {
+    await page.close();
+  }
+}
+
 async function visitInputsAndRemote(browser, base, problems) {
   const page = await browser.newPage();
   const fail = message => problems.push('Inputs and Remote: ' + message);
@@ -4571,12 +4715,14 @@ async function visitInputsAndRemote(browser, base, problems) {
     await page.locator('#inputs-bar-transparent').click();
     await page.locator('#inputs-bar-transparent.good').waitFor();
     if (JSON.stringify(writes[writes.length - 1]) !== JSON.stringify({ inputBarTransparent: true })) fail('the Transparent tiles switch did not save inputBarTransparent');
-    await page.locator('#inputs-nosignal-lg.on').waitFor();
-    await page.locator('#inputs-nosignal-plain').click();
-    await page.locator('#inputs-nosignal-plain.on').waitFor();
+    await page.locator('#ns-list [data-ns="lg"].on').waitFor();
+    if (await page.locator('#ns-list .ss-card img.ss-preview').count() < 3) fail('the No Signal cards have no pictures');
+    if (await page.locator('#ns-hero-title').textContent() !== 'LG\u2019s screen') fail('the No Signal stage does not show the screen in use');
+    await page.locator('#ns-list [data-ns="plain"]').click();
+    await page.locator('#ns-list [data-ns="plain"].on').waitFor();
     if (writes[writes.length - 1].action !== 'plainNoSignal' || writes[writes.length - 1].value !== 'plain') fail('the No Signal card did not send plain');
-    await page.locator('#inputs-nosignal-icon').click();
-    await page.locator('#inputs-nosignal-icon.on').waitFor();
+    await page.locator('#ns-list [data-ns="icon"]').click();
+    await page.locator('#ns-list [data-ns="icon"].on').waitFor();
     if (writes[writes.length - 1].action !== 'plainNoSignal' || writes[writes.length - 1].value !== 'icon') fail('the No Signal icon card did not send icon');
     await page.locator('#tab-btn-remote').click();
     if (await page.evaluate(() => activeTab) !== 'remote') fail('the Remote tab button did not open Remote');
@@ -4592,13 +4738,89 @@ async function visitInputsAndRemote(browser, base, problems) {
     // A TV with no keys to set: no Remote tab, no input bar on Inputs, and no Your inputs while LG Home is active.
     hasKeys = false;
     await page.goto(base + '/?tab=inputs');
-    await page.locator('#inputs-nosignal-icon.on').waitFor();
+    await page.locator('#ns-list [data-ns="icon"].on').waitFor();
     await page.locator('#tab-btn-remote').waitFor({ state: 'hidden' });
     if (await page.locator('#inputs-grp-bar').isVisible()) fail('the input bar is offered with no keys to open it');
     if (await page.locator('#inputs-grp-list').isVisible()) fail('Your inputs is shown with neither the input bar nor a Debloat-TV launcher active');
   } catch (e) {
     fail(e.message);
   } finally {
+    await page.close();
+  }
+}
+
+/*
+ * The keyboard's F-keys: a folded section at the end of Remote keys, open when
+ * one is set and shut when none is, counting its own changes while Remote keys
+ * counts the remote's, and left out where the server offers no F-keys.
+ */
+async function visitKeyboardKeys(browser, base, problems) {
+  const page = await browser.newPage();
+  const fail = message => problems.push('Keyboard keys: ' + message);
+  page.on('pageerror', error => fail(error.message));
+  let fKeys = true;
+  let kbdChanged = true;
+  let remoteChanged = false;
+  const keysNow = () => {
+    const out = [];
+    if (fKeys) {
+      for (let i = 1; i <= 12; i++) {
+        const changed = i === 1 && kbdChanged;
+        out.push({ key: 'kbdF' + i, title: 'F' + i, action: changed ? 'open' : 'lg',
+          id: changed ? 'netflix' : '', opens: changed ? 'Netflix' : '' });
+      }
+    }
+    out.push({ key: 'netflix', title: 'Netflix', action: remoteChanged ? 'open' : 'lg',
+      id: remoteChanged ? 'youtube.leanback.v4' : '', opens: remoteChanged ? 'YouTube' : '' });
+    return out;
+  };
+  const answer = () => ({ ok: true, supported: true, writable: true, keys: keysNow(),
+    choices: [{ id: 'netflix', kind: 'app', title: 'Netflix' }, { id: 'youtube.leanback.v4', kind: 'app', title: 'YouTube' }] });
+  const text = sel => page.locator(sel).first().textContent().then(t => (t || '').trim());
+  const sectionOpen = () => page.locator('#apps-rk-fkeys').evaluate(el => el.open);
+  const load = async () => {
+    await page.goto(base + '/?tab=remote');
+    await page.locator('#apps-rk-list .rk-key').first().waitFor({ state: 'attached' });
+  };
+  try {
+    await page.route('**/api/remote/available', route => route.fulfill({ json: { ok: true, available: true } }));
+    await page.route('**/api/apps', async route => {
+      // The page may close with this still on its way.
+      try {
+        const apps = await (await route.fetch()).json();
+        apps.writable = true;
+        apps.quickAccess = null;
+        apps.remoteKeys = answer();
+        await route.fulfill({ json: apps });
+      } catch (e) { /* closed */ }
+    });
+    await page.route('**/api/remotekeys', route => route.fulfill({ json: answer() }));
+
+    // An F-key set: the section is open, holds the twelve keys and is not counted in Remote keys.
+    await load();
+    if (await page.locator('#tab-btn-keyboard').count()) fail('a Keyboard tab is still offered');
+    if (await page.locator('#apps-rk-fkeys .rk-key').count() !== 12) fail('the section does not hold twelve keys');
+    if (await page.locator('#apps-rk-fkeys .rk-key[data-key="netflix"]').count()) fail('the section holds a remote key');
+    if (!await sectionOpen()) fail('the section is shut while an F-key is set');
+    if (await text('#apps-rk-fkeys summary') !== 'Keyboard keys (F1 to F12)') fail('the section summary has extra status text');
+    if (await text('#apps-rk-summary') !== 'Default') fail('Remote keys counts a keyboard key');
+
+    // A remote key set and no F-key: the section is shut, and each counts its own.
+    kbdChanged = false;
+    remoteChanged = true;
+    await load();
+    if (await sectionOpen()) fail('the section is open while no F-key is set');
+    if (await text('#apps-rk-fkeys summary') !== 'Keyboard keys (F1 to F12)') fail('the section summary has extra status text');
+    if (await text('#apps-rk-summary') !== '1 changed') fail('Remote keys does not count the changed remote key');
+
+    // Where the server offers no F-keys there is no section.
+    fKeys = false;
+    await load();
+    if (await page.locator('#apps-rk-fkeys').count()) fail('the section is shown where the server offers no F-keys');
+  } catch (e) {
+    fail(e.message);
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' });
     await page.close();
   }
 }
@@ -5471,12 +5693,47 @@ async function visitRemoteView(browser, base, problems) {
   }
 }
 
+/*
+ * The Android app's menu button, along the foot of the screen, stays in reach
+ * while the remote's modal covers the page. The menu opened from it closes the
+ * remote, which would otherwise cover the menu, and keeps the focus.
+ */
+async function visitRemoteThenMenu(browser, base, problems) {
+  const fail = what => problems.push('Remote then menu: ' + what);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 Glasshouse-Android/0.7.0' });
+  const page = await context.newPage();
+  page.on('pageerror', e => fail(e.message));
+  try {
+    await page.addInitScript(() => { window.GlasshouseApp = { navState() {}, remoteState() {} }; });
+    await page.goto(base + '/?tab=metrics');
+    await page.waitForFunction(() => !document.getElementById('tab-metrics').hidden);
+    await page.evaluate(() => openRemote());
+    await page.waitForFunction(() => document.getElementById('remote-modal').classList.contains('shown'));
+    // As the app's button does.
+    await page.evaluate(() => openNav());
+    await page.waitForFunction(() => document.getElementById('remote-modal').hidden, null, { timeout: 3000 })
+      .catch(() => fail('the remote stayed open'));
+    const s = await page.evaluate(() => {
+      const nav = document.getElementById('sidenav'), r = nav.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { open: nav.classList.contains('open'), onTop: !!top && nav.contains(top),
+               focus: nav.contains(document.activeElement), remote: !!(history.state && history.state.remote) };
+    });
+    if (!s.open) fail('the menu did not open');
+    if (!s.onTop) fail('the menu is covered');
+    if (!s.focus) fail('the focus left the menu');
+    if (s.remote) fail('the remote\'s step was left in the history');
+  } finally {
+    await context.close();
+  }
+}
+
 function groups(web, tv) {
   return [
-    { job: 'tabs', tabs: web.map(t => ({ path: '/?tab=' + t, label: 'web ' + t })), visits: [visitHomeAnimations, visitHuesyncSettings, visitInputsAndRemote, visitBrightnessKeySettings, visitRemoteFolding, visitAdblockCards, visitSaverEntitySlots, visitRemoteView, visitRemoteMotion] },
+    { job: 'tabs', tabs: web.map(t => ({ path: '/?tab=' + t, label: 'web ' + t })), visits: [visitHomeAnimations, visitHuesyncSettings, visitHaUseSwitch, visitInputsAndRemote, visitKeyboardKeys, visitBrightnessKeySettings, visitRemoteFolding, visitAdblockCards, visitSaverEntitySlots, visitRemoteView, visitRemoteMotion, visitRemoteThenMenu] },
     { job: 'tabs', tabs: tv.map(t => ({ path: '/assets/dashboard.html?tab=' + t, label: 'TV ' + t })),
       visits: [visitTvDashboard, visitTvAudio, visitTvPictureWrites, visitPictureUnavailable, visitTvNonOled, visitTvHuesync] },
-    { job: 'home', tabs: [], visits: [visitHomePicture, visitHomePreview, visitHomePreviewOptions, visitHomePreviewWebos4, visitHomePreviewSize, visitHomePreviewSizeDetails, visitInputBarBehindHome, visitInputBarSwitchOnOk, visitHomeBarPrewarm, visitHomeBarIconsReady, visitHomeBarTiles, visitHomeBarHaTile, visitHomeBarBesideHome, visitHomeBarScroll, visitHaBar, visitHomeHaRow, visitHomeUpDown, visitHomeFolderKeys, visitHomePointerOff, visitHomeOrder, visitHomeAvailability, visitHomeSearch, visitHomeWeather, visitHomeWeatherSetting, visitHomeRemoteBattery, visitHomeRemoteBatterySetting] },
+    { job: 'home', tabs: [], visits: [visitHomePicture, visitHomePreview, visitHomePreviewOptions, visitHomePreviewWebos4, visitHomePreviewSize, visitHomePreviewSizeDetails, visitInputBarBehindHome, visitInputBarSwitchOnOk, visitHomeBarPrewarm, visitHomeBarIconsReady, visitHomeBarTiles, visitHomeBarHaTile, visitHomeBarBesideHome, visitHomeBarScroll, visitHaBar, visitHomeHaRow, visitHomeUpDown, visitHomeFolderKeys, visitHomePointerOff, visitHomeOrder, visitHomeAvailability, visitHomeSearch, visitHomeWeather, visitHomeTopOrder, visitHomeTopOrderSetting, visitHomeWeatherSetting, visitHomeRemoteBattery, visitHomeRemoteBatterySetting] },
     { job: 'home', tabs: [], visits: [visitHomeArrangement, visitHomeVisibility, visitHomeColours, visitHomeInputsEditor, visitHomeEditor,
       visitHomeRecentsHidden, visitHomeSaverWake, visitHomeUploads, visitHomeShuffle, visitHomeLauncher, visitHomeReadiness, visitAudioOverride, visitHomeRecents, visitHomeGuide,
       visitHomeFadeAndInputs, visitHomeReturnOnce] },

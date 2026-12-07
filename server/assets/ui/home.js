@@ -22,7 +22,8 @@ const HOME_ROWS = {
   dev: () => t('home.row.inputs', 'Inputs'),
   ch: () => t('home.row.channels', 'Channels'),
   rec: () => t('home.row.recommended', 'Recommended'),
-  iptv: () => t('home.row.iptv', 'Internet TV'),
+  iptv: () => t('home.row.iptv', 'IPTV'),
+  sport: () => t('home.row.sport', 'Sport now'),
   ha: () => t('home.row.ha', 'Home Assistant')
 };
 
@@ -100,6 +101,146 @@ function homeLauncherChosen() {
 }
 
 let homeSubView = 'rows';
+let homePresetUndo = null;
+
+function homePresetMeta() {
+  return {
+    classic: {
+      name: t('home.preset.classic', 'Classic'),
+      desc: t('home.preset.classicDesc', 'Debloat-TV Home as it comes')
+    },
+    dock: {
+      name: t('home.preset.dock', 'Bottom Dock'),
+      desc: t('home.preset.dockDesc', 'Centred clock and app dock along the bottom')
+    },
+    cards: {
+      name: t('home.preset.cards', 'App Cards'),
+      desc: t('home.preset.cardsDesc', 'Wide app cards with focus glow')
+    },
+    full: {
+      name: t('home.preset.full', 'Full Dashboard'),
+      desc: t('home.preset.fullDesc', 'Live preview and picture details')
+    }
+  };
+}
+
+function homePresetMatches(preset, lay) {
+  if (!preset || !preset.settings || !lay) return false;
+  const s = preset.settings;
+  for (const k of Object.keys(s)) {
+    if (k === 'clockPosition') {
+      // The standard view's own clock place is the left, so auto and left look the same there.
+      const own = pos => (pos || 'auto') === 'auto' && lay.view !== 'alternative' ? 'left' : (pos || 'auto');
+      if (own(lay[k]) !== own(s[k])) return false;
+    } else if (k === 'iconShape') {
+      if ((lay[k] || 'auto') !== s[k]) return false;
+    } else if (lay[k] !== s[k]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function renderHomePresetPreview(preset, st) {
+  const s = preset.settings || {};
+  const clock = st && st.clockHour12 ? '9:40' : '21:40';
+  const presets = (st && st.colourPresets) || [];
+  const c = (homeLayout && homeLayout.colours) || homeOwnLook(presets) || { text: '#ece7df', accent: '#e9ad55' };
+  const hl = (homeLayout && homeLayout.tileHighlight) || homeHighlightDefault();
+  const alt = s.view === 'alternative';
+  const bottom = s.rowsBottom === true;
+  const centred = s.centerRows === true;
+  const cards = s.appCards === true;
+  const pulse = s.focusPulse === true;
+  const brightWall = typeof s.darkening === 'number' && s.darkening <= 55;
+  const clockAt = ['left', 'center', 'right'].includes(s.clockPosition) ? ` clock-${s.clockPosition}` : '';
+  const shape = !cards && ['square', 'squircle', 'circle', 'leaf', 'arch', 'drop'].includes(s.iconShape) ? ` shape-${s.iconShape}` : '';
+  const apps = homePreviewTiles(4);
+  const tiles = [0, 1, 2, 3].map(i => {
+    const app = apps[i];
+    const cls = `hm-gh-tile${i === 0 ? ' focus' : ''}`;
+    if (cards) {
+      return app && app.card
+        ? `<span class="${cls}"><img src="${esc(api(app.card))}" alt=""></span>`
+        : app && app.icon
+          ? `<span class="${cls}"><img src="${esc(api(app.icon))}" alt=""></span>`
+          : `<span class="${cls}"><i class="hm-gh-glyph"></i></span>`;
+    }
+    return app && app.icon
+      ? `<span class="${cls}"><img src="${esc(api(app.icon))}" alt=""></span>`
+      : `<span class="${cls}"><i class="hm-gh-glyph"></i></span>`;
+  }).join('');
+  const inputs = [0, 1, 2].map(() => `<span class="hm-gh-tile inp"><i></i></span>`).join('');
+  return `<span class="hm-s hm-s-gh${alt ? ' alt' : ''}${bottom ? ' bottom' : ''}${centred ? ' centred' : ''}${cards ? ' cards' : ''}${pulse ? ' pulse' : ''}${brightWall ? ' wall-bright' : ''}${clockAt}${shape}" style="--look-text:${c.text};--look-accent:${c.accent};--look-highlight:${hl}">
+    <span class="hm-gh-head">
+      ${s.showClock !== false ? `<span class="hm-gh-clock">${clock}</span>` : '<span></span>'}
+      ${s.livePreview ? `<span class="hm-gh-pip"><i></i></span>` : ''}
+    </span>
+    <span class="hm-gh-rows">
+      <span class="hm-gh-lbl">${esc(t('home.row.apps', 'Apps'))}</span>
+      <span class="hm-gh-row">${tiles}</span>
+      <span class="hm-gh-lbl">${esc(t('home.row.inputs', 'Inputs'))}</span><span class="hm-gh-row">${inputs}</span>
+    </span>
+  </span>`;
+}
+
+function renderHomePresets(st, glasshouseOn) {
+  const box = q('home-presets');
+  const grid = q('home-preset-grid');
+  const undo = q('home-preset-undo');
+  if (!box || !grid) return;
+  const presets = (st && st.layoutPresets) || [];
+  box.hidden = !glasshouseOn || !presets.length;
+  if (box.hidden) return;
+  const meta = homePresetMeta();
+  const can = homeWritable() && !homeSaving;
+  const activeLabel = t('home.presets.active', 'Active');
+  grid.innerHTML = presets.map(p => {
+    const m = meta[p.id] || { name: p.id, desc: '' };
+    const on = homePresetMatches(p, homeLayout);
+    return `<button type="button" class="hm-card${on ? ' on' : ''}" onclick="homeApplyPreset('${esc(p.id)}')" ${can ? '' : 'disabled'} aria-pressed="${on}">
+      <span class="hm-screen">
+        ${renderHomePresetPreview(p, st)}
+        <span class="hm-badge"${on ? '' : ' hidden'}>${on ? esc(activeLabel) : ''}</span>
+      </span>
+      <span class="hm-meta">
+        <span class="hm-name">${esc(m.name)}</span>
+        <span class="hm-sub">${esc(m.desc)}</span>
+      </span>
+    </button>`;
+  }).join('');
+  if (undo) {
+    undo.hidden = !homePresetUndo;
+    undo.disabled = !can;
+  }
+}
+
+async function homeApplyPreset(id) {
+  if (!homeWritable()) return;
+  homeSaving = true;
+  try {
+    homeLoadRevision++;
+    renderHome();
+    try {
+      const r = await homePost('/api/home/layout', { preset: id });
+      // Undo goes back one step: to the layout just before this preset.
+      if (r.previous) homePresetUndo = r.previous;
+      homeLayout = r.layout;
+      homeStatus.layout = r.layout;
+    } catch (e) { showErr(e.message); }
+    await loadHome(true);
+  } finally {
+    homeSaving = false;
+  }
+  renderHome();
+}
+
+async function homeUndoPreset() {
+  if (!homePresetUndo || !homeWritable()) return;
+  const prev = homePresetUndo;
+  homePresetUndo = null;
+  await homeSaveLayout(prev);
+}
 
 function setHomeSubView(view) {
   homeSubView = view || 'rows';
@@ -144,6 +285,7 @@ function renderHomeCustom(autoVal) {
   if (layout && (!lg || inPlace)) layout.hidden = true;
   const more = q('home-more');
   if (box) box.hidden = !(glasshouseOn || (more && !more.hidden) || autoVal !== undefined || (layout && !layout.hidden) || (tiles && !tiles.hidden));
+  renderHomePresets(st, glasshouseOn);
   syncHomeSubView();
 }
 
@@ -178,6 +320,9 @@ function renderLauncherPreview(kind, st) {
     const alt = !!(homeLayout && homeLayout.view === 'alternative');
     const hl = (homeLayout && homeLayout.tileHighlight) || homeHighlightDefault();
     const bottom = !!(homeLayout && homeLayout.rowsBottom);
+    const centred = !!(homeLayout && homeLayout.centerRows);
+    const clockAt = ['left', 'center', 'right'].includes(homeLayout && homeLayout.clockPosition) ? ` clock-${homeLayout.clockPosition}` : '';
+    const shape = ['square', 'squircle', 'circle', 'leaf', 'arch', 'drop'].includes(homeLayout && homeLayout.iconShape) ? ` shape-${homeLayout.iconShape}` : '';
     const preview = !!(homeLayout && homeLayout.livePreview);
     const showClock = !homeLayout || homeLayout.showClock !== false;
     const apps = homePreviewTiles(4);
@@ -189,7 +334,7 @@ function renderLauncherPreview(kind, st) {
         : `<span class="${cls}"><i class="hm-gh-glyph"></i></span>`;
     }).join('');
     const inputs = [0, 1, 2].map(() => `<span class="hm-gh-tile inp"><i></i></span>`).join('');
-    return `<span class="hm-s hm-s-gh${alt ? ' alt' : ''}${bottom ? ' bottom' : ''}" style="--look-text:${c.text};--look-accent:${c.accent};--look-highlight:${hl}">
+    return `<span class="hm-s hm-s-gh${alt ? ' alt' : ''}${bottom ? ' bottom' : ''}${centred ? ' centred' : ''}${clockAt}${shape}" style="--look-text:${c.text};--look-accent:${c.accent};--look-highlight:${hl}">
       <span class="hm-gh-head">
         ${showClock ? `<span class="hm-gh-clock">${clock}</span>` : '<span></span>'}
         ${preview ? `<span class="hm-gh-pip"><i></i></span>` : ''}
@@ -350,6 +495,20 @@ function renderHome() {
     batterySel.value = (st.layout && st.layout.remoteBattery) || 'low';
     batterySel.disabled = !homeWritable();
   }
+  const clockRow = q('home-clock-position-row');
+  if (clockRow) clockRow.hidden = !st.supported.ok;
+  const shapeRow = q('home-icon-shape-row');
+  if (shapeRow) shapeRow.hidden = !st.supported.ok;
+  const shapeSel = q('home-icon-shape-sel');
+  if (shapeSel) {
+    shapeSel.value = (st.layout && st.layout.iconShape) || 'auto';
+    shapeSel.disabled = !homeWritable();
+  }
+  const clockSel = q('home-clock-position-sel');
+  if (clockSel) {
+    clockSel.value = (st.layout && st.layout.clockPosition) || 'auto';
+    clockSel.disabled = !homeWritable();
+  }
   const sizeSel = q('home-preview-size-sel');
   if (sizeSel) {
     sizeSel.value = (st.layout && st.layout.previewSize) || 'small';
@@ -398,6 +557,7 @@ function renderHome() {
   renderHomeWeather(st);
   renderHomeInfo(st);
   renderHomeBoard(st);
+  renderHomeTopOrder(st);
   renderHomeNews(st);
   const countAlt = q('home-show-count-alt');
   if (countAlt) countAlt.hidden = !altView;
@@ -418,17 +578,17 @@ function renderHome() {
       ? t('home.searchBlockedList', 'Unavailable: the ad blocker\u2019s hosts list blocks {host}, which LG\u2019s search needs, so the search mark is hidden on Debloat-TV Home. Take {host} out of the list to use it. This switch keeps its setting.', { host: searchBlocked.host })
       : t('home.searchBlockedLevel', 'Unavailable: the ad blocker\u2019s Everything setting blocks {host}, which LG\u2019s search needs, so the search mark is hidden on Debloat-TV Home. Set the ad blocker to Ads & telemetry or off to use it. This switch keeps its setting.', { host: searchBlocked.host });
   }
-  // On unless switched off, and for webOS 11 only.
+  // For webOS 11 only.
   const wakeRow = q('home-reopen-wake-row');
   if (wakeRow) wakeRow.hidden = !st.supported.ok || !(parseInt(st.supported.webos, 10) >= 11);
-  const wakeBtn = q('home-reopen-wake');
-  if (wakeBtn) {
-    const on = !st.layout || st.layout.reopenAfterWake !== false;
-    updateToggle(wakeBtn, { cls: on ? 'good' : 'idle', label: on ? t('common.on', 'On') : t('common.off', 'Off') });
-    wakeBtn.disabled = !homeWritable();
+  const wakeSel = q('home-reopen-wake');
+  if (wakeSel) {
+    const choice = st.layout && st.layout.remoteWakeFix;
+    wakeSel.value = choice === 'reopen' || choice === 'focus' ? choice : 'off';
+    wakeSel.disabled = !homeWritable();
   }
   // Fading, as Picture details.
-  [['home-fade', 'fade'], ['home-rows-bottom', 'rowsBottom']].forEach(([id, field]) => {
+  [['home-fade', 'fade'], ['home-rows-bottom', 'rowsBottom'], ['home-center-rows', 'centerRows']].forEach(([id, field]) => {
     const row = q(id + '-row');
     if (row) row.hidden = !st.supported.ok;
     const btn = q(id);
@@ -689,10 +849,10 @@ function renderHomeRows() {
           <button type="button" class="pill idle" ${usable && vi > 0 ? '' : 'disabled'} onclick="event.preventDefault(); homeMoveRow(${ri}, -1)">${esc(t('home.rowUp', 'Row up'))}</button>
           <button type="button" class="pill idle" ${usable && vi < visibleRows.length - 1 ? '' : 'disabled'} onclick="event.preventDefault(); homeMoveRow(${ri}, 1)">${esc(t('home.rowDown', 'Row down'))}</button>
         </span>`;
-    // The Home Assistant row shares habar.json; entity management lives on the HA & MQTT tab.
+    // The Home Assistant row shares habar.json; entity management lives on the Home Assistant tab.
     if (kind === 'ha') {
       const haDesc = t('home.haRowDesc', 'Controls {n} entities from the Home Assistant bar.', { n: (homeStatus && homeStatus.haBarCount) || 0 });
-      return `<div class="home-row" data-kind="ha"><div class="home-row-head"><span class="prot-title">${esc(HOME_ROWS.ha())}</span>${rowMove}</div><div class="sub" style="padding:2px 0 6px">${esc(haDesc)} <a href="?tab=mqtt" onclick="event.preventDefault(); showTab('mqtt');">${esc(t('home.haRowEdit', 'Edit on HA & MQTT'))}</a></div></div>`;
+      return `<div class="home-row" data-kind="ha"><div class="home-row-head"><span class="prot-title">${esc(HOME_ROWS.ha())}</span>${rowMove}</div><div class="sub" style="padding:2px 0 6px">${esc(haDesc)} <a href="?tab=mqtt" onclick="event.preventDefault(); showTab('mqtt');">${esc(t('home.haRowEditTab', 'Edit on the Home Assistant tab'))}</a></div></div>`;
     }
     // The apps' cards come and go with their lists, so the row has its switch rather than tiles.
     if (kind === 'rec') {
@@ -701,13 +861,17 @@ function renderHomeRows() {
       <div class="prot-table">${homeRecRow(usable)}</div>
     </details>`;
     }
+    // The Sport row fills itself from the names of IPTV's event channels.
+    if (kind === 'sport') {
+      return `<div class="home-row" data-kind="sport"><div class="home-row-head"><span class="prot-title">${esc(HOME_ROWS.sport())}</span>${rowMove}</div><div class="sub" style="padding:2px 0 6px">${esc(t('home.sportRowDesc', 'Today\u2019s events on the IPTV channels that are named after one, as sport channels often are: those on now first, then those to come. Shown only while there are any.'))}</div></div>`;
+    }
     // Inputs are configured on the Inputs tab; only row order and visibility stay here.
     if (kind === 'dev') {
       return `<div class="home-row" data-kind="dev"><div class="home-row-head"><span class="prot-title">${esc(HOME_ROWS.dev())}</span>${rowMove}</div></div>`;
     }
     const order = homeCat.order[kind] || [];
     // A Last opened row is in the order the server sends; moving a tile means choosing Your order first.
-    const recent = homeSort(kind) === 'recent';
+    const recent = homeSort(kind) !== 'custom';
     const movable = usable && !recent;
     const tiles = order.map((id, i) => {
       const it = homeItem(kind, id);
@@ -744,7 +908,7 @@ function renderHomeRows() {
     return `<details class="home-row" data-kind="${kind}"${open.includes(kind) ? ' open' : ''}>
       <summary><span class="prot-title">${esc(HOME_ROWS[kind]())}</span>
         ${rowMove}</summary>
-      <div class="prot-table">${homeSortRow(kind, usable)}${barLabelsRow}${tiles || `<div class="sub">${esc(kind === 'ch' ? t('home.ch.empty', 'No channels yet. Add them below.') : kind === 'iptv' ? t('home.tv.rowEmpty', 'No channels yet. Add them in Internet TV below, or from the row on the TV.') : t('home.rowEmpty', 'Nothing to show in this row yet.'))}</div>`}</div>
+      <div class="prot-table">${homeSortRow(kind, usable)}${barLabelsRow}${tiles || `<div class="sub">${esc(kind === 'ch' ? t('home.ch.empty', 'No channels yet. Add them below.') : kind === 'iptv' ? t('home.tv.rowEmpty', 'No channels yet. Add them in IPTV below, or from the row on the TV.') : t('home.rowEmpty', 'Nothing to show in this row yet.'))}</div>`}</div>
       ${kind === 'ch' ? homeChannelPicker() : ''}
     </details>`;
   }).join('');
@@ -782,18 +946,28 @@ async function homeToggleHaBarTile() {
   if (typeof loadHaBar === 'function' && typeof haBarConfigured !== 'undefined' && haBarConfigured) loadHaBar();
 }
 
-function homeSort(kind) { return homeLayout.sort && homeLayout.sort[kind] === 'recent' ? 'recent' : 'custom'; }
+// Last watched, then random ('shuffle') is the Channels row's alone.
+function homeSort(kind) {
+  const sort = homeLayout.sort && homeLayout.sort[kind];
+  return sort === 'recent' || (sort === 'shuffle' && kind === 'ch') ? sort : 'custom';
+}
 
 function homeSortRow(kind, usable) {
   const sort = homeSort(kind);
+  const desc = sort === 'shuffle'
+    ? t('home.sortShuffleDesc', 'The channels watched last come first, and the rest follow in a random order that changes once a day. With no channel added, the row takes them from all channels but radio.')
+    : sort === 'recent'
+      ? t('home.sortRecentDesc', 'The tile opened last comes first, whether it was opened from Debloat-TV Home or not. Tiles not yet opened follow in this row’s own order.')
+      : t('home.sortCustomDesc', 'As arranged here, or by holding OK on Debloat-TV Home.');
+  const shuffle = kind === 'ch'
+    ? `<option value="shuffle"${sort === 'shuffle' ? ' selected' : ''}>${esc(t('home.sortShuffle', 'Last watched, then random'))}</option>` : '';
   return `<div class="prot-row">
     <div class="prot-main"><div class="prot-title"><label for="home-sort-${kind}">${esc(t('home.sort', 'Order'))}</label></div>
-      <div class="prot-desc">${esc(sort === 'recent'
-        ? t('home.sortRecentDesc', 'The tile opened last comes first, whether it was opened from Debloat-TV Home or not. Tiles not yet opened follow in this row’s own order.')
-        : t('home.sortCustomDesc', 'As arranged here, or by holding OK on Debloat-TV Home.'))}</div></div>
+      <div class="prot-desc">${esc(desc)}</div></div>
     <div class="prot-status"><select id="home-sort-${kind}" class="pill-sel" ${usable ? '' : 'disabled'} onchange="homeSetSort('${kind}', this.value)">
       <option value="custom"${sort === 'custom' ? ' selected' : ''}>${esc(t('home.sortCustom', 'Your order'))}</option>
       <option value="recent"${sort === 'recent' ? ' selected' : ''}>${esc(t('home.sortRecent', 'Last opened'))}</option>
+      ${shuffle}
     </select></div></div>`;
 }
 
@@ -1340,7 +1514,7 @@ function renderHomeInfo(st) {
   const sel = q('home-info-sel');
   if (!sel) return;
   // Each source only where it can work: entities with the Home Assistant API
-  // set up on the HA & MQTT tab, sent lines with MQTT. With neither, no row.
+  // set up on the Home Assistant tab, sent lines with MQTT. With neither, no row.
   const can = st.haLines || { api: false, mqtt: false };
   const row = q('home-info-row');
   if (row) row.hidden = !st.supported.ok || !(can.api || can.mqtt);
@@ -1518,6 +1692,52 @@ function renderHomeBoard(st) {
   const place = q('home-board-place');
   place.value = st.layout && st.layout.boardStrip ? 'strip' : 'beside';
   place.disabled = !homeWritable();
+}
+
+/*
+ * The order of the weather, the values at a glance and the board beside the
+ * clock on Debloat-TV Home. Not offered in the Alternative View, which lays
+ * them out its own way.
+ */
+const HOME_TOP_ITEMS = ['weather', 'info', 'board'];
+
+function homeTopOrderName(id) {
+  if (id === 'weather') return t('home.weather', 'Weather');
+  if (id === 'info') return t('home.info', 'Home Assistant: values at a glance');
+  return t('home.board', 'Home Assistant: board');
+}
+
+function renderHomeTopOrder(st) {
+  const row = q('home-top-order-row');
+  if (!row) return;
+  const lay = st.layout || {};
+  const can = st.haLines || { api: false, mqtt: false };
+  row.hidden = !st.supported.ok || lay.view === 'alternative' || !(can.api || can.mqtt);
+  if (row.hidden) return;
+  const order = Array.isArray(lay.topOrder) && lay.topOrder.length ? lay.topOrder : HOME_TOP_ITEMS;
+  const locked = !homeWritable();
+  const up = esc(t('ss.entityList.moveUp', 'Move up')), down = esc(t('ss.entityList.moveDown', 'Move down'));
+  q('home-top-order').innerHTML = '<div class="ss-li-scroll">' + order.map((id, i) => `
+    <div class="ss-li-item">
+      <div class="ss-li-top">
+        <span class="ss-li-num num">${i + 1}</span>
+        <div class="ss-li-info"><div class="ss-li-name">${esc(homeTopOrderName(id))}</div></div>
+        <div class="ss-li-acts">
+          <button type="button" title="${up}" aria-label="${up}" ${(locked || i === 0) ? 'disabled' : ''} onclick="homeTopOrderMove(${i}, -1)">&#8593;</button>
+          <button type="button" title="${down}" aria-label="${down}" ${(locked || i === order.length - 1) ? 'disabled' : ''} onclick="homeTopOrderMove(${i}, 1)">&#8595;</button>
+        </div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function homeTopOrderMove(i, d) {
+  if (!homeWritable() || !homeStatus) return;
+  const lay = homeStatus.layout || {};
+  const order = (Array.isArray(lay.topOrder) && lay.topOrder.length ? lay.topOrder : HOME_TOP_ITEMS).slice();
+  const j = i + d;
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  homeSaveLayout({ topOrder: order });
 }
 
 /*
@@ -2170,12 +2390,24 @@ async function homeVideoSave() {
   }
 }
 
-function homeReopenWake() {
-  homeSaveLayout({ reopenAfterWake: homeLayout.reopenAfterWake === false });
+function homeReopenWake(value) {
+  homeSaveLayout({ remoteWakeFix: value });
 }
 
 function homeRowsBottom() {
   homeSaveLayout({ rowsBottom: homeLayout.rowsBottom !== true });
+}
+
+function homeCenterRows() {
+  homeSaveLayout({ centerRows: homeLayout.centerRows !== true });
+}
+
+function homeClockPosition(value) {
+  homeSaveLayout({ clockPosition: value });
+}
+
+function homeIconShape(value) {
+  homeSaveLayout({ iconShape: value });
 }
 
 function homeFade() {

@@ -46,7 +46,14 @@ it before exposing it more widely.
   `/api/` request must carry `?k=something-long` or an
   `Authorization: Bearer something-long` header. Open the dashboard once with
   the token in the URL; the browser remembers it and the page takes it out of
-  the address bar, so it stays out of history and shared links. This gates the HTTP API only: **MQTT and the Home
+  the address bar, so it stays out of history and shared links. The server
+  also sets an `HttpOnly` cookie on that first visit, so a bookmark or an
+  Add to Home Screen shortcut keeps working even where the browser's
+  `localStorage` is not shared (a standalone web app on iOS, for instance).
+  The cookie is `SameSite=Strict`, so another site's page never sends it.
+  Browsers don't keep cookies apart by port, though, so another web service
+  on the TV's own address would be sent it too.
+  This gates the HTTP API only: **MQTT and the Home
   Assistant integration are unaffected**, since they use a separate channel.
 - **Never port-forward this.** It is designed for a trusted LAN.
 - **Bind to `127.0.0.1` to keep the on-TV app but close the port.** With
@@ -188,7 +195,7 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
   closes. Whoever can reach the dashboard can read those levels at
   `/api/audio/levels`, which a token gates with the rest of the API.
 
-## Internet TV
+## IPTV
 
 An IPTV playlist's link often carries a token, and an Xtream playlist's play
 links carry its user name and password in their path. On the TV they are
@@ -216,8 +223,18 @@ files 600), and they stay there:
 
 A satellite tuner's login is kept the same way. It goes to curl on its
 standard input, never in a command line, and is sent only to the tuner's own
-address: a picon on another host is fetched without it. A tuner whose stream port asks for the login is played through a relay on the TV that only Home's own page may use (the same request from the network gets 403), and that asks only the tuner's host. Home's own player reads a provider's MPEG-TS channels through the same relay, which asks only that channel's play link and the redirects it answers with. The tuner's address
+address: a picon on another host is fetched without it. A tuner's channels are played through a relay on the TV that only Home's own page may use (the same request from the network gets 403), and that asks only the tuner's host, with the login where its stream port asks for one. Home's own player reads a provider's MPEG-TS channels through the same relay, which asks only that channel's play link and the redirects it answers with. The tuner's address
 is stored as a bare origin, and an address with a user name in it is refused.
+
+A programme from a channel's archive is played the same way: its address
+carries the login and is given only to Home's own page.
+
+The PIN that locks channels on Debloat-TV Home is kept as a salted SHA-256
+hash in IPTV's settings, checked by the server, five wrong tries a
+minute at most, and cleared only by a request from the network (a
+dashboard), not from the TV itself. It is a lock on Home, not on the play
+links: someone who can reach the server from the TV can still play a locked
+channel.
 
 Removing a playlist on the Home tab deletes its folder at once.
 
@@ -225,7 +242,7 @@ Removing a playlist on the Home tab deletes its folder at once.
 
 | Setting                        | Browser on the network                                                   | App on the TV | MQTT  |
 | :----------------------------- | :----------------------------------------------------------------------- | :------------ | :---- |
-| `"token": "your-secret-token"` | with `?k=your-secret-token` or `Authorization: Bearer your-secret-token` | works         | works |
+| `"token": "your-secret-token"` | with `?k=your-secret-token`, `Authorization: Bearer your-secret-token`, or the `tvweb_k` cookie | works         | works |
 | `"host": "0.0.0.0"`            | over IPv4 only                                                           | works         | works |
 | `"host": "127.0.0.1"`          | no: port 8080 is closed to the network                                  | works         | works |
 | `"web": { "enabled": false }`  | no                                                                       | does not work | works |
@@ -304,7 +321,7 @@ has an unauthenticated root shell on port 23: so treat anything stored
 there as readable by anyone on your network. `tvweb` tightens the file to `0600`
 at startup, but that is mitigation, not a fix.
 
-The Home Assistant API token, set on the **HA & MQTT** tab for the Home
+The Home Assistant API token, set on the **Home Assistant** tab for the Home
 Assistant screen savers, is kept there too, as plain text, like the broker
 password. Encrypting it would not help: the server has to use it, so the key
 would sit on the same TV. It never leaves the TV through Debloat-TV: the
