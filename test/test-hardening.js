@@ -117,10 +117,15 @@ function expect(code, msgText) {
   call({ url: '/api/control', method: 'POST', headers: json({ authorization: 'Bearer tok' }), body: { action: 'update' } }, expect(200, 'with a bearer token'));
   call({ url: '/api/control', method: 'POST', headers: json(), body: { action: 'update' } }, expect(401));
   assert.deepEqual(controlCalls.map(function (c) { return c[0]; }), ['setNetworkDebuggerAllowed', 'update']);
+  // The tvweb_k cookie lets a page in, but does not stand for the token.
+  call({ url: '/api/control', method: 'POST', headers: json({ cookie: 'tvweb_k=tok' }), body: { action: 'mute', value: true } }, expect(200, 'an ordinary control with the cookie'));
+  call({ url: '/api/control', method: 'POST', headers: json({ cookie: 'tvweb_k=tok' }), body: { action: 'setNetworkDebuggerAllowed', value: true } }, expect(403, 'a sensitive control with only the cookie'));
+  call({ url: '/api/apps/install/url', method: 'POST', headers: json({ cookie: 'tvweb_k=tok' }), body: { url: 'https://example.org/a.ipk' } }, expect(403, 'an install with only the cookie'));
+  assert.deepEqual(controlCalls.map(function (c) { return c[0]; }), ['setNetworkDebuggerAllowed', 'update', 'mute']);
   // Ordinary controls are unchanged
   setup({ allowControl: true, token: '' });
   call({ url: '/api/control', method: 'POST', headers: json(), body: { action: 'mute', value: true } }, expect(200));
-  console.log('  ✓ sensitive controls need the token from the network, ordinary ones do not');
+  console.log('  ✓ sensitive controls need the token from the network, ordinary ones do not, and the cookie is not the token');
 })();
 
 // 3. Backup restore
@@ -311,5 +316,5 @@ function expect(code, msgText) {
 })();
 
 try { fs.unlinkSync(cfgFile); } catch (e) {}
-assert.strictEqual(answered, 27, 'every request was answered');
+assert.strictEqual(answered, 30, 'every request was answered');
 console.log('ALL test-hardening.js assertions passed!');

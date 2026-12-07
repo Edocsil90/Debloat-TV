@@ -28,6 +28,10 @@ it before exposing it more widely.
 > - **Sensitive controls need the token from the network:** the web app
 >   debugger switch, updates and rollback, the dashboard port, blocking LG's TV
 >   updates, the NTP server, and the service menu.
+> - **The `tvweb_k` cookie opens the dashboard but is not the token.** A
+>   browser sends it by itself, to every port on the TV's address, so it lets
+>   a Home Screen shortcut in, while installs and the sensitive controls above
+>   still need the token sent with the request (`?k=` or `Bearer`).
 > - **A stored secret stays with its address.** Changing the Home Assistant
 >   URL, or the MQTT broker's host, port or user, or switching TLS or its
 >   certificate check off, needs the token or password typed again; otherwise
