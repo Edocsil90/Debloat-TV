@@ -67,6 +67,18 @@ var WEATHER_SOURCES = ['off', 'ha', 'internet'];
 var INFO_SOURCES = ['off', 'entities', 'ha'];
 // Whether the board beside them shows: off, or a board Home Assistant sends.
 var BOARD_SOURCES = ['off', 'ha'];
+// What follows the clock along the top, in the order the view shows it.
+var TOP_ITEMS = ['weather', 'info', 'board'];
+
+// Each of TOP_ITEMS once: those saved in their order, any missing after them.
+function topOrderOf(raw) {
+  var out = [];
+  (isArray(raw) ? raw : []).forEach(function (id) {
+    if (TOP_ITEMS.indexOf(id) !== -1 && out.indexOf(id) === -1) out.push(id);
+  });
+  TOP_ITEMS.forEach(function (id) { if (out.indexOf(id) === -1) out.push(id); });
+  return out;
+}
 var newsLib = require('./news');
 /** @type {typeof import('./news')} */
 var newsModule = null;
@@ -78,6 +90,11 @@ var REMOTE_BATTERY_LOW = 20;
 var REMOTE_BATTERY_STEPS = ['high', 'mid', 'low'];
 // The live preview beside the clock: 356x200, 512x288 or 640x360 on the 1920x1080 view.
 var PREVIEW_SIZES = ['small', 'medium', 'large'];
+// Where the clock sits in the top strip: auto is each view's own place (left, or
+// right in Alternative View).
+var CLOCK_POSITIONS = ['auto', 'left', 'center', 'right'];
+// The outline of the apps' icons: auto is Debloat-TV Home's own rounded square.
+var ICON_SHAPES = ['auto', 'square', 'squircle', 'circle', 'leaf', 'arch', 'drop'];
 // Each kind of motion on the view, on unless switched off: the wallpaper's
 // slow drift and its cross-fade between parts of the day, rows easing to the
 // chosen tile, and Recent apps, search and the folder sliding in.
@@ -194,6 +211,95 @@ var HIGHLIGHT_PRESETS = [
   { id: 'plum', colour: '#221930' }
 ];
 var COLOUR_RE = /^#[0-9a-f]{6}$/;
+/*
+ * Visual starting points offered at the top of the Home tab. A preset writes
+ * only layout and appearance settings, leaving apps, inputs, channels,
+ * wallpapers, which rows are shown and startup workarounds untouched. Classic
+ * is the layout Debloat-TV Home starts with.
+ */
+var PRESET_KEYS = [
+  'view', 'rowsBottom', 'centerRows', 'clockPosition', 'iconShape',
+  'showClock', 'showLastOn', 'showAppCount', 'showAppLabels',
+  'appCards', 'cardFade', 'focusPulse', 'livePreview', 'picture',
+  'darkening'
+];
+var LAYOUT_PRESETS = [
+  {
+    id: 'classic',
+    settings: {
+      view: 'standard', rowsBottom: false, centerRows: false,
+      clockPosition: 'auto', iconShape: 'auto',
+      showClock: true, showLastOn: true, showAppCount: true, showAppLabels: true,
+      appCards: false, cardFade: 20, focusPulse: false,
+      livePreview: false, picture: false, darkening: 100
+    }
+  },
+  {
+    id: 'dock',
+    settings: {
+      view: 'standard', rowsBottom: true, centerRows: true,
+      clockPosition: 'center', iconShape: 'squircle',
+      showClock: true, showLastOn: false, showAppCount: false, showAppLabels: false,
+      appCards: false, cardFade: 20, focusPulse: false,
+      livePreview: false, picture: false, darkening: 45
+    }
+  },
+  {
+    id: 'cards',
+    settings: {
+      view: 'standard', rowsBottom: false, centerRows: false,
+      clockPosition: 'left', iconShape: 'auto',
+      showClock: true, showLastOn: true, showAppCount: false, showAppLabels: false,
+      appCards: true, cardFade: 40, focusPulse: true,
+      livePreview: false, picture: false, darkening: 75
+    }
+  },
+  {
+    id: 'full',
+    settings: {
+      view: 'standard', rowsBottom: false, centerRows: false,
+      clockPosition: 'left', iconShape: 'auto',
+      showClock: true, showLastOn: true, showAppCount: true, showAppLabels: true,
+      appCards: false, cardFade: 20, focusPulse: false,
+      livePreview: true, picture: true, darkening: 100
+    }
+  }
+];
+
+function clonePresetSettings(src, withHaRow) {
+  var out = {};
+  PRESET_KEYS.forEach(function (k) {
+    out[k] = src[k];
+  });
+  if (withHaRow) out.haRow = true;
+  return out;
+}
+
+function findLayoutPreset(id) {
+  for (var i = 0; i < LAYOUT_PRESETS.length; i++) {
+    if (LAYOUT_PRESETS[i].id === id) return LAYOUT_PRESETS[i];
+  }
+  return null;
+}
+
+function layoutPresetsInfo() {
+  var haAvail = haBarAvailable();
+  return LAYOUT_PRESETS.map(function (p) {
+    return {
+      id: p.id,
+      settings: clonePresetSettings(p.settings, p.id === 'full' && haAvail)
+    };
+  });
+}
+
+function snapshotPreset(c) {
+  var out = {};
+  PRESET_KEYS.forEach(function (k) {
+    out[k] = c[k];
+  });
+  out.haRow = c.haRow === true;
+  return out;
+}
 
 // The settings earlier builds changed, as their snapshot kept them.
 var LEGACY_INPUT_KEYS = ['lastInputApp', 'physicalLastInputApp'];
@@ -545,6 +651,7 @@ function defaults() {
     info: 'entities',
     infoLines: [],
     board: 'off',
+    topOrder: TOP_ITEMS.slice(),
     // The news strip along the bottom, and the feeds it and the News screen
     // saver read.
     news: false,
@@ -579,6 +686,12 @@ function defaults() {
     wallShuffleMinutes: 10,
     // The rows centred below the top strip, or along the bottom as on LG's Home.
     rowsBottom: false,
+    // The tiles of a row that fits on screen centred across it, rather than from the left.
+    centerRows: false,
+    // One of CLOCK_POSITIONS.
+    clockPosition: 'auto',
+    // One of ICON_SHAPES.
+    iconShape: 'auto',
     // standard, or alternative: a smaller clock on the right, and the rows
     // as rounded, translucent tiles without their titles.
     view: 'standard',
@@ -702,12 +815,16 @@ function normalise(raw) {
   d.info = INFO_SOURCES.indexOf(raw.info) !== -1 ? raw.info : 'entities';
   d.infoLines = infoLinesOf(raw.infoLines);
   d.board = BOARD_SOURCES.indexOf(raw.board) !== -1 ? raw.board : 'off';
+  d.topOrder = topOrderOf(raw.topOrder);
   d.news = raw.news === true;
   d.boardStrip = raw.boardStrip === true;
   d.newsFeeds = newsLib.feedsOf(raw.newsFeeds);
   d.newsSpeed = raw.newsSpeed === 'normal' || raw.newsSpeed === 'fast' ? 'normal' : 'slow';
   d.newsStyle = raw.newsStyle === 'scroll' ? 'scroll' : 'flip';
   d.rowsBottom = raw.rowsBottom === true;
+  d.centerRows = raw.centerRows === true;
+  d.clockPosition = CLOCK_POSITIONS.indexOf(raw.clockPosition) !== -1 ? raw.clockPosition : 'auto';
+  d.iconShape = ICON_SHAPES.indexOf(raw.iconShape) !== -1 ? raw.iconShape : 'auto';
   d.reopenAfterWake = raw.reopenAfterWake !== false;
   d.view = raw.view === 'alternative' ? 'alternative' : 'standard';
   d.previewAlways = raw.previewAlways === true;
@@ -913,7 +1030,18 @@ function hideApps(ids) {
 // The layout the dashboard and the view's arrange mode send.
 function setLayout(body, cb) {
   var c = readConfig();
-  if (!body || typeof body !== 'object') return cb({ ok: false, error: 'layout expected' });
+  if (!body || typeof body !== 'object') return cb({ ok: false, error: msg('srv.home.layoutExpected', 'layout expected') });
+  var previous = null;
+  if (body.preset !== undefined) {
+    var preset = findLayoutPreset(body.preset);
+    if (!preset) return cb({ ok: false, error: msg('srv.home.presetUnknown', 'unknown layout preset') });
+    previous = snapshotPreset(c);
+    var merged = {};
+    Object.keys(body).forEach(function (k) { if (k !== 'preset') merged[k] = body[k]; });
+    var presetSettings = clonePresetSettings(preset.settings, preset.id === 'full' && haBarAvailable());
+    Object.keys(presetSettings).forEach(function (k) { merged[k] = presetSettings[k]; });
+    body = merged;
+  }
   var next = normalise({
     enabled: c.enabled,
     restorePending: c.restorePending,
@@ -937,6 +1065,9 @@ function setLayout(body, cb) {
     livePreview: typeof body.livePreview === 'boolean' ? body.livePreview : c.livePreview,
     showClock: typeof body.showClock === 'boolean' ? body.showClock : c.showClock,
     rowsBottom: typeof body.rowsBottom === 'boolean' ? body.rowsBottom : c.rowsBottom,
+    centerRows: typeof body.centerRows === 'boolean' ? body.centerRows : c.centerRows,
+    clockPosition: body.clockPosition !== undefined ? body.clockPosition : c.clockPosition,
+    iconShape: body.iconShape !== undefined ? body.iconShape : c.iconShape,
     view: body.view !== undefined ? body.view : c.view,
     showLastOn: typeof body.showLastOn === 'boolean' ? body.showLastOn : c.showLastOn,
     showAppCount: typeof body.showAppCount === 'boolean' ? body.showAppCount : c.showAppCount,
@@ -952,6 +1083,7 @@ function setLayout(body, cb) {
     info: body.info !== undefined ? body.info : c.info,
     infoLines: body.infoLines !== undefined ? body.infoLines : c.infoLines,
     board: body.board !== undefined ? body.board : c.board,
+    topOrder: body.topOrder !== undefined ? body.topOrder : c.topOrder,
     news: typeof body.news === 'boolean' ? body.news : c.news,
     boardStrip: typeof body.boardStrip === 'boolean' ? body.boardStrip : c.boardStrip,
     newsFeeds: body.newsFeeds !== undefined ? body.newsFeeds : c.newsFeeds,
@@ -1018,7 +1150,9 @@ function setLayout(body, cb) {
   if (c.haBarInHomeBar !== config.haBarInHomeBar && haBarModule && haBarModule.sync) haBarModule.sync();
   // A row back in its own order keeps no record of what was opened.
   ROWS.forEach(function (r) { if (config.sort[r] !== 'recent') recent.forget(r); });
-  cb({ ok: true, layout: layoutOf(config), layoutVersion: layoutVersion() });
+  var reply = { ok: true, layout: layoutOf(config), layoutVersion: layoutVersion() };
+  if (previous) reply.previous = previous;
+  cb(reply);
 }
 
 /*
@@ -1110,8 +1244,8 @@ function layoutOf(c) {
     searchHintSeen: c.searchHintSeen, picture: c.picture, livePreview: c.livePreview, search: c.search, recommended: c.recommended,
     haRow: c.haRow === true, haBarInHomeBar: c.haBarInHomeBar === true,
     fade: c.fade, wallDrift: c.wallDrift, wallCrossfade: c.wallCrossfade, smoothScroll: c.smoothScroll, slidePanels: c.slidePanels,
-    darkening: c.darkening, hideUnused: c.hideUnused, showMediaServers: c.showMediaServers, deviceNames: devNamesNow(c.deviceNames), appNames: c.appNames, appCards: c.appCards, focusPulse: c.focusPulse, navSound: c.navSound, pointerSound: c.pointerSound, ownSound: ownSoundInfo(), cardFade: c.cardFade, appIcons: c.appIcons, inputBarTransparent: c.inputBarTransparent, inputBarSwitchOnOk: c.inputBarSwitchOnOk, showClock: c.showClock, rowsBottom: c.rowsBottom, view: c.view,
-    showLastOn: c.showLastOn, showAppCount: c.showAppCount, showAppLabels: c.showAppLabels, showCec: c.showCec, showTvLogos: c.showTvLogos, showPointer: c.showPointer, reopenAfterWake: c.reopenAfterWake, weather: c.weather, weatherPlace: c.weatherPlace, info: c.info, infoLines: c.infoLines, board: c.board, boardStrip: c.boardStrip, news: c.news, newsFeeds: c.newsFeeds, newsSpeed: c.newsSpeed, newsStyle: c.newsStyle, previewAlways: c.previewAlways, previewInTile: c.previewInTile, previewSize: c.previewSize, previewSound: c.previewSound, wallAnim: c.wallAnim,
+    darkening: c.darkening, hideUnused: c.hideUnused, showMediaServers: c.showMediaServers, deviceNames: devNamesNow(c.deviceNames), appNames: c.appNames, appCards: c.appCards, focusPulse: c.focusPulse, navSound: c.navSound, pointerSound: c.pointerSound, ownSound: ownSoundInfo(), cardFade: c.cardFade, appIcons: c.appIcons, inputBarTransparent: c.inputBarTransparent, inputBarSwitchOnOk: c.inputBarSwitchOnOk, showClock: c.showClock, rowsBottom: c.rowsBottom, centerRows: c.centerRows, clockPosition: c.clockPosition, iconShape: c.iconShape, view: c.view,
+    showLastOn: c.showLastOn, showAppCount: c.showAppCount, showAppLabels: c.showAppLabels, showCec: c.showCec, showTvLogos: c.showTvLogos, showPointer: c.showPointer, reopenAfterWake: c.reopenAfterWake, weather: c.weather, weatherPlace: c.weatherPlace, info: c.info, infoLines: c.infoLines, board: c.board, topOrder: c.topOrder, boardStrip: c.boardStrip, news: c.news, newsFeeds: c.newsFeeds, newsSpeed: c.newsSpeed, newsStyle: c.newsStyle, previewAlways: c.previewAlways, previewInTile: c.previewInTile, previewSize: c.previewSize, previewSound: c.previewSound, wallAnim: c.wallAnim,
     remoteBattery: c.remoteBattery,
     animTheme: c.animTheme, animSky: c.animSky, animLight: c.animLight, animThemes: ANIM_THEMES,
     wallShuffleMinutes: c.wallShuffleMinutes, shuffleMinutes: SHUFFLE_MINUTES, colours: c.colours,
@@ -4238,6 +4372,7 @@ function status(cb) {
         wallpapers: wallpapers.status(),
         colourPresets: COLOUR_PRESETS,
         highlightPresets: HIGHLIGHT_PRESETS,
+        layoutPresets: layoutPresetsInfo(),
         layout: layoutOf(c)
       };
       if (c.lgAutoLaunch === 'on' || hal === 'on' || hal === 'off') {
@@ -4642,6 +4777,7 @@ module.exports = {
   // What was opened, written now rather than after its short delay, as the server stops.
   flush: recent.flush,
   status: status,
+  layoutPresets: layoutPresetsInfo,
   catalogue: catalogue,
   catalogueReply: catalogueReply,
   viewStatus: viewStatus,

@@ -100,6 +100,146 @@ function homeLauncherChosen() {
 }
 
 let homeSubView = 'rows';
+let homePresetUndo = null;
+
+function homePresetMeta() {
+  return {
+    classic: {
+      name: t('home.preset.classic', 'Classic'),
+      desc: t('home.preset.classicDesc', 'Debloat-TV Home as it comes')
+    },
+    dock: {
+      name: t('home.preset.dock', 'Bottom Dock'),
+      desc: t('home.preset.dockDesc', 'Centred clock and app dock along the bottom')
+    },
+    cards: {
+      name: t('home.preset.cards', 'App Cards'),
+      desc: t('home.preset.cardsDesc', 'Wide app cards with focus glow')
+    },
+    full: {
+      name: t('home.preset.full', 'Full Dashboard'),
+      desc: t('home.preset.fullDesc', 'Live preview and picture details')
+    }
+  };
+}
+
+function homePresetMatches(preset, lay) {
+  if (!preset || !preset.settings || !lay) return false;
+  const s = preset.settings;
+  for (const k of Object.keys(s)) {
+    if (k === 'clockPosition') {
+      // The standard view's own clock place is the left, so auto and left look the same there.
+      const own = pos => (pos || 'auto') === 'auto' && lay.view !== 'alternative' ? 'left' : (pos || 'auto');
+      if (own(lay[k]) !== own(s[k])) return false;
+    } else if (k === 'iconShape') {
+      if ((lay[k] || 'auto') !== s[k]) return false;
+    } else if (lay[k] !== s[k]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function renderHomePresetPreview(preset, st) {
+  const s = preset.settings || {};
+  const clock = st && st.clockHour12 ? '9:40' : '21:40';
+  const presets = (st && st.colourPresets) || [];
+  const c = (homeLayout && homeLayout.colours) || homeOwnLook(presets) || { text: '#ece7df', accent: '#e9ad55' };
+  const hl = (homeLayout && homeLayout.tileHighlight) || homeHighlightDefault();
+  const alt = s.view === 'alternative';
+  const bottom = s.rowsBottom === true;
+  const centred = s.centerRows === true;
+  const cards = s.appCards === true;
+  const pulse = s.focusPulse === true;
+  const brightWall = typeof s.darkening === 'number' && s.darkening <= 55;
+  const clockAt = ['left', 'center', 'right'].includes(s.clockPosition) ? ` clock-${s.clockPosition}` : '';
+  const shape = !cards && ['square', 'squircle', 'circle', 'leaf', 'arch', 'drop'].includes(s.iconShape) ? ` shape-${s.iconShape}` : '';
+  const apps = homePreviewTiles(4);
+  const tiles = [0, 1, 2, 3].map(i => {
+    const app = apps[i];
+    const cls = `hm-gh-tile${i === 0 ? ' focus' : ''}`;
+    if (cards) {
+      return app && app.card
+        ? `<span class="${cls}"><img src="${esc(api(app.card))}" alt=""></span>`
+        : app && app.icon
+          ? `<span class="${cls}"><img src="${esc(api(app.icon))}" alt=""></span>`
+          : `<span class="${cls}"><i class="hm-gh-glyph"></i></span>`;
+    }
+    return app && app.icon
+      ? `<span class="${cls}"><img src="${esc(api(app.icon))}" alt=""></span>`
+      : `<span class="${cls}"><i class="hm-gh-glyph"></i></span>`;
+  }).join('');
+  const inputs = [0, 1, 2].map(() => `<span class="hm-gh-tile inp"><i></i></span>`).join('');
+  return `<span class="hm-s hm-s-gh${alt ? ' alt' : ''}${bottom ? ' bottom' : ''}${centred ? ' centred' : ''}${cards ? ' cards' : ''}${pulse ? ' pulse' : ''}${brightWall ? ' wall-bright' : ''}${clockAt}${shape}" style="--look-text:${c.text};--look-accent:${c.accent};--look-highlight:${hl}">
+    <span class="hm-gh-head">
+      ${s.showClock !== false ? `<span class="hm-gh-clock">${clock}</span>` : '<span></span>'}
+      ${s.livePreview ? `<span class="hm-gh-pip"><i></i></span>` : ''}
+    </span>
+    <span class="hm-gh-rows">
+      <span class="hm-gh-lbl">${esc(t('home.row.apps', 'Apps'))}</span>
+      <span class="hm-gh-row">${tiles}</span>
+      <span class="hm-gh-lbl">${esc(t('home.row.inputs', 'Inputs'))}</span><span class="hm-gh-row">${inputs}</span>
+    </span>
+  </span>`;
+}
+
+function renderHomePresets(st, glasshouseOn) {
+  const box = q('home-presets');
+  const grid = q('home-preset-grid');
+  const undo = q('home-preset-undo');
+  if (!box || !grid) return;
+  const presets = (st && st.layoutPresets) || [];
+  box.hidden = !glasshouseOn || !presets.length;
+  if (box.hidden) return;
+  const meta = homePresetMeta();
+  const can = homeWritable() && !homeSaving;
+  const activeLabel = t('home.presets.active', 'Active');
+  grid.innerHTML = presets.map(p => {
+    const m = meta[p.id] || { name: p.id, desc: '' };
+    const on = homePresetMatches(p, homeLayout);
+    return `<button type="button" class="hm-card${on ? ' on' : ''}" onclick="homeApplyPreset('${esc(p.id)}')" ${can ? '' : 'disabled'} aria-pressed="${on}">
+      <span class="hm-screen">
+        ${renderHomePresetPreview(p, st)}
+        <span class="hm-badge"${on ? '' : ' hidden'}>${on ? esc(activeLabel) : ''}</span>
+      </span>
+      <span class="hm-meta">
+        <span class="hm-name">${esc(m.name)}</span>
+        <span class="hm-sub">${esc(m.desc)}</span>
+      </span>
+    </button>`;
+  }).join('');
+  if (undo) {
+    undo.hidden = !homePresetUndo;
+    undo.disabled = !can;
+  }
+}
+
+async function homeApplyPreset(id) {
+  if (!homeWritable()) return;
+  homeSaving = true;
+  try {
+    homeLoadRevision++;
+    renderHome();
+    try {
+      const r = await homePost('/api/home/layout', { preset: id });
+      // Undo goes back one step: to the layout just before this preset.
+      if (r.previous) homePresetUndo = r.previous;
+      homeLayout = r.layout;
+      homeStatus.layout = r.layout;
+    } catch (e) { showErr(e.message); }
+    await loadHome(true);
+  } finally {
+    homeSaving = false;
+  }
+  renderHome();
+}
+
+async function homeUndoPreset() {
+  if (!homePresetUndo || !homeWritable()) return;
+  const prev = homePresetUndo;
+  homePresetUndo = null;
+  await homeSaveLayout(prev);
+}
 
 function setHomeSubView(view) {
   homeSubView = view || 'rows';
@@ -144,6 +284,7 @@ function renderHomeCustom(autoVal) {
   if (layout && (!lg || inPlace)) layout.hidden = true;
   const more = q('home-more');
   if (box) box.hidden = !(glasshouseOn || (more && !more.hidden) || autoVal !== undefined || (layout && !layout.hidden) || (tiles && !tiles.hidden));
+  renderHomePresets(st, glasshouseOn);
   syncHomeSubView();
 }
 
@@ -178,6 +319,9 @@ function renderLauncherPreview(kind, st) {
     const alt = !!(homeLayout && homeLayout.view === 'alternative');
     const hl = (homeLayout && homeLayout.tileHighlight) || homeHighlightDefault();
     const bottom = !!(homeLayout && homeLayout.rowsBottom);
+    const centred = !!(homeLayout && homeLayout.centerRows);
+    const clockAt = ['left', 'center', 'right'].includes(homeLayout && homeLayout.clockPosition) ? ` clock-${homeLayout.clockPosition}` : '';
+    const shape = ['square', 'squircle', 'circle', 'leaf', 'arch', 'drop'].includes(homeLayout && homeLayout.iconShape) ? ` shape-${homeLayout.iconShape}` : '';
     const preview = !!(homeLayout && homeLayout.livePreview);
     const showClock = !homeLayout || homeLayout.showClock !== false;
     const apps = homePreviewTiles(4);
@@ -189,7 +333,7 @@ function renderLauncherPreview(kind, st) {
         : `<span class="${cls}"><i class="hm-gh-glyph"></i></span>`;
     }).join('');
     const inputs = [0, 1, 2].map(() => `<span class="hm-gh-tile inp"><i></i></span>`).join('');
-    return `<span class="hm-s hm-s-gh${alt ? ' alt' : ''}${bottom ? ' bottom' : ''}" style="--look-text:${c.text};--look-accent:${c.accent};--look-highlight:${hl}">
+    return `<span class="hm-s hm-s-gh${alt ? ' alt' : ''}${bottom ? ' bottom' : ''}${centred ? ' centred' : ''}${clockAt}${shape}" style="--look-text:${c.text};--look-accent:${c.accent};--look-highlight:${hl}">
       <span class="hm-gh-head">
         ${showClock ? `<span class="hm-gh-clock">${clock}</span>` : '<span></span>'}
         ${preview ? `<span class="hm-gh-pip"><i></i></span>` : ''}
@@ -350,6 +494,20 @@ function renderHome() {
     batterySel.value = (st.layout && st.layout.remoteBattery) || 'low';
     batterySel.disabled = !homeWritable();
   }
+  const clockRow = q('home-clock-position-row');
+  if (clockRow) clockRow.hidden = !st.supported.ok;
+  const shapeRow = q('home-icon-shape-row');
+  if (shapeRow) shapeRow.hidden = !st.supported.ok;
+  const shapeSel = q('home-icon-shape-sel');
+  if (shapeSel) {
+    shapeSel.value = (st.layout && st.layout.iconShape) || 'auto';
+    shapeSel.disabled = !homeWritable();
+  }
+  const clockSel = q('home-clock-position-sel');
+  if (clockSel) {
+    clockSel.value = (st.layout && st.layout.clockPosition) || 'auto';
+    clockSel.disabled = !homeWritable();
+  }
   const sizeSel = q('home-preview-size-sel');
   if (sizeSel) {
     sizeSel.value = (st.layout && st.layout.previewSize) || 'small';
@@ -398,6 +556,7 @@ function renderHome() {
   renderHomeWeather(st);
   renderHomeInfo(st);
   renderHomeBoard(st);
+  renderHomeTopOrder(st);
   renderHomeNews(st);
   const countAlt = q('home-show-count-alt');
   if (countAlt) countAlt.hidden = !altView;
@@ -428,7 +587,7 @@ function renderHome() {
     wakeBtn.disabled = !homeWritable();
   }
   // Fading, as Picture details.
-  [['home-fade', 'fade'], ['home-rows-bottom', 'rowsBottom']].forEach(([id, field]) => {
+  [['home-fade', 'fade'], ['home-rows-bottom', 'rowsBottom'], ['home-center-rows', 'centerRows']].forEach(([id, field]) => {
     const row = q(id + '-row');
     if (row) row.hidden = !st.supported.ok;
     const btn = q(id);
@@ -1521,6 +1680,52 @@ function renderHomeBoard(st) {
 }
 
 /*
+ * The order of the weather, the values at a glance and the board beside the
+ * clock on Debloat-TV Home. Not offered in the Alternative View, which lays
+ * them out its own way.
+ */
+const HOME_TOP_ITEMS = ['weather', 'info', 'board'];
+
+function homeTopOrderName(id) {
+  if (id === 'weather') return t('home.weather', 'Weather');
+  if (id === 'info') return t('home.info', 'Home Assistant: values at a glance');
+  return t('home.board', 'Home Assistant: board');
+}
+
+function renderHomeTopOrder(st) {
+  const row = q('home-top-order-row');
+  if (!row) return;
+  const lay = st.layout || {};
+  const can = st.haLines || { api: false, mqtt: false };
+  row.hidden = !st.supported.ok || lay.view === 'alternative' || !(can.api || can.mqtt);
+  if (row.hidden) return;
+  const order = Array.isArray(lay.topOrder) && lay.topOrder.length ? lay.topOrder : HOME_TOP_ITEMS;
+  const locked = !homeWritable();
+  const up = esc(t('ss.entityList.moveUp', 'Move up')), down = esc(t('ss.entityList.moveDown', 'Move down'));
+  q('home-top-order').innerHTML = '<div class="ss-li-scroll">' + order.map((id, i) => `
+    <div class="ss-li-item">
+      <div class="ss-li-top">
+        <span class="ss-li-num num">${i + 1}</span>
+        <div class="ss-li-info"><div class="ss-li-name">${esc(homeTopOrderName(id))}</div></div>
+        <div class="ss-li-acts">
+          <button type="button" title="${up}" aria-label="${up}" ${(locked || i === 0) ? 'disabled' : ''} onclick="homeTopOrderMove(${i}, -1)">&#8593;</button>
+          <button type="button" title="${down}" aria-label="${down}" ${(locked || i === order.length - 1) ? 'disabled' : ''} onclick="homeTopOrderMove(${i}, 1)">&#8595;</button>
+        </div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function homeTopOrderMove(i, d) {
+  if (!homeWritable() || !homeStatus) return;
+  const lay = homeStatus.layout || {};
+  const order = (Array.isArray(lay.topOrder) && lay.topOrder.length ? lay.topOrder : HOME_TOP_ITEMS).slice();
+  const j = i + d;
+  if (j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  homeSaveLayout({ topOrder: order });
+}
+
+/*
  * News feeds, added one at a time, up to three, on the Home tab for the strip
  * and on the Screensaver tab for the News saver, both saved as Home's
  * newsFeeds. prefix names a place's ids. The add form is built once and kept
@@ -2176,6 +2381,18 @@ function homeReopenWake() {
 
 function homeRowsBottom() {
   homeSaveLayout({ rowsBottom: homeLayout.rowsBottom !== true });
+}
+
+function homeCenterRows() {
+  homeSaveLayout({ centerRows: homeLayout.centerRows !== true });
+}
+
+function homeClockPosition(value) {
+  homeSaveLayout({ clockPosition: value });
+}
+
+function homeIconShape(value) {
+  homeSaveLayout({ iconShape: value });
 }
 
 function homeFade() {
