@@ -6,7 +6,7 @@ The **Apps** tab, `/?tab=apps`, has two groups: **Apps**, for installing and rem
 
 ### Remove LG-pushed apps
 
-Automatically uninstalls new promotional stub apps (`type: "stub"`, `internalInstallationOnly: true`, `removable: true`) that LG pushes into `/media/cryptofs/apps/usr/palm/applications` in the background, while keeping the LG Content Store working. Switching it on records any existing stub apps as a baseline so they are left alone; only newly pushed stubs, or baseline stubs uninstalled later and then re-pushed by LG, are removed. While the Privacy tab's **Everything** ad blocker is on, forced pushes are already blocked at the network level, and this toggle stays available if you later switch back to **Ads & telemetry**.
+Automatically uninstalls new promotional stub apps (`type: "stub"`, `internalInstallationOnly: true`, `removable: true`) that LG pushes into `/media/cryptofs/apps/usr/palm/applications` in the background, while keeping the LG Content Store working. It is on from the first start, unless control is switched off in `config.json`; switching it off is kept. Switching it on records any existing stub apps as a baseline so they are left alone; only newly pushed stubs, or baseline stubs uninstalled later and then re-pushed by LG, are removed. While the Privacy tab's **Everything** ad blocker is on, forced pushes are already blocked at the network level, and this toggle stays available if you later switch back to **Ads & telemetry**.
 
 ### Manage applications
 

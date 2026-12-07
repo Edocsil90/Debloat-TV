@@ -235,4 +235,30 @@ step('falls back to appinfo.json when listApps omits internalInstallationOnly', 
   });
 });
 
+step('on by default the first time, with what is there as the baseline, and a switch-off kept', function (done) {
+  var stateFile = path.join(stateDir, pushedApps.STATE_FILE);
+  rmrf(stateFile);
+  currentApps = [makeStub('com.already.there', 'Already There')];
+  setup();
+  cfg.allowControl = false;
+  pushedApps.start();
+  assert.strictEqual(pushedApps.status().enabled, false, 'not with control switched off');
+  assert.ok(!fs.existsSync(stateFile), 'nothing saved then');
+  cfg.allowControl = true;
+  pushedApps.start();
+  assert.strictEqual(pushedApps.status().enabled, true, 'on at the first start');
+  assert.strictEqual(pushedApps.status().baselineCount, 1);
+  currentApps.push(makeStub('com.pushed.later', 'Pushed Later'));
+  pushedApps.checkNow(function () {
+    assert.deepEqual(uninstallCalls, ['com.pushed.later'], 'only what LG pushes afterwards goes');
+    pushedApps.setEnabled(false, function (r) {
+      assert.strictEqual(r.ok, true);
+      setup();
+      pushedApps.start();
+      assert.strictEqual(pushedApps.status().enabled, false, 'switched off stays off');
+      done();
+    });
+  });
+});
+
 next();

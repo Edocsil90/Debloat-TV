@@ -91,17 +91,19 @@ function sanitizeRemoved(list) {
   return out;
 }
 
+// False where nothing was saved yet: the owner has never switched it either way.
 function loadState() {
   var raw = util.readJson(stateFilePath(), null);
   if (!raw || typeof raw !== 'object') {
     state = { enabled: false, baseline: [], removed: [] };
-    return;
+    return false;
   }
   state = {
     enabled: raw.enabled === true,
     baseline: uniqueSorted(Array.isArray(raw.baseline) ? raw.baseline : []),
     removed: sanitizeRemoved(raw.removed)
   };
+  return true;
 }
 
 function saveState() {
@@ -220,8 +222,30 @@ function startWatching() {
   }
 }
 
+/*
+ * Debloat-TV switches this on by itself the first time, as Glasshouse leaves
+ * it off: the stubs already on the TV become the baseline and stay, so only
+ * apps LG pushes from then on are removed. Switching it off is saved and kept.
+ * A first try that cannot list the apps is made again at the next start.
+ */
+function switchOnFirstTime() {
+  setEnabled(true, function (r) {
+    if (r && r.ok) console.log('pushedapps: on by default, ' + state.baseline.length + ' stub app(s) already on the TV left alone');
+    else console.log('pushedapps: could not switch on by default: ' + ((r && r.error) || 'unknown error'));
+  });
+}
+
 function start() {
-  loadState();
+  if (!loadState()) {
+    if (!configObj || !configObj.allowControl) return;
+    if (startDelayMs > 0) {
+      startTimer = setTimeout(function () { startTimer = null; switchOnFirstTime(); }, startDelayMs);
+      if (startTimer.unref) startTimer.unref();
+    } else {
+      switchOnFirstTime();
+    }
+    return;
+  }
   if (!state.enabled) return;
   startWatching();
   if (startDelayMs > 0) {
