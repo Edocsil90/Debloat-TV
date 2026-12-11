@@ -735,6 +735,8 @@ function detectRemotes(cb) {
   });
 }
 remoteKeys.init({ detectRemotes: detectRemotes, luna: luna, subscription: lunaTransport.Subscription, services: servicesModule, inputNames: telemetry.inputNameMap, stateDir: __dirname,
+  // Whether the picture is HDR, for Debloat-TV's volume looks to be dimmed.
+  readPicture: telemetry.getPictureEngineInfo,
   port: CONFIG.port,
   lunaUrgent: lunaTransport.callUrgent,
   colorButtonsSupported: function () { return remotebuttons.findRcuDevices().length > 0; },

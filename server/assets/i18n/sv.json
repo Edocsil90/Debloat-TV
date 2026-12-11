@@ -4310,5 +4310,15 @@
  "pic.wbResetDesc": {"text": "Återställer vitbalansen för det här bildläget, för den här ingången, till LG:s standardvärden, som Återställ i LG:s egen Vitbalans-meny gör.", "from": "Puts the white balance of this picture mode, for this input, back to LG’s defaults, as Reset in LG’s own White Balance menu does."},
  "pic.wbResetConfirm": {"text": "Återställa vitbalansen för {mode} till LG:s standardvärden?\n\nMetod, förstärkning, offset och varje punkt för {mode} på {input} återgår till hur LG ställde in dem. Andra ingångar och bildlägen förblir som de är. Det går inte att ångra.", "from": "Reset the white balance of {mode} to LG’s defaults?\n\nThe method, gain, offset and every point of {mode} for {input} go back to how LG set them. Other inputs and picture modes stay as they are. This cannot be undone."},
  "srv.lgs.wbResetFailed": {"text": "TV:n återställde inte vitbalansen.", "from": "The TV did not reset the white balance."},
- "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "den här TV:ns ingångsbanderoll kan inte döljas säkert på den här inbyggda programvaran"}
+ "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "den här TV:ns ingångsbanderoll kan inte döljas säkert på den här inbyggda programvaran"},
+ "apps.remoteKeys.volumeSection": {"from": "Volume display", "text": "Volymvisning"},
+ "apps.remoteKeys.volumeStyle": {"from": "Look", "text": "Utseende"},
+ "apps.remoteKeys.volumeStyleDesc": {"from": "How the volume shows when you turn it up or down: LG's own bar, a dial at the right edge, or a slim bar low on the screen. LG's mute icon stays as it is.", "text": "Hur volymen visas när du höjer eller sänker den: LG:s egen stapel, en ring vid högerkanten eller en smal stapel längst ner. LG:s ljud av-ikon förblir som den är."},
+ "apps.remoteKeys.volumeStyleLg": {"from": "LG's own", "text": "LG:s egen"},
+ "apps.remoteKeys.volumeStyleDial": {"from": "Dial", "text": "Ring"},
+ "apps.remoteKeys.volumeStyleSlim": {"from": "Slim bar", "text": "Smal stapel"},
+ "apps.remoteKeys.volumeHdrDim": {"from": "Dimmer in HDR", "text": "Mörkare i HDR"},
+ "apps.remoteKeys.volumeHdrDimDesc": {"from": "Draws it darker while HDR video plays, when white is much brighter.", "text": "Ritar den mörkare medan HDR-video spelas, då vitt är mycket ljusare."},
+ "srv.remoteKeys.badVolumeStyle": {"from": "The volume display must be lg, dial or slim", "text": "Volymvisningen måste vara lg, dial eller slim"},
+ "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "Den här TV:n kan inte visa den"}
 }

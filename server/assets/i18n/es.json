@@ -4160,5 +4160,15 @@
  "pic.wbResetDesc": {"text": "Devuelve el balance de blancos de este modo de imagen, para esta entrada, a los valores predeterminados de LG, como hace Restablecer en el menú Balance de blancos de LG.", "from": "Puts the white balance of this picture mode, for this input, back to LG’s defaults, as Reset in LG’s own White Balance menu does."},
  "pic.wbResetConfirm": {"text": "¿Restablecer el balance de blancos de {mode} a los valores predeterminados de LG?\n\nEl método, la ganancia, el desplazamiento y cada punto de {mode} para {input} vuelven a como LG los configuró. Las demás entradas y modos de imagen no cambian. No se puede deshacer.", "from": "Reset the white balance of {mode} to LG’s defaults?\n\nThe method, gain, offset and every point of {mode} for {input} go back to how LG set them. Other inputs and picture modes stay as they are. This cannot be undone."},
  "srv.lgs.wbResetFailed": {"text": "El televisor no restableció el balance de blancos.", "from": "The TV did not reset the white balance."},
- "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "el cartel de entrada de este televisor no se puede ocultar de forma segura en este firmware"}
+ "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "el cartel de entrada de este televisor no se puede ocultar de forma segura en este firmware"},
+ "apps.remoteKeys.volumeSection": {"from": "Volume display", "text": "Indicador de volumen"},
+ "apps.remoteKeys.volumeStyle": {"from": "Look", "text": "Aspecto"},
+ "apps.remoteKeys.volumeStyleDesc": {"from": "How the volume shows when you turn it up or down: LG's own bar, a dial at the right edge, or a slim bar low on the screen. LG's mute icon stays as it is.", "text": "Cómo se muestra el volumen al subirlo o bajarlo: la barra de LG, un dial en el borde derecho o una barra fina en la parte baja de la pantalla. El icono de silencio de LG no cambia."},
+ "apps.remoteKeys.volumeStyleLg": {"from": "LG's own", "text": "El de LG"},
+ "apps.remoteKeys.volumeStyleDial": {"from": "Dial", "text": "Dial"},
+ "apps.remoteKeys.volumeStyleSlim": {"from": "Slim bar", "text": "Barra fina"},
+ "apps.remoteKeys.volumeHdrDim": {"from": "Dimmer in HDR", "text": "Más oscuro en HDR"},
+ "apps.remoteKeys.volumeHdrDimDesc": {"from": "Draws it darker while HDR video plays, when white is much brighter.", "text": "Lo muestra más oscuro mientras se reproduce vídeo HDR, cuando el blanco es mucho más brillante."},
+ "srv.remoteKeys.badVolumeStyle": {"from": "The volume display must be lg, dial or slim", "text": "El indicador de volumen debe ser lg, dial o slim"},
+ "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "Este televisor no puede mostrarlo"}
 }

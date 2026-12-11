@@ -4219,5 +4219,15 @@
  "pic.wbResetDesc": {"text": "Palauttaa tämän kuvatilan valkotasapainon tälle tulolle LG:n oletuksiin, kuten LG:n oman Valkotasapaino-valikon Palauta tekee.", "from": "Puts the white balance of this picture mode, for this input, back to LG’s defaults, as Reset in LG’s own White Balance menu does."},
  "pic.wbResetConfirm": {"text": "Palautetaanko tilan {mode} valkotasapaino LG:n oletuksiin?\n\nTilan {mode} menetelmä, vahvistus, siirtymä ja jokainen piste tulolle {input} palaavat sellaisiksi kuin LG ne asetti. Muut tulot ja kuvatilat pysyvät ennallaan. Tätä ei voi perua.", "from": "Reset the white balance of {mode} to LG’s defaults?\n\nThe method, gain, offset and every point of {mode} for {input} go back to how LG set them. Other inputs and picture modes stay as they are. This cannot be undone."},
  "srv.lgs.wbResetFailed": {"text": "Televisio ei palauttanut valkotasapainoa.", "from": "The TV did not reset the white balance."},
- "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "tämän television tulobanneria ei voida piilottaa turvallisesti tällä laiteohjelmistolla"}
+ "srv.inputs.bannerCannotHide": {"from": "this TV's input banner cannot be hidden safely on this firmware", "text": "tämän television tulobanneria ei voida piilottaa turvallisesti tällä laiteohjelmistolla"},
+ "apps.remoteKeys.volumeSection": {"from": "Volume display", "text": "Äänenvoimakkuuden näyttö"},
+ "apps.remoteKeys.volumeStyle": {"from": "Look", "text": "Ulkoasu"},
+ "apps.remoteKeys.volumeStyleDesc": {"from": "How the volume shows when you turn it up or down: LG's own bar, a dial at the right edge, or a slim bar low on the screen. LG's mute icon stays as it is.", "text": "Miten äänenvoimakkuus näkyy, kun muutat sitä: LG:n oma palkki, kehä oikeassa reunassa tai ohut palkki ruudun alaosassa. LG:n mykistyskuvake pysyy ennallaan."},
+ "apps.remoteKeys.volumeStyleLg": {"from": "LG's own", "text": "LG:n oma"},
+ "apps.remoteKeys.volumeStyleDial": {"from": "Dial", "text": "Kehä"},
+ "apps.remoteKeys.volumeStyleSlim": {"from": "Slim bar", "text": "Ohut palkki"},
+ "apps.remoteKeys.volumeHdrDim": {"from": "Dimmer in HDR", "text": "Himmeämpi HDR:ssä"},
+ "apps.remoteKeys.volumeHdrDimDesc": {"from": "Draws it darker while HDR video plays, when white is much brighter.", "text": "Piirtää sen himmeämpänä HDR-videon aikana, kun valkoinen on paljon kirkkaampi."},
+ "srv.remoteKeys.badVolumeStyle": {"from": "The volume display must be lg, dial or slim", "text": "Äänenvoimakkuuden näytön on oltava lg, dial tai slim"},
+ "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "Tämä televisio ei voi näyttää sitä"}
 }
