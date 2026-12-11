@@ -3310,6 +3310,17 @@ function holdLgAutoLaunch(cb) {
     var check = typeof s.checkHomeAutoLaunchValue === 'string' ? s.checkHomeAutoLaunchValue : null;
     var c = readConfig();
     if (value === 'off') return cb(true);
+    /*
+     * Off chosen on the dashboard stays off. A CX (webOS 5.6.2) read LG's
+     * setting as on again at each start, which was then kept as the owner's
+     * choice, so Open Home at power-on came back on after every reboot (#2048).
+     */
+    if (c.lgAutoLaunch === 'off') {
+      return writeSettings({ homeAutoLaunch: 'off' }, function (ok) {
+        if (!ok) console.log('home: could not switch LG\'s Home auto launch off');
+        cb(ok);
+      });
+    }
     if (c.lgAutoLaunch === null || c.lgAutoLaunch === 'off') c.lgAutoLaunchCheck = check;
     c.lgAutoLaunch = value;
     if (!saveConfig()) return cb(false);
@@ -3466,7 +3477,8 @@ function setAutoLaunch(on, cb) {
     var quickStart = r && r.settings && typeof r.settings.quickStartMode === 'string' ? r.settings.quickStartMode : '';
     var cur = readConfig();
     if (cur.enabled && (escaped || isHomeInPlace()) && quickStart === 'off') {
-      cur.lgAutoLaunch = want ? 'on' : null;
+      // Off is kept as off, not as no choice, so LG's setting read at the next start does not replace it.
+      cur.lgAutoLaunch = want ? 'on' : 'off';
       cur.lgAutoLaunchCheck = null;
       if (!saveConfig()) return finish(false);
       return writeSettings({ homeAutoLaunch: 'off' }, finish);
@@ -4644,8 +4656,8 @@ function status(cb) {
         layoutPresets: layoutPresetsInfo(),
         layout: layoutOf(c)
       };
-      if (c.lgAutoLaunch === 'on' || hal === 'on' || hal === 'off') {
-        out.homeAutoLaunch = c.lgAutoLaunch === 'on' || hal === 'on';
+      if (c.lgAutoLaunch === 'on' || c.lgAutoLaunch === 'off' || hal === 'on' || hal === 'off') {
+        out.homeAutoLaunch = c.lgAutoLaunch === 'on' || (c.lgAutoLaunch !== 'off' && hal === 'on');
       }
       cb(out);
     });
