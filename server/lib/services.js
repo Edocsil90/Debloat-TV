@@ -178,6 +178,23 @@ var transientDir = '/run/systemd/transient';
 var stubRoot = '';
 var mountsPath = '/proc/mounts';
 var run = execFile;
+/*
+ * LG's lsm-ready.service (a C2 on webOS 9.2.2, a 55QNED82B on webOS 11)
+ * restarts WebAppMgr, which closes every web app. lsm-ready.path starts it
+ * again at each daemon-reload while /tmp/lsm-ready exists, and it runs once
+ * /tmp/boot-done does unless it already ran this boot: it is a oneshot that
+ * stays active. On a remote power-on of the 55QNED82B it had been skipped at
+ * boot, so every reload after boot-done closed the dashboard (#2080). A
+ * runtime drop-in skips it while the flag below exists, and the flag is held
+ * from just before each reload Debloat-TV makes to some seconds after it: on
+ * the C2 the start ran 20 ms after daemon-reload returned. Its other use, after
+ * the compositor restarts, finds no flag.
+ */
+var lsmUnitPaths = ['/etc/systemd/system/lsm-ready.service', '/lib/systemd/system/lsm-ready.service'];
+var lsmDropInDir = '/run/systemd/system/lsm-ready.service.d';
+var reloadFlag = '/run/tvweb-daemon-reload';
+var reloadHoldMs = 15000;
+var reloadHoldTimer = null;
 var systemctlOverride = undefined;
 var runningFn = null;
 var killFn = null;
@@ -314,6 +331,7 @@ function runningPrograms() {
  * directly, which is how one the hub launched ends.
  */
 function enforce() {
+  if (!reloadHoldTimer) clearStaleReloadFlag();
   var disabled = readDisabledList();
   if (!disabled.length) return;
   var procs = runningPrograms(), systemctl = getSystemctl(), initctl = getInitctl();
@@ -375,6 +393,64 @@ function writeDisabledList(list) {
   syncBootScript(list);
 }
 
+function lsmDropInText() {
+  return '[Unit]\n# Debloat-TV: not while its own daemon-reload settles (#2080)\nConditionPathExists=!' + reloadFlag + '\n';
+}
+
+function hasLsmReady() {
+  return lsmUnitPaths.some(function (p) { return fs.existsSync(p); });
+}
+
+/*
+ * Before a daemon-reload: the drop-in in place and the flag up. Both live in
+ * /run, so a restart takes them away.
+ */
+function holdLsmReady() {
+  if (!hasLsmReady()) return;
+  try {
+    // Node 0.12 has no recursive mkdir. /run/systemd/system may not exist yet.
+    var missing = [];
+    for (var d = lsmDropInDir; !fs.existsSync(d) && path.dirname(d) !== d; d = path.dirname(d)) missing.unshift(d);
+    missing.forEach(function (m) { fs.mkdirSync(m, 493); });
+    var file = path.join(lsmDropInDir, 'tvweb.conf');
+    var text = lsmDropInText();
+    var old = null;
+    try { old = fs.readFileSync(file, 'utf8'); } catch (e) {}
+    if (old !== text) fs.writeFileSync(file, text, 'utf8');
+    fs.writeFileSync(reloadFlag, '');
+  } catch (e) {}
+  if (reloadHoldTimer) { clearTimeout(reloadHoldTimer); reloadHoldTimer = null; }
+}
+
+// After it: the flag down once the start the reload queued has been decided.
+function releaseLsmReady() {
+  if (reloadHoldTimer) clearTimeout(reloadHoldTimer);
+  reloadHoldTimer = setTimeout(function () {
+    reloadHoldTimer = null;
+    try { fs.unlinkSync(reloadFlag); } catch (e) {}
+  }, reloadHoldMs);
+  if (reloadHoldTimer.unref) reloadHoldTimer.unref();
+}
+
+/*
+ * A flag left by a server stopped while it was held, or by a boot hook whose
+ * shell was killed, would leave lsm-ready skipped after a compositor restart.
+ * One older than a minute is no reload's.
+ */
+function clearStaleReloadFlag() {
+  try {
+    if (Date.now() - fs.statSync(reloadFlag).mtime.getTime() > 60000) fs.unlinkSync(reloadFlag);
+  } catch (e) {}
+}
+
+function daemonReload(systemctl, cb) {
+  holdLsmReady();
+  run(systemctl, ['daemon-reload'], function () {
+    releaseLsmReady();
+    if (cb) cb.apply(null, arguments);
+  });
+}
+
 function syncBootScript(disabledList) {
   var initDir = path.dirname(initScriptPath);
   if (!fs.existsSync(initDir)) return;
@@ -418,7 +494,15 @@ function syncBootScript(disabledList) {
       }
     }
   }
+  // As daemonReload: LG's lsm-ready skipped while this reload settles (#2080).
+  var lsmTest = lsmUnitPaths.map(function (p) { return '[ -e "' + p + '" ]'; }).join(' || ');
+  lines.push('  if ' + lsmTest + '; then');
+  lines.push('    mkdir -p "' + lsmDropInDir + '"');
+  lines.push('    printf \'%s\\n\' ' + lsmDropInText().replace(/\n$/, '').split('\n').map(function (l) { return "'" + l + "'"; }).join(' ') + ' > "' + lsmDropInDir + '/tvweb.conf"');
+  lines.push('    touch "' + reloadFlag + '"');
+  lines.push('  fi');
   lines.push('  systemctl daemon-reload 2>/dev/null');
+  lines.push('  ( sleep ' + Math.ceil(reloadHoldMs / 1000) + '; rm -f "' + reloadFlag + '" ) &');
 
   if (upstartJobs.length) {
     lines.push('elif which initctl >/dev/null 2>&1; then');
@@ -471,6 +555,10 @@ function init(options) {
   runningFn = options && typeof options.running === 'function' ? options.running : null;
   killFn = options && typeof options.kill === 'function' ? options.kill : null;
   stopWaitMs = options && typeof options.stopWaitMs === 'number' ? options.stopWaitMs : 500;
+  if (options && options.lsmUnitPaths) lsmUnitPaths = options.lsmUnitPaths;
+  if (options && options.lsmDropInDir) lsmDropInDir = options.lsmDropInDir;
+  if (options && options.reloadFlag) reloadFlag = options.reloadFlag;
+  if (options && typeof options.reloadHoldMs === 'number') reloadHoldMs = options.reloadHoldMs;
   if (options && options.initDir) {
     initScriptPath = path.join(options.initDir, path.basename(initScriptPath));
     oldInitScriptPath = path.join(options.initDir, path.basename(oldInitScriptPath));
@@ -537,7 +625,7 @@ function init(options) {
         }
       }
       if (reloaded) {
-        execFile(systemctl, ['daemon-reload'], function () {
+        daemonReload(systemctl, function () {
           if (unmasked.length) execFile(systemctl, ['start'].concat(unmasked), function () {});
         });
       }
@@ -677,7 +765,7 @@ function switchService(id, disabled, cb, hiddenToo) {
        * it, and the switch showed Updating all that time (a C2, webOS 9.2.2).
        * stopPrograms ends it with SIGKILL after a few seconds instead.
        */
-      run(systemctl, ['daemon-reload'], function () {
+      daemonReload(systemctl, function () {
         run(systemctl, catItem.bin ? ['stop', '--no-block', catItem.unit] : ['stop', catItem.unit], function () {
           if (catItem.bin) {
             return stopPrograms(catItem, function () { cb({ ok: true, id: id, disabled: true, running: false }); });
@@ -689,7 +777,7 @@ function switchService(id, disabled, cb, hiddenToo) {
       try {
         if (fs.existsSync(maskFile)) fs.unlinkSync(maskFile);
       } catch (e) {}
-      run(systemctl, ['daemon-reload'], function () {
+      daemonReload(systemctl, function () {
         run(systemctl, ['start', catItem.unit], function () {
           cb({ ok: true, id: id, disabled: false, running: true });
         });
