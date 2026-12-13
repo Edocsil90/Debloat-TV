@@ -4311,5 +4311,11 @@
  "apps.remoteKeys.volumeHdrDim": {"text": "Темнее в HDR", "from": "Dimmer in HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"text": "Рисует его темнее во время HDR-видео, когда белый намного ярче.", "from": "Draws it darker while HDR video plays, when white is much brighter."},
  "srv.remoteKeys.badVolumeStyle": {"text": "Индикатор громкости должен быть lg, dial или slim", "from": "The volume display must be lg, dial or slim"},
- "srv.remoteKeys.noVolumeStyle": {"text": "Этот телевизор не может его показать", "from": "This TV cannot show it"}
+ "srv.remoteKeys.noVolumeStyle": {"text": "Этот телевизор не может его показать", "from": "This TV cannot show it"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "Формат аудио, определённый Sonos"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "Ночной режим"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Улучшение разборчивости речи"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "Тонкомпенсация"},
+ "audio.sonos.other": {"from": "Another source", "text": "Другой источник"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "По этому адресу не обнаружена поддерживаемая звуковая панель Sonos."}
 }

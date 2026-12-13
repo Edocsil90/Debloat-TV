@@ -4170,5 +4170,11 @@
  "apps.remoteKeys.volumeHdrDim": {"text": "أغمق في HDR", "from": "Dimmer in HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"text": "يرسمه أغمق أثناء تشغيل فيديو HDR، حين يكون الأبيض أسطع بكثير.", "from": "Draws it darker while HDR video plays, when white is much brighter."},
  "srv.remoteKeys.badVolumeStyle": {"text": "يجب أن يكون عرض مستوى الصوت lg أو dial أو slim", "from": "The volume display must be lg, dial or slim"},
- "srv.remoteKeys.noVolumeStyle": {"text": "لا يستطيع هذا التلفاز عرضه", "from": "This TV cannot show it"}
+ "srv.remoteKeys.noVolumeStyle": {"text": "لا يستطيع هذا التلفاز عرضه", "from": "This TV cannot show it"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "تنسيق الصوت الذي أبلغ عنه Sonos"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "الصوت الليلي"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "تحسين وضوح الحوار"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "جهارة الصوت"},
+ "audio.sonos.other": {"from": "Another source", "text": "مصدر آخر"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "لم يتم التعرّف على مكبّر صوت شريطي من Sonos مدعوم على هذا العنوان."}
 }

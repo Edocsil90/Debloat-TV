@@ -4184,5 +4184,11 @@
  "apps.remoteKeys.volumeHdrDim": {"text": "Sötétebb HDR-ben", "from": "Dimmer in HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"text": "Sötétebben rajzolja HDR-videó közben, amikor a fehér sokkal fényesebb.", "from": "Draws it darker while HDR video plays, when white is much brighter."},
  "srv.remoteKeys.badVolumeStyle": {"text": "A hangerő-kijelzés csak lg, dial vagy slim lehet", "from": "The volume display must be lg, dial or slim"},
- "srv.remoteKeys.noVolumeStyle": {"text": "Ez a TV nem tudja megjeleníteni", "from": "This TV cannot show it"}
+ "srv.remoteKeys.noVolumeStyle": {"text": "Ez a TV nem tudja megjeleníteni", "from": "This TV cannot show it"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "A Sonos által jelzett hangformátum"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "Éjszakai hang"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Beszédkiemelés"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "Hangerő-kompenzáció"},
+ "audio.sonos.other": {"from": "Another source", "text": "Másik forrás"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Ezen a címen nem található támogatott Sonos hangprojektor."}
 }

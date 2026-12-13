@@ -4320,5 +4320,11 @@
  "apps.remoteKeys.volumeHdrDim": {"from": "Dimmer in HDR", "text": "Mörkare i HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"from": "Draws it darker while HDR video plays, when white is much brighter.", "text": "Ritar den mörkare medan HDR-video spelas, då vitt är mycket ljusare."},
  "srv.remoteKeys.badVolumeStyle": {"from": "The volume display must be lg, dial or slim", "text": "Volymvisningen måste vara lg, dial eller slim"},
- "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "Den här TV:n kan inte visa den"}
+ "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "Den här TV:n kan inte visa den"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "Ljudformat som rapporteras av Sonos"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "Nattljud"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Talförbättring"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "Loudness"},
+ "audio.sonos.other": {"from": "Another source", "text": "Annan källa"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Ingen Sonos-soundbar som stöds hittades på den här adressen."}
 }

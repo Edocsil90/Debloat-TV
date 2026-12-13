@@ -4178,5 +4178,11 @@
  "apps.remoteKeys.volumeHdrDim": {"text": "Mais escuro em HDR", "from": "Dimmer in HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"text": "Mostra-o mais escuro durante vídeo HDR, quando o branco é muito mais brilhante.", "from": "Draws it darker while HDR video plays, when white is much brighter."},
  "srv.remoteKeys.badVolumeStyle": {"text": "O indicador de volume tem de ser lg, dial ou slim", "from": "The volume display must be lg, dial or slim"},
- "srv.remoteKeys.noVolumeStyle": {"text": "Esta TV não o pode mostrar", "from": "This TV cannot show it"}
+ "srv.remoteKeys.noVolumeStyle": {"text": "Esta TV não o pode mostrar", "from": "This TV cannot show it"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "Formato de áudio indicado pelo Sonos"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "Som noturno"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Melhoria de voz"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "Sonoridade"},
+ "audio.sonos.other": {"from": "Another source", "text": "Outra fonte"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Não foi identificada uma barra de som Sonos compatível neste endereço."}
 }

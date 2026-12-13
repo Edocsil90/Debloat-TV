@@ -4244,5 +4244,11 @@
  "apps.remoteKeys.volumeHdrDim": {"text": "Ciemniejszy w HDR", "from": "Dimmer in HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"text": "Rysuje go ciemniej podczas filmów HDR, gdy biel jest dużo jaśniejsza.", "from": "Draws it darker while HDR video plays, when white is much brighter."},
  "srv.remoteKeys.badVolumeStyle": {"text": "Wskaźnik głośności musi być lg, dial lub slim", "from": "The volume display must be lg, dial or slim"},
- "srv.remoteKeys.noVolumeStyle": {"text": "Ten telewizor nie może go pokazać", "from": "This TV cannot show it"}
+ "srv.remoteKeys.noVolumeStyle": {"text": "Ten telewizor nie może go pokazać", "from": "This TV cannot show it"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "Format dźwięku zgłaszany przez Sonos"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "Tryb nocny"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Wzmocnienie dialogów"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "Korekcja głośności"},
+ "audio.sonos.other": {"from": "Another source", "text": "Inne źródło"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Pod tym adresem nie rozpoznano obsługiwanego soundbara Sonos."}
 }

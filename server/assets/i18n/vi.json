@@ -4186,5 +4186,11 @@
  "apps.remoteKeys.volumeHdrDim": {"from": "Dimmer in HDR", "text": "Tối hơn khi HDR"},
  "apps.remoteKeys.volumeHdrDimDesc": {"from": "Draws it darker while HDR video plays, when white is much brighter.", "text": "Vẽ tối hơn khi phát video HDR, lúc màu trắng sáng hơn nhiều."},
  "srv.remoteKeys.badVolumeStyle": {"from": "The volume display must be lg, dial or slim", "text": "Hiển thị âm lượng phải là lg, dial hoặc slim"},
- "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "TV này không thể hiển thị nó"}
+ "srv.remoteKeys.noVolumeStyle": {"from": "This TV cannot show it", "text": "TV này không thể hiển thị nó"},
+ "audio.sonos.signal": {"from": "Audio format reported by Sonos", "text": "Định dạng âm thanh do Sonos báo cáo"},
+ "audio.sonos.night": {"from": "Night Sound", "text": "Âm thanh ban đêm"},
+ "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Tăng cường lời thoại"},
+ "audio.sonos.loudness": {"from": "Loudness", "text": "Bù âm lượng"},
+ "audio.sonos.other": {"from": "Another source", "text": "Nguồn khác"},
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Không nhận diện được loa thanh Sonos được hỗ trợ tại địa chỉ này."}
 }
