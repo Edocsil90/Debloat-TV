@@ -4417,5 +4417,10 @@
  "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Talförbättring"},
  "audio.sonos.loudness": {"from": "Loudness", "text": "Loudness"},
  "audio.sonos.other": {"from": "Another source", "text": "Annan källa"},
- "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Ingen Sonos-soundbar som stöds hittades på den här adressen."}
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Ingen Sonos-soundbar som stöds hittades på den här adressen."},
+ "audio.outputPreference.title": {"from": "Preferred sound output", "text": "Föredragen ljudutgång"},
+ "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Återställer den här utgången om TV:n använder en annan i mer än två sekunder."},
+ "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Vänta medan ljud spelas upp via trådbundna hörlurar eller Bluetooth-enheter, inklusive högtalare."},
+ "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Pausa när hörlurar används"},
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Välj en tillgänglig ljudutgång."}
 }

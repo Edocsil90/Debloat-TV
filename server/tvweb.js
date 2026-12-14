@@ -1020,6 +1020,7 @@ controls.init({
   clearLunaCache: clearLunaCache,
   config: CONFIG,
   pointerChanged: function () { if (!pointer.isEnabled()) pointer.stop(); },
+  outputPreferenceChanged: audioCapabilities.refreshOutputPreference,
   telemetry: telemetry,
   oled: oled,
   privacy: privacy,
@@ -1054,6 +1055,15 @@ controls.init({
 });
 
 var doControl = controls.doControl;
+if (!CLI_MODE) audioCapabilities.initOutputPreference({
+  config: CONFIG,
+  state: liveState,
+  control: doControl,
+  onRestored: function (event) {
+    if (!activeMqttClient || !activeMqttClient.connected) return;
+    activeMqttClient.publish(activeMqttTopics.eventsSoundOutputRestored, JSON.stringify(event), false);
+  }
+});
 
 
 
@@ -1599,6 +1609,7 @@ var MQTT_STATUS = {
   lastPublish: 0
 };
 var activeMqttClient = null;
+var activeMqttTopics = null;
 
 function mqttStatus(state, detail) {
   if (MQTT_STATUS.state !== state) MQTT_STATUS.since = Date.now();
@@ -1654,6 +1665,7 @@ function setupHomeAssistant() {
     }
   });
   activeMqttClient = mqttClient;
+  activeMqttTopics = mqttTopics;
   piccap.attachMqtt({ client: mqttClient, prefix: pfx, allowControl: CONFIG.allowControl });
   huesync.attachMqtt({ client: mqttClient, prefix: pfx, allowControl: CONFIG.allowControl });
   piccapChanged = function () {

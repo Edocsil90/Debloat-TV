@@ -4283,5 +4283,10 @@
  "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Tăng cường lời thoại"},
  "audio.sonos.loudness": {"from": "Loudness", "text": "Bù âm lượng"},
  "audio.sonos.other": {"from": "Another source", "text": "Nguồn khác"},
- "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Không nhận diện được loa thanh Sonos được hỗ trợ tại địa chỉ này."}
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Không nhận diện được loa thanh Sonos được hỗ trợ tại địa chỉ này."},
+ "audio.outputPreference.title": {"from": "Preferred sound output", "text": "Đầu ra âm thanh ưu tiên"},
+ "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Khôi phục đầu ra này nếu TV chuyển sang đầu ra khác trong hơn hai giây."},
+ "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Chờ khi âm thanh đang phát qua tai nghe có dây hoặc thiết bị Bluetooth, kể cả loa."},
+ "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Tạm dừng khi dùng tai nghe"},
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Chọn một đầu ra âm thanh khả dụng."}
 }

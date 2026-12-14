@@ -4267,5 +4267,10 @@
  "audio.sonos.speech": {"from": "Speech Enhancement", "text": "Melhoria da fala"},
  "audio.sonos.loudness": {"from": "Loudness", "text": "Sonoridade"},
  "audio.sonos.other": {"from": "Another source", "text": "Outra fonte"},
- "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Nenhuma soundbar Sonos compatível foi identificada neste endereço."}
+ "audio.sonos.unsupported": {"from": "This address did not identify a supported Sonos soundbar.", "text": "Nenhuma soundbar Sonos compatível foi identificada neste endereço."},
+ "audio.outputPreference.title": {"from": "Preferred sound output", "text": "Saída de áudio preferida"},
+ "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Restaura esta saída se a TV usar outra por mais de dois segundos."},
+ "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Aguarde enquanto o som sai por fones com fio ou dispositivos Bluetooth, incluindo caixas de som."},
+ "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Pausar ao usar fones de ouvido"},
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Escolha uma saída de áudio disponível."}
 }
