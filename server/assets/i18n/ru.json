@@ -4413,5 +4413,9 @@
  "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Восстанавливает этот выход, если телевизор переключился на другой более чем на две секунды."},
  "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Подождать, пока звук воспроизводится через проводные наушники или устройства Bluetooth, включая колонки."},
  "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Приостановить при использовании наушников"},
- "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Выберите доступный аудиовыход."}
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Выберите доступный аудиовыход."},
+ "tools.debug.title": {"text": "Журнал отладки", "from": "Debug logging"},
+ "tools.debug.desc": {"text": "Записывает часть обращений к службам телевизора и время нажатий кнопок пульта. Запись прекращается по таймеру или при перезапуске Debloat-TV.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
+ "tools.debug.download": {"text": "Скачать диагностику", "from": "Download diagnostics"},
+ "tools.debug.fixed": {"text": "Включено в настройках сервера", "from": "Enabled in server settings"}
 }

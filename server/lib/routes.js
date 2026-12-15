@@ -138,6 +138,7 @@ var askModule = null;
 var updaterModule = null;
 /** @type {typeof import('./logs')} */
 var logsModule = null;
+var debugConfigured = false;
 var tvAppFn = null;
 var restartSelfFn = null;
 /** @type {typeof import('./repo')} */
@@ -2692,6 +2693,15 @@ function handleRequest(req, res) {
     });
   }
 
+  if (pathname === '/api/logs/debug' && req.method === 'POST' && logsModule) {
+    if (!config.allowControl || debugConfigured) return send(res, 403, JSON.stringify({ ok: false }));
+    return readJsonBody(req, res, function (body) {
+      if (!body || !logsModule.setDebugMinutes(body.minutes, Date.now())) return send(res, 400, JSON.stringify({ ok: false }));
+      console.log('logs: temporary debug logging ' + (body.minutes ? 'on for ' + body.minutes + ' min' : 'off'));
+      send(res, 200, JSON.stringify({ ok: true, debugMs: logsModule.debugRemaining(Date.now()) }));
+    });
+  }
+
   if (pathname === '/api/logs') {
     if (!logsModule) return send(res, 503, JSON.stringify({ ok: false, error: 'logs module unavailable' }));
     var sourcesParam = u.query.sources ? String(u.query.sources).split(',') : null;
@@ -2706,6 +2716,9 @@ function handleRequest(req, res) {
       redact: redactParam
     }, function (err, result) {
       if (err) return send(res, 500, JSON.stringify({ ok: false, error: err.message }));
+      result.debugMs = logsModule.debugRemaining(Date.now());
+      result.debugConfigured = debugConfigured;
+      result.debugAllowed = !!config.allowControl;
       send(res, 200, JSON.stringify(result));
     });
   }
@@ -3684,6 +3697,7 @@ function init(opts) {
   if (opts.ask) askModule = opts.ask;
   if (opts.updater) updaterModule = opts.updater;
   if (opts.logs) logsModule = opts.logs;
+  debugConfigured = !!opts.debugConfigured;
   if (opts.tvApp) tvAppFn = opts.tvApp;
   if (opts.restartSelf) restartSelfFn = opts.restartSelf;
   if (opts.piccapStatus) piccapStatusFn = opts.piccapStatus;

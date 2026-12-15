@@ -4331,5 +4331,9 @@
  "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Palauttaa tämän lähdön, jos TV käyttää toista lähtöä yli kaksi sekuntia."},
  "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Odota, kunnes ääntä ei enää toisteta langallisilla kuulokkeilla tai Bluetooth-laitteilla, kuten kaiuttimilla."},
  "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Keskeytä kuulokkeita käytettäessä"},
- "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Valitse käytettävissä oleva äänilähtö."}
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Valitse käytettävissä oleva äänilähtö."},
+ "tools.debug.title": {"text": "Virheenkorjausloki", "from": "Debug logging"},
+ "tools.debug.desc": {"text": "Kirjaa otoksen television palvelukutsuista ja kaukosäätimen painallusten ajoitukset. Kirjaus päättyy ajan kuluttua tai kun Debloat-TV käynnistyy uudelleen.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
+ "tools.debug.download": {"text": "Lataa diagnostiikkatiedot", "from": "Download diagnostics"},
+ "tools.debug.fixed": {"text": "Käytössä palvelimen asetuksissa", "from": "Enabled in server settings"}
 }

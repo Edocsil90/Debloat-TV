@@ -177,7 +177,7 @@ function getActiveLogLevel() {
 }
 
 function logStamp(fn, levelTag, args) {
-  var activeLevel = getActiveLogLevel();
+  var activeLevel = levelTag === 'DBG' && logsModule.debugRemaining(Date.now()) ? 'debug' : getActiveLogLevel();
   if (!logsModule.shouldLog(levelTag, activeLevel)) {
     return;
   }
@@ -586,7 +586,7 @@ if (!CONFIG_UNREADABLE) lastPort.save(CONFIG_FILE, CONFIG.port);
 })();
 // At the debug level each luna call is logged as it starts and ends, flushed
 // to disk, for a TV that restarts itself (#746).
-lunaTransport.setDebug(getActiveLogLevel() === 'debug');
+lunaTransport.setDebug(getActiveLogLevel() === 'debug', logsModule.sampleDebugCall);
 // What the Server tab shows of it, with the links to report how it went where it is untried.
 function palmbusInfo() {
   var st = lunaTransport.palmbusStatus();
@@ -1438,6 +1438,7 @@ routes.init({
   },
   appsChanged: appsChanged,
   logs: logsModule,
+  debugConfigured: getActiveLogLevel() === 'debug',
   version: TVWEB_VERSION,
   displayVersion: TVWEB_DISPLAY_VERSION
 });

@@ -4286,5 +4286,9 @@
  "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Ripristina questa uscita se il televisore ne usa un’altra per più di due secondi."},
  "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Attendi mentre l’audio viene riprodotto tramite cuffie cablate o dispositivi Bluetooth, inclusi gli altoparlanti."},
  "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Sospendi quando usi le cuffie"},
- "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Scegli un’uscita audio disponibile."}
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Scegli un’uscita audio disponibile."},
+ "tools.debug.title": {"text": "Registro di debug", "from": "Debug logging"},
+ "tools.debug.desc": {"text": "Registra un campione delle chiamate ai servizi del TV e i tempi dei tasti del telecomando. Si interrompe allo scadere del timer o al riavvio di Debloat-TV.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
+ "tools.debug.download": {"text": "Scarica diagnostica", "from": "Download diagnostics"},
+ "tools.debug.fixed": {"text": "Attivato nelle impostazioni del server", "from": "Enabled in server settings"}
 }

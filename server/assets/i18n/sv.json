@@ -4422,5 +4422,9 @@
  "audio.outputPreference.desc": {"from": "Restore this output if the TV switches to another one for more than two seconds.", "text": "Återställer den här utgången om TV:n använder en annan i mer än två sekunder."},
  "audio.outputPreference.pauseDesc": {"from": "Wait while sound goes to wired headphones or Bluetooth audio, including speakers.", "text": "Vänta medan ljud spelas upp via trådbundna hörlurar eller Bluetooth-enheter, inklusive högtalare."},
  "audio.outputPreference.pause": {"from": "Pause while using headphones", "text": "Pausa när hörlurar används"},
- "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Välj en tillgänglig ljudutgång."}
+ "srv.audio.outputPreferenceInvalid": {"from": "Choose an available sound output.", "text": "Välj en tillgänglig ljudutgång."},
+ "tools.debug.title": {"text": "Felsökningsloggning", "from": "Debug logging"},
+ "tools.debug.desc": {"text": "Loggar ett urval av anrop till tv:ns tjänster och tider för knapptryckningar på fjärrkontrollen. Stoppas när tiden går ut eller Debloat-TV startas om.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
+ "tools.debug.download": {"text": "Hämta diagnostik", "from": "Download diagnostics"},
+ "tools.debug.fixed": {"text": "Aktiverat i serverinställningarna", "from": "Enabled in server settings"}
 }
