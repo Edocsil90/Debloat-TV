@@ -59,6 +59,8 @@ change: a docs-only change needs no TV testing or translation.
   Finnish, French, Hungarian, Italian, Polish, European and Brazilian
   Portuguese, Russian, Spanish, Swedish and Vietnamese for the dashboards, and
   German too for Debloat-TV Home.
+  Omit untranslated entries from partial translations. Blank text fails the
+  checks, including in screen saver names, descriptions and choices.
   `python3 scripts/check-strings.py --missing` lists what is left.
 * **Docs updated:** the pages that describe what it changes, as in
   [Docs](#docs).
