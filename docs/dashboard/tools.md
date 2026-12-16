@@ -32,8 +32,11 @@ of the log during a long session.
 
 **Download diagnostics** saves the latest 1,000 Debloat-TV entries, or
 as many as are available, regardless of the filters on screen. It always
-hides private details using the same rules as Export. Download soon after
-the problem occurs and check the file before sharing it.
+hides private details using the same rules as Export. It also requests
+the current [CPU and memory lists](metrics.md#performance), including
+app names or IDs and process numbers. Sampling takes about five seconds.
+If a list is unavailable, the download still includes the log.
+Download while the problem is happening and check the file before sharing it.
 
 ### Log levels
 

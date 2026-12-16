@@ -4276,5 +4276,7 @@
  "tools.debug.title": {"text": "تسجيل تصحيح الأخطاء", "from": "Debug logging"},
  "tools.debug.desc": {"text": "يسجّل عيّنة من استدعاءات خدمات التلفزيون وتوقيتات ضغطات أزرار جهاز التحكم. يتوقف عند انتهاء المؤقت أو إعادة تشغيل Debloat-TV.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "تنزيل بيانات التشخيص", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "مفعّل في إعدادات الخادم", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "مفعّل في إعدادات الخادم", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "عملية مشتركة للنظام", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "تشمل بيانات التشخيص أسماء التطبيقات والاستخدام الحالي للمعالج والذاكرة.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

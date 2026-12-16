@@ -5187,6 +5187,7 @@ module.exports = {
   programme: programme,
   enabled: function () { return readConfig().enabled; },
   isStandalone: isStandalone,
+  replacesLgHome: function () { return !isStandalone() && takeover.mounted(); },
   lastCardApp: function () { return lastCard; },
   haBarInHomeBar: haBarInHomeBar,
   portName: portName,

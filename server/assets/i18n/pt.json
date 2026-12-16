@@ -4284,5 +4284,7 @@
  "tools.debug.title": {"text": "Registo de depuração", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Regista uma amostra das chamadas aos serviços da TV e os tempos das teclas do comando. Para quando o tempo termina ou o Debloat-TV reinicia.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Transferir diagnóstico", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Ativado nas definições do servidor", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Ativado nas definições do servidor", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Processo de sistema partilhado", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "O diagnóstico inclui os nomes das aplicações e a utilização atual do processador e da memória.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

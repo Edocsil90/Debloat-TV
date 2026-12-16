@@ -4426,5 +4426,7 @@
  "tools.debug.title": {"text": "Felsökningsloggning", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Loggar ett urval av anrop till tv:ns tjänster och tider för knapptryckningar på fjärrkontrollen. Stoppas när tiden går ut eller Debloat-TV startas om.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Hämta diagnostik", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Aktiverat i serverinställningarna", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Aktiverat i serverinställningarna", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Delad systemprocess", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Diagnostiken innehåller appnamn och aktuell processor- och minnesanvändning.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

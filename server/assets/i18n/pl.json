@@ -4350,5 +4350,7 @@
  "tools.debug.title": {"text": "Rejestrowanie diagnostyczne", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Zapisuje próbkę wywołań usług telewizora i czasy naciśnięć przycisków pilota. Kończy się po upływie czasu lub ponownym uruchomieniu Debloat-TV.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Pobierz dane diagnostyczne", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Włączono w ustawieniach serwera", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Włączono w ustawieniach serwera", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Wspólny proces systemowy", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Diagnostyka obejmuje nazwy aplikacji oraz bieżące użycie procesora i pamięci.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

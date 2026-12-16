@@ -4292,5 +4292,7 @@
  "tools.debug.title": {"text": "Ghi nhật ký gỡ lỗi", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Ghi lại một số lệnh gọi dịch vụ TV và thời gian nhấn phím điều khiển. Dừng khi hết giờ hoặc khi Debloat-TV khởi động lại.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Tải dữ liệu chẩn đoán", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Đã bật trong cài đặt máy chủ", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Đã bật trong cài đặt máy chủ", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Tiến trình hệ thống dùng chung", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Dữ liệu chẩn đoán bao gồm tên ứng dụng và mức sử dụng CPU và bộ nhớ hiện tại.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

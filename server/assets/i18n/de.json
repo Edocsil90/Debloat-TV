@@ -994,5 +994,7 @@
  "tools.debug.fixed": {"text": "In den Servereinstellungen aktiviert", "from": "Enabled in server settings"},
  "ctl.sleep.30": {"text": "30 Min.", "from": "30 min"},
  "ctl.sleep.120": {"text": "120 Min.", "from": "120 min"},
- "ctl.sleep.minutes": {"text": "{n} Min.", "from": "{n} min"}
+ "ctl.sleep.minutes": {"text": "{n} Min.", "from": "{n} min"},
+ "metrics.processes.shared": {"text": "Gemeinsamer Systemprozess", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Die Diagnose enthält App-Namen sowie die aktuelle CPU- und Speicherauslastung.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

@@ -4335,5 +4335,7 @@
  "tools.debug.title": {"text": "Virheenkorjausloki", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Kirjaa otoksen television palvelukutsuista ja kaukosäätimen painallusten ajoitukset. Kirjaus päättyy ajan kuluttua tai kun Debloat-TV käynnistyy uudelleen.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Lataa diagnostiikkatiedot", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Käytössä palvelimen asetuksissa", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Käytössä palvelimen asetuksissa", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Jaettu järjestelmäprosessi", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Diagnostiikka sisältää sovellusten nimet sekä suorittimen ja muistin tämänhetkisen käytön.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

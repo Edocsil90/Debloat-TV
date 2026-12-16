@@ -4417,5 +4417,7 @@
  "tools.debug.title": {"text": "Журнал отладки", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Записывает часть обращений к службам телевизора и время нажатий кнопок пульта. Запись прекращается по таймеру или при перезапуске Debloat-TV.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Скачать диагностику", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Включено в настройках сервера", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Включено в настройках сервера", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Общий системный процесс", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Диагностика включает названия приложений и данные о текущей загрузке процессора и использовании памяти.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

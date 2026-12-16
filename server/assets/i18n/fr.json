@@ -4276,5 +4276,7 @@
  "tools.debug.title": {"text": "Journal de débogage", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Enregistre un échantillon des appels aux services du téléviseur et les délais des touches de la télécommande. S’arrête à la fin du délai ou au redémarrage de Debloat-TV.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Télécharger le diagnostic", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "Activé dans les paramètres du serveur", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "Activé dans les paramètres du serveur", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Processus système partagé", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "Le diagnostic inclut le nom des applications et l’utilisation actuelle du processeur et de la mémoire.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }

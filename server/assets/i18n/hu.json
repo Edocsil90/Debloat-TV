@@ -4290,5 +4290,7 @@
  "tools.debug.title": {"text": "Hibakeresési naplózás", "from": "Debug logging"},
  "tools.debug.desc": {"text": "Rögzíti a tévé szolgáltatáshívásainak egy részét és a távirányító gombnyomásainak időzítését. Az időzítő lejártakor vagy a Debloat-TV újraindításakor leáll.", "from": "Records a sample of TV service calls and remote key timings. Stops when the timer ends or Debloat-TV restarts."},
  "tools.debug.download": {"text": "Diagnosztika letöltése", "from": "Download diagnostics"},
- "tools.debug.fixed": {"text": "A kiszolgáló beállításaiban engedélyezve", "from": "Enabled in server settings"}
+ "tools.debug.fixed": {"text": "A kiszolgáló beállításaiban engedélyezve", "from": "Enabled in server settings"},
+ "metrics.processes.shared": {"text": "Megosztott rendszerfolyamat", "from": "Shared system process"},
+ "tools.debug.processes": {"text": "A diagnosztika tartalmazza az alkalmazások nevét, valamint a processzor és a memória aktuális használatát.", "from": "Diagnostics include app names and current CPU and memory usage."}
 }
