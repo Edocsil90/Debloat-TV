@@ -1,7 +1,8 @@
 #!/bin/sh
 # Opens an issue when Glasshouse, which Debloat-TV is built on, publishes a
-# release that main has not merged. It changes no code: each upstream release
-# is merged, audited and tried on a TV by hand before Debloat-TV releases it.
+# release newer than the last one reviewed (scripts/glasshouse-reviewed). It
+# changes no code: the owner picks which of a release's features Debloat-TV
+# takes, and those are brought over one by one.
 #
 #   scripts/upstream-watch.sh            needs gh, signed in, and a full clone
 #   UPSTREAM_REPO=owner/name             another upstream
@@ -20,8 +21,10 @@ git fetch -q --no-tags "https://github.com/$UPSTREAM_REPO.git" \
   "+refs/tags/$tag:refs/upstream-watch/$tag"
 upstream="refs/upstream-watch/$tag"
 
-if git merge-base --is-ancestor "$upstream" HEAD; then
-  echo "Glasshouse $tag is already merged"
+reviewed=$(tr -d '[:space:]' < scripts/glasshouse-reviewed)
+newest=$(printf '%s\n%s\n' "$reviewed" "$tag" | sort -V | tail -n 1)
+if [ "$tag" = "$reviewed" ] || [ "$newest" = "$reviewed" ]; then
+  echo "Glasshouse $tag is already reviewed"
   exit 0
 fi
 
@@ -32,7 +35,9 @@ if [ "$open" != "0" ]; then
   exit 0
 fi
 
-base=$(git merge-base "$upstream" HEAD)
+git fetch -q --no-tags "https://github.com/$UPSTREAM_REPO.git" \
+  "+refs/tags/$reviewed:refs/upstream-watch/$reviewed"
+base="refs/upstream-watch/$reviewed"
 commits=$(git rev-list --count "$base..$upstream")
 
 # The parts where an upstream change could weaken Debloat-TV's hardening or
@@ -57,9 +62,9 @@ hosts=$(git diff "$base" "$upstream" -- server ':!server/assets/i18n' |
 [ -n "$hosts" ] || hosts='- none'
 
 body=$(cat <<EOF
-Glasshouse [$tag](https://github.com/$UPSTREAM_REPO/releases/tag/$tag) is out, $commits commits past what main has merged.
+Glasshouse [$tag](https://github.com/$UPSTREAM_REPO/releases/tag/$tag) is out, $commits commits past $reviewed, the last release reviewed.
 
-Before Debloat-TV takes it: merge it on a branch with the rebrand, keep the hardening, audit the changes, run the checks, try it on a TV, then release.
+Before Debloat-TV takes anything from it: list its features with what each brings and risks, let the owner choose, then bring the chosen ones over with the rebrand and the hardening, run the checks, try them on a TV, and release.
 
 ### Sensitive files changed upstream
 

@@ -436,31 +436,39 @@ cannot run beside this workflow.
 
 ## Glasshouse releases
 
-Debloat-TV is built on Glasshouse, and takes its releases by hand: a TV
-installs only releases of this repository, signed with its key.
+Debloat-TV is built on Glasshouse, but does not take its releases whole: the
+owner chooses which features come over, and a TV installs only releases of
+this repository, signed with its key.
+[`scripts/glasshouse-reviewed`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/glasshouse-reviewed)
+names the last Glasshouse release reviewed.
 [`upstream-watch.yml`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/upstream-watch.yml)
 runs [`scripts/upstream-watch.sh`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/upstream-watch.sh)
-every Monday. When Glasshouse's latest release is not in main's history, it
-opens an issue naming the files it changed where the hardening lives (routes,
-updates, installs, the network, MQTT, `deploy.sh`, CI) and the addresses new
-server code reaches. `DRY_RUN=1` prints the issue instead.
+every Monday. When Glasshouse's latest release is newer, it opens an issue
+naming the files it changed where the hardening lives (routes, updates,
+installs, the network, MQTT, `deploy.sh`, CI) and the addresses new server
+code reaches. `DRY_RUN=1` prints the issue instead.
 
-Taking a release:
+Taking features from a release:
 
-1. Merge Glasshouse's release tag on a branch. Before resolving conflicts,
-   run [`scripts/rebrand-upstream.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/rebrand-upstream.py)
-   over Glasshouse's side and the merge base of each conflicted file and
-   merge them again with `git merge-file`, so only real conflicts remain;
-   then run it over every file the release changed.
-2. Keep the hardening: the Host check on every `/api/` route, the token for
+1. List the release's features since the reviewed one, each with what it
+   brings, its risk, and whether it should come over on by default, off by
+   default, or not at all. Security fixes are listed apart. Nothing is
+   branched until the owner has chosen.
+2. On a branch from main, cherry-pick the chosen features' commits from
+   Glasshouse (`git cherry-pick -x`), oldest first. Before resolving a
+   conflict, run [`scripts/rebrand-upstream.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/rebrand-upstream.py)
+   over Glasshouse's side and the base of each conflicted file and merge them
+   again with `git merge-file`, so only real conflicts remain; then run it
+   over every file the commit changed.
+3. Keep the hardening: the Host check on every `/api/` route, the token for
    installs from the network (community add-ons included), the MQTT
    allowlist, signed updates from this repository, no built-in community
    catalog, and the fork's modules in `deploy.sh`'s `FILES`.
-3. Audit what changed in the files the issue names, run every check above
-   and `check-upgrade.js`, and open the pull request as a draft.
-4. Deploy the branch to a TV, record it under Testing, then merge with a
-   merge commit (a squash loses the record that the release is merged) and
-   publish a release.
+4. Set `scripts/glasshouse-reviewed` to the release, run every check above
+   and `check-upgrade.js`, and open the pull request as a draft. A release
+   from which nothing is taken only moves `scripts/glasshouse-reviewed`.
+5. Deploy the branch to a TV, record it under Testing, merge it and publish a
+   release.
 
 ## Running them locally
 
