@@ -166,6 +166,13 @@ var FULL_HOME_REASONS = ['aiKey', 'lastPowerOn', 'localKey', 'remoteKey', 'senio
  * 2 s and was then covered, so it is opened after that.
  */
 var WAKE_SETTLE_MS = 4500;
+/*
+ * webOS 5 and 6: how long LG's Home, which bootd opens itself at a wake from
+ * Quick Start+, stays in front before Debloat-TV Home is opened over it
+ * (lgHomeAtWake). Nothing takes the screen back from it there as the input
+ * does elsewhere, so the wait for the input is not needed.
+ */
+var LG_HOME_WAKE_MS = 1000;
 // How long after opening it Home is opened once more if the input comes back in front.
 var WAKE_REOPEN_MS = 4000;
 // After a wake on webOS 11, how long the view is left before it is opened
@@ -174,6 +181,16 @@ var WAKE11_REOPEN_MS = 4000;
 var WAKE11_CLOSED_MS = 2000;
 // After the compositor restarted (lib/guidepatch), how long before the view is closed and opened again: the compositor is up by then.
 var COMPOSITOR_UP_MS = 8000;
+var compositorTimer = null;
+var compositorReopenTimer = null;
+/*
+ * How long sam may name nothing in front, with the TV on, before the windows
+ * on screen are read (#2029).
+ */
+var NOTHING_FRONT_MS = 10000;
+var nothingFrontMs = NOTHING_FRONT_MS;
+var nothingTimer = null;
+var nothingReopenTimer = null;
 /*
  * Where giving LG's Home its place back restarts sam (webOS 5 and 6), the TV's
  * last-input handler puts the input or app back over LG's Home about 3 s later
@@ -476,6 +493,9 @@ var escaped = false;
 var foreground = '';
 // When something other than the view last came to the front, for the open watch.
 var otherOpenedAt = 0;
+// When the view last opened a tile: the owner's own choice, which a wake's own opening of Home must not undo.
+var viewOpenedAt = 0;
+var viewOpenedSinceStandby = false;
 /*
  * An app opened from the view, and when. Hidden for it, the view stops beating
  * while the app has no window in front yet: Nuvio on a 55NANO756PR (webOS
@@ -519,6 +539,7 @@ var holdTimer = null;
 var homeDownAt = 0;
 // After a short Home press, the check that the view came to the front.
 var openTimer = null;
+var openGen = 0;   // a newer watchOpen, or stopOpenWatch, ends an older one's window check
 // WebAppMgr being started again for a view that did not draw.
 var recovering = false;
 var powerActive = true;
@@ -544,6 +565,7 @@ var wakeOpen = null;
 // Home opened over the input after a wake, until the input has had its chance to take it back.
 var wakeReopen = null;
 var wakeSettleMs = WAKE_SETTLE_MS;
+var lgHomeWakeMs = LG_HOME_WAKE_MS;
 var guideCache = { at: 0, data: {}, key: '' };
 var listCache = {};
 var changing = false;
@@ -1960,8 +1982,11 @@ function catalogueText() {
 
 /*
  * The Inputs tab's state for each HDMI input agrees with the HDMI view:
- * plugged in by the TV's input service, but with no powered source on the
- * cable and no picture, it is no signal, not connected. On copies: the
+ * plugged in by the TV's input service, but with no picture coming in, it is
+ * no signal, not connected. A source's +5V on the cable is not enough: a
+ * MacBook asleep on a C2's HDMI 2 kept it up, with no link, while the HDMI
+ * view said "Device seen, no signal", and so does every input with the TV
+ * off. Connected takes the receiver's link (PHY lock). On copies: the
  * devices are the cached list itself, and a flag set on it would be saved to
  * home-lists.json and differ from every fresh read, reloading the view each
  * time the list was read again.
@@ -1971,7 +1996,7 @@ function markNoSignal(c, done) {
   hdmiSignalFn(function (byInput) {
     c.devices = c.devices.map(function (d) {
       var sig = d && !d.unused && !d.kind && d.port ? byInput[d.port] : null;
-      if (!sig || sig.powered || sig.locked) return d;
+      if (!sig || sig.locked) return d;
       var copy = {};
       Object.keys(d).forEach(function (k) { copy[k] = d[k]; });
       copy.noSignal = true;
@@ -2748,6 +2773,18 @@ function open(body, cb) {
   console.log('home: open ' + kind + ' ' + id);
   // Only the view opens tiles: asked to, it is up, whether or not it beat first.
   beats++;
+  /*
+   * Picked on the view just after a wake, a C6 (webOS 11.1) went to HDMI 1 and
+   * was then taken back to Home: the input coming to the front was taken for
+   * the one bootd opens, and the reopening after the wake closed Home under
+   * the launch. The owner's choice ends both. The page's escape when its
+   * first load fails is no choice: the reopening may yet bring the page back.
+   */
+  if (!(body && body.recovery)) {
+    viewOpenedAt = nowMs();
+    viewOpenedSinceStandby = true;
+    cancelWake();
+  }
   if (kind === 'lg' || (kind === 'app' && id === LG_HOME_TILE)) {
     /*
      * The page's escape when its first load fails. Not on webOS 4, where LG's
@@ -3004,7 +3041,8 @@ function watchLgHome() {
   // Not while a switch runs: giving LG's Home its place back opens it.
   if (switchBusy || !switchWant || !takeover.mounted()) return;
   if (flutterHome() && takeover.stopLgHome()) console.log('home: LG\'s Home was started again behind Debloat-TV Home; stopped it');
-  if (++lgHomeTicks % LG_PRELOAD_EVERY === 0) preloadLgHome(false);
+  // The preload manager can leave refresh requests pending in standby (#2018).
+  if (powerActive && ++lgHomeTicks % LG_PRELOAD_EVERY === 0) preloadLgHome(false);
 }
 
 // ---------------------------------------------------------------- settings
@@ -3159,6 +3197,8 @@ function disable(cb) {
   wasEnabled = false;
   escaped = false;
   cancelWake();
+  cancelCompositorReopen();
+  stopNothingWatch();
   stopBeatWatch();
   syncWakeHome();
   switchTo(false, function (r) {
@@ -3270,6 +3310,17 @@ function holdLgAutoLaunch(cb) {
     var check = typeof s.checkHomeAutoLaunchValue === 'string' ? s.checkHomeAutoLaunchValue : null;
     var c = readConfig();
     if (value === 'off') return cb(true);
+    /*
+     * Off chosen on the dashboard stays off. A CX (webOS 5.6.2) read LG's
+     * setting as on again at each start, which was then kept as the owner's
+     * choice, so Open Home at power-on came back on after every reboot (#2048).
+     */
+    if (c.lgAutoLaunch === 'off') {
+      return writeSettings({ homeAutoLaunch: 'off' }, function (ok) {
+        if (!ok) console.log('home: could not switch LG\'s Home auto launch off');
+        cb(ok);
+      });
+    }
     if (c.lgAutoLaunch === null || c.lgAutoLaunch === 'off') c.lgAutoLaunchCheck = check;
     c.lgAutoLaunch = value;
     if (!saveConfig()) return cb(false);
@@ -3426,7 +3477,8 @@ function setAutoLaunch(on, cb) {
     var quickStart = r && r.settings && typeof r.settings.quickStartMode === 'string' ? r.settings.quickStartMode : '';
     var cur = readConfig();
     if (cur.enabled && (escaped || isHomeInPlace()) && quickStart === 'off') {
-      cur.lgAutoLaunch = want ? 'on' : null;
+      // Off is kept as off, not as no choice, so LG's setting read at the next start does not replace it.
+      cur.lgAutoLaunch = want ? 'on' : 'off';
       cur.lgAutoLaunchCheck = null;
       if (!saveConfig()) return finish(false);
       return writeSettings({ homeAutoLaunch: 'off' }, finish);
@@ -3671,7 +3723,7 @@ function stopBeatWatch() {
   beatTimer = null;
 }
 
-function watchBeat(ms) {
+function watchBeat(ms, coveredBy) {
   stopBeatWatch();
   var setAt = nowMs();
   beatTimer = setTimeout(function () {
@@ -3698,15 +3750,20 @@ function watchBeat(ms) {
     var starting = launchedAt ? LAUNCH_GRACE_MS - (nowMs() - launchedAt) : 0;
     if (starting > 0) {
       console.log('home: the view is hidden for an app still starting; waiting for it');
-      return watchBeat(starting);
+      return watchBeat(starting, coveredBy);
     }
     var checkedAtBeat = beats;
     behindAnother(function (app) {
       if (!viewInFront() || !powerActive || beats !== checkedAtBeat) return;
+      if (!app && coveredBy) {
+        // Uncovered, the view is given a first beat's wait, as after the screen saver.
+        console.log('home: ' + coveredBy + ' closed; waiting for the view');
+        return watchBeat(firstBeatGraceMs);
+      }
       if (!app) return hung();
-      console.log('home: the view is behind ' + app + ', not hung');
+      if (app !== coveredBy) console.log('home: the view is behind ' + app + ', not hung');
       // An overlay can close without sam changing the foreground app.
-      watchBeat(beatGraceMs);
+      watchBeat(beatGraceMs, app);
     });
   }, ms);
 }
@@ -3715,28 +3772,52 @@ function watchBeat(ms) {
  * The app whose window is in front where the view's is not, or null. A C1
  * (webOS 6.4.0) brought an app back from Recent apps without sam naming it in
  * front. A C3's Guide focuses livemenu's overlay while sam and the card list
- * still name Home, so its overlay must also be checked for focus.
+ * still name Home, so its overlay must also be checked for focus. LG's own
+ * alerts and overlays count too (lgCover).
  */
 function behindAnother(cb) {
   var homeId = isStandalone() ? HOME_APP : LG_HOME;
-  luna('com.webos.surfacemanager/getForegroundWindowInfo', {}, function (r) {
-    var windows = r && r.returnValue !== false && isArray(r.windows) ? r.windows : null;
+  foregroundWindows(function (windows) {
     if (!windows) return cb(null);
     if (!windows.some(function (w) { return w && w.appId === homeId; })) {
       var other = windows.filter(function (w) { return w && w.appId && w.windowType === '_WEBOS_WINDOW_TYPE_CARD'; })[0];
-      return cb(other ? other.appId : null);
+      if (other) return cb(other.appId);
     }
-    var overlays = windows.filter(function (w) {
-      return w && w.appId && w.appId !== homeId && w.windowType === '_WEBOS_WINDOW_TYPE_OVERLAY';
-    });
-    if (!overlays.length) return cb(null);
-    luna('com.webos.surfacemanager/getFocusedWindowInfo', {}, function (focus) {
-      var focused = focus && focus.returnValue !== false && isArray(focus.focusedWindowInfo) ? focus.focusedWindowInfo : [];
-      var overlay = overlays.filter(function (w) {
-        return focused.some(function (f) { return f && f.appId === w.appId; });
-      })[0];
-      cb(overlay ? overlay.appId : null);
-    });
+    lgCover(windows, homeId, cb);
+  });
+}
+
+/*
+ * The app of an LG alert or focused overlay in front of the view, or null.
+ * On a C2 (webOS 9.2.2) the microphone button, with LG's voice terms not
+ * accepted, put up an alert (com.webos.app.alert) that ignored Back, and its
+ * button opened the terms in an overlay (com.webos.app.firstuse-overlay). The
+ * view under either sent no beat, and was not hung. An alert covers whether
+ * or not it has focus; an overlay only with focus, as the volume bar and
+ * other unfocused overlays leave the view drawn.
+ */
+function lgCover(windows, homeId, cb) {
+  var alert = windows.filter(function (w) {
+    return w && w.appId && w.appId !== homeId && w.windowType === '_WEBOS_WINDOW_TYPE_ALERT';
+  })[0];
+  if (alert) return cb(alert.appId);
+  var overlays = windows.filter(function (w) {
+    return w && w.appId && w.appId !== homeId && w.windowType === '_WEBOS_WINDOW_TYPE_OVERLAY';
+  });
+  if (!overlays.length) return cb(null);
+  luna('com.webos.surfacemanager/getFocusedWindowInfo', {}, function (focus) {
+    var focused = focus && focus.returnValue !== false && isArray(focus.focusedWindowInfo) ? focus.focusedWindowInfo : [];
+    var overlay = overlays.filter(function (w) {
+      return focused.some(function (f) { return f && f.appId === w.appId; });
+    })[0];
+    cb(overlay ? overlay.appId : null);
+  });
+}
+
+// The windows surface-manager has in front, or null where they cannot be read.
+function foregroundWindows(cb) {
+  luna('com.webos.surfacemanager/getForegroundWindowInfo', {}, function (r) {
+    cb(r && r.returnValue !== false && isArray(r.windows) ? r.windows : null);
   });
 }
 
@@ -3892,16 +3973,74 @@ function barOpened() {
 
 function isLgHome(id) { return id === LG_HOME || id === LG_FULLHOME; }
 
+/*
+ * On webOS 5 and 6 the TV's Home is still LG's, and with auto launch on bootd
+ * opens it at a wake from Quick Start+ where it does not go back to the last
+ * input (a C1 on 6.5.3; a 50NANO776PA on 6.4.0 went back to HDMI 3, with a
+ * Chromecast, and not to HDMI 1). It comes to the front before the screen is
+ * reported on, so the cover for LG's Home opened on its own (foregroundChanged)
+ * does not see it, and it stayed until Home was pressed (#1592). After a wake
+ * it counts as the input Debloat-TV Home is opened over.
+ */
+function lgHomeAtWake(id) { return lgHomeOpensOnClose() && isLgHome(id); }
+
+/*
+ * What a wake opens Debloat-TV Home over: the input in front, or LG's Home.
+ * getForegroundAppInfo did not name LG's Home on the 50NANO776PA, and kept
+ * naming the app or input before it, while sam's life events did (lifeFront).
+ */
+function wakeFront() {
+  if (lgHomeAtWake(lifeFront)) return lifeFront;
+  return isInputApp(foreground) ? foreground : '';
+}
+
+function wakeAfter(request, ms) {
+  clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(request.settle, ms);
+}
+
+/*
+ * What comes to the front while a wake waits. LG's Home is covered sooner
+ * than an input (LG_HOME_WAKE_MS). An input after it takes its place, with the
+ * full wait, as bootd or eim may put the input there yet; anything else ends
+ * the wait.
+ */
+function wakeSeen(id) {
+  var request = wakeRequest;
+  if (!request || !id || !request.settle) return;
+  if (lgHomeAtWake(id)) {
+    request.input = id;
+    if (!request.sooner && wakeTimer) {
+      request.sooner = true;
+      wakeAfter(request, lgHomeWakeMs);
+    }
+    return;
+  }
+  if (isInputApp(id) && (!request.input || lgHomeAtWake(request.input))) {
+    request.input = id;
+    if (request.sooner && wakeTimer) {
+      request.sooner = false;
+      wakeAfter(request, wakeSettleMs);
+    }
+    return;
+  }
+  if (request.input !== id) cancelWake();
+}
+
 function foregroundChanged(id) {
   var was = foreground;
   foreground = id;
+  if (id !== was) watchNothingInFront();
   if (id === BAR_APP) barFromLgHome = was === LG_HOME || (was === BAR_APP && barFromLgHome);
   var homeId = isStandalone() ? HOME_APP : LG_HOME;
   if (wakeReopen) reopenAfterWake(was, id);
   if (id && id !== homeId && id !== was) otherOpenedAt = nowMs();
-  if (wakeRequest && id && id !== was) {
-    if (!wakeRequest.input && isInputApp(id)) wakeRequest.input = id;
-    else if (wakeRequest.input !== id) cancelWake();
+  // Leaving Debloat-TV Home for an input is the owner's move, not a boot input
+  // (except on webOS 5/6 when LG's Home is what the wake is waiting to cover,
+  // and getForegroundAppInfo kept naming Debloat-TV Home from before standby).
+  if (id !== was) {
+    if (was === homeId && !(wakeRequest && lgHomeAtWake(wakeRequest.input))) cancelWake();
+    else wakeSeen(id);
   }
   if (legacyAppPending) tryRemoveLegacyApp();
   if (appRefreshPending && id !== HOME_APP) tryRefreshApp();
@@ -4044,19 +4183,48 @@ function reopenAfterWake(was, id) {
  */
 function watchOpen(retried, ms) {
   stopOpenWatch();
-  var beatsBefore = beats, since = nowMs();
+  var gen = openGen, beatsBefore = beats, since = nowMs(), coveredBy = null;
   var homeId = isStandalone() ? HOME_APP : LG_HOME;
+  function stale() {
+    return gen !== openGen || beats > beatsBefore || escaped || !powerActive || !readConfig().enabled;
+  }
   function check(wait) {
     openTimer = setTimeout(function () {
       openTimer = null;
-      if (beats > beatsBefore || escaped || !powerActive || !readConfig().enabled) return;
+      if (stale()) return;
       if (otherOpenedAt > since && foreground !== homeId) return;
       var left = slowOpenMs - (nowMs() - since);
       if (!retried && left > 0 && webAppMgrRunning() !== false) return check(left);
-      recoverView('Debloat-TV Home did not open', retried);
+      /*
+       * LG's alert or overlay over the view holds its beats, and it is not
+       * hung: the watch waits while one is up, and gives the view a first
+       * beat's wait once it goes.
+       */
+      lgCovering(function (app) {
+        if (stale()) return;
+        if (app) {
+          if (coveredBy !== app) console.log('home: Debloat-TV Home is behind ' + app + '; waiting for it to close');
+          coveredBy = app;
+          return check(beatGraceMs);
+        }
+        if (coveredBy) {
+          console.log('home: ' + coveredBy + ' closed; waiting for Debloat-TV Home');
+          return watchOpen(retried, firstBeatGraceMs);
+        }
+        recoverView('Debloat-TV Home did not open', retried);
+      });
     }, wait);
   }
   check(ms);
+}
+
+// lgCover for the windows in front now.
+function lgCovering(cb) {
+  var homeId = isStandalone() ? HOME_APP : LG_HOME;
+  foregroundWindows(function (windows) {
+    if (!windows) return cb(null);
+    lgCover(windows, homeId, cb);
+  });
 }
 
 /*
@@ -4109,6 +4277,7 @@ function recoverView(why, retried) {
 }
 
 function stopOpenWatch() {
+  openGen++;
   if (openTimer) clearTimeout(openTimer);
   openTimer = null;
 }
@@ -4180,7 +4349,9 @@ function syncWakeHome(cb) {
  * does with auto launch on and Quick Start+ on (a C4, webOS 10.3.1). Where the
  * owner has auto launch on, Debloat-TV Home is opened over that input, as
  * bootd would have opened it. Where bootd opens Home itself, Home coming to
- * the front cancels this, and an open that still goes out finds it there.
+ * the front cancels this, and an open that still goes out finds it there. On
+ * webOS 5 and 6 the Home bootd opens is LG's, and Debloat-TV Home is opened
+ * over it as over an input (lgHomeAtWake).
  */
 function powerStateChanged(raw) {
   var was = powerState;
@@ -4196,17 +4367,32 @@ function powerStateChanged(raw) {
     if (viewInFront() && powerActive && beatTimer) watchBeat(firstBeatGraceMs);
   }
   cancelWake();
+  if (!names.powerState(powerState).systemOn) viewOpenedSinceStandby = false;
   if (was === null || names.powerState(was).systemOn || !names.powerState(powerState).systemOn) return;
   if (!readConfig().enabled) return;
-  var request = { input: isInputApp(foreground) ? foreground : '' };
+  // Home already in front (with no LG Home to cover on webOS 5/6), or a tile
+  // already opened from it while waking (#2004): do not arm a wake open, or
+  // leaving Home for Live TV / HDMI within WAKE_SETTLE_MS would be mistaken
+  // for a boot input and reopen Home over it.
+  var homeId = isStandalone() ? HOME_APP : LG_HOME;
+  var over = wakeFront();
+  if ((!over && foreground === homeId) || viewOpenedSinceStandby) return;
+  var request = { input: over };
   wakeRequest = request;
   function canOpen() {
     return wakeRequest === request && readConfig().enabled &&
       names.powerState(powerState).systemOn && powerActive && !escaped && isHomeInPlace() &&
-      isInputApp(foreground) && foreground === request.input;
+      !!request.input && wakeFront() === request.input;
   }
-  wakeTimer = setTimeout(function () {
+  request.settle = function () {
     wakeTimer = null;
+    // LG's Home covered sooner while the screen is still reported off: the
+    // rest of the wait is given once.
+    if (request.sooner && !request.waited && !powerActive && wakeRequest === request) {
+      request.waited = true;
+      wakeAfter(request, Math.max(wakeSettleMs - lgHomeWakeMs, 0));
+      return;
+    }
     if (!canOpen()) return cancelWake();
     homeAtPowerOn(function (wanted) {
       if (wakeRequest !== request) return;
@@ -4218,7 +4404,7 @@ function powerStateChanged(raw) {
         var homeId = isStandalone() ? HOME_APP : LG_HOME;
         var over = request.input;
         cancelWake();
-        console.log('home: opening Debloat-TV Home over ' + foreground + ' after a wake by ' + reason);
+        console.log('home: opening Debloat-TV Home over ' + over + ' after a wake by ' + reason);
         // Set after cancelWake, which drops a close still in flight.
         var mine = wakeOpen = { over: over };
         function opened(res) {
@@ -4243,7 +4429,9 @@ function powerStateChanged(raw) {
         luna('com.palm.webappmanager/killApp', { appId: homeId }, openNow);
       });
     });
-  }, wakeSettleMs);
+  };
+  wakeTimer = setTimeout(request.settle, wakeSettleMs);
+  if (lgHomeAtWake(request.input)) wakeSeen(request.input);
 }
 
 /*
@@ -4277,7 +4465,7 @@ function reopenAfterWake11() {
   wake11Timer = setTimeout(function () {
     wake11Timer = null;
     if (!powerActive || escaped || switchBusy || recovering || !readConfig().enabled || !takeover.mounted()) return;
-    if (foreground !== LG_HOME || otherOpenedAt > since) return;
+    if (foreground !== LG_HOME || otherOpenedAt > since || viewOpenedAt > since) return;
     console.log('home: opening Debloat-TV Home again after the wake, as webOS 11 leaves it without the remote; ' +
                 'the view last said ' + describeViewFocus());
     luna('com.webos.applicationManager/closeByAppId', { id: LG_HOME }, function () {
@@ -4294,31 +4482,121 @@ function reopenAfterWake11() {
  * The compositor was restarted under the open view (lib/guidepatch changing
  * LG's key handler): the view's window went with it, sam still counts it as
  * running, and a launch only brings it to the front, so the view never
- * answers and LG's Home is given the place. It is closed and opened afresh,
- * as after a wake.
+ * answers and LG's Home is given the place. Wait for the compositor to settle,
+ * and reopen Home only if Home is still in front or no app/input is; leave an
+ * HDMI input or other app undisturbed (#1867).
  */
-function reopenAfterCompositor() {
-  // LG's Home is the launcher (Debloat-TV Home off, or Debloat-TV Bar chosen): the restart left no app, so it is opened.
-  if (!readConfig().enabled || !takeover.mounted()) {
-    return setTimeout(function () {
-      if (readConfig().enabled && takeover.mounted()) return;
-      launch(LG_HOME, null, function (res) {
-        if (!res.ok) console.error('home: could not open LG\'s Home after the compositor restarted');
+function cancelCompositorReopen() {
+  if (compositorTimer) clearTimeout(compositorTimer);
+  compositorTimer = null;
+  if (compositorReopenTimer) clearTimeout(compositorReopenTimer);
+  compositorReopenTimer = null;
+}
+
+/*
+ * Nothing on screen with the TV on. On a G4 (webOS 11.2) the web app manager
+ * restarted about 50 s into a cold start, closing every web app, Home
+ * included, and the TV stayed black until Home was pressed (#2029). The view
+ * watch did not see it: sam named nothing in front, not Home. A C2 (webOS
+ * 9.2.2) opened Home again by itself after the same restart.
+ *
+ * sam naming nothing is not enough: it can name nothing with Home on screen,
+ * and for a moment between apps. So after NOTHING_FRONT_MS the compositor's
+ * windows are read, and Home is opened only where none of them is an app or
+ * Home (a card or Home window on the TV's panel). Where they cannot be read,
+ * nothing is done. Only with Debloat-TV Home in LG's Home's place, which is
+ * what the Home key would open.
+ */
+function stopNothingWatch() {
+  if (nothingTimer) clearTimeout(nothingTimer);
+  nothingTimer = null;
+  if (nothingReopenTimer) clearTimeout(nothingReopenTimer);
+  nothingReopenTimer = null;
+}
+
+function nothingWatchWanted() {
+  return !foreground && powerActive && !escaped && !recovering && !isStandalone() &&
+    readConfig().enabled && takeover.mounted();
+}
+
+function watchNothingInFront() {
+  if (nothingReopenTimer) return;
+  if (nothingTimer) clearTimeout(nothingTimer);
+  nothingTimer = null;
+  if (!nothingWatchWanted()) return;
+  nothingTimer = setTimeout(function () {
+    nothingTimer = null;
+    if (!nothingWatchWanted()) return;
+    // Under the screen saver nothing else is meant to be in front.
+    if (viewCovered()) return watchNothingInFront();
+    luna('com.webos.surfacemanager/getForegroundWindowInfo', {}, function (r) {
+      var windows = r && r.returnValue !== false && isArray(r.windows) ? r.windows : null;
+      if (!windows || !nothingWatchWanted()) return;
+      var shown = windows.some(function (w) {
+        return w && w.appId && (w.displayId === undefined || w.displayId === 0) &&
+          (w.windowType === '_WEBOS_WINDOW_TYPE_CARD' || w.windowType === '_WEBOS_WINDOW_TYPE_HOME');
       });
-    }, COMPOSITOR_UP_MS);
+      if (shown) return;
+      console.log('home: nothing on screen for ' + Math.round(nothingFrontMs / 1000) + ' s with the TV on; opening Debloat-TV Home');
+      // sam may still count Home as running, when a launch would only bring a window that is gone to the front.
+      luna('com.webos.applicationManager/closeByAppId', { id: LG_HOME }, function () {
+        nothingReopenTimer = setTimeout(function () {
+          nothingReopenTimer = null;
+          if (!nothingWatchWanted()) return;
+          launch(LG_HOME, null, function (res) {
+            if (!res.ok) return console.error('home: could not open Debloat-TV Home with nothing on screen');
+            stopBeatWatch();
+            watchOpen(true, FIRST_BEAT_GRACE_MS);
+          });
+        }, WAKE11_CLOSED_MS);
+      });
+    });
+  }, nothingFrontMs);
+}
+
+function reopenAfterCompositor() {
+  cancelCompositorReopen();
+  stopNothingWatch();
+  var homeId = isStandalone() ? HOME_APP : LG_HOME;
+  var wasFront = foreground;
+  var hadView = viewInFront();
+  if (readConfig().enabled && takeover.mounted()) {
+    stopBeatWatch();
+    stopOpenWatch();
   }
-  stopBeatWatch();
-  stopOpenWatch();
-  setTimeout(function () {
-    if (!readConfig().enabled || !takeover.mounted()) return;
-    luna('com.webos.applicationManager/closeByAppId', { id: isStandalone() ? HOME_APP : LG_HOME }, function () {
-      setTimeout(function () {
-        launch(isStandalone() ? HOME_APP : LG_HOME, null, function (res) {
-          if (!res.ok) return console.error('home: could not open Debloat-TV Home again after the compositor restarted');
-          stopBeatWatch();
-          watchOpen(true, FIRST_BEAT_GRACE_MS);
+  compositorTimer = setTimeout(function () {
+    compositorTimer = null;
+    if (!powerActive) return;
+    luna('com.webos.applicationManager/getForegroundAppInfo', {}, function (fg) {
+      if (!powerActive) return;
+      var front = (fg && typeof fg.appId === 'string') ? fg.appId : foreground;
+      var curHome = isStandalone() ? HOME_APP : LG_HOME;
+      var otherInFront = !!(front && front !== LG_HOME && front !== HOME_APP);
+      if (otherInFront) {
+        console.log('home: keeping ' + front + ' in front after the compositor restarted');
+        if (readConfig().enabled && takeover.mounted() && (hadView || wasFront === curHome || wasFront === homeId)) {
+          luna('com.webos.applicationManager/closeByAppId', { id: curHome }, function () {});
+        }
+        return;
+      }
+      if (!readConfig().enabled || !takeover.mounted()) {
+        launch(LG_HOME, null, function (res) {
+          if (!res.ok) console.error('home: could not open LG\'s Home after the compositor restarted');
         });
-      }, WAKE11_CLOSED_MS);
+        return;
+      }
+      luna('com.webos.applicationManager/closeByAppId', { id: curHome }, function () {
+        compositorReopenTimer = setTimeout(function () {
+          compositorReopenTimer = null;
+          if (!powerActive || !readConfig().enabled || !takeover.mounted()) return;
+          if (foreground && foreground !== LG_HOME && foreground !== HOME_APP) return;
+          launch(curHome, null, function (res) {
+            if (!res.ok) return console.error('home: could not open Debloat-TV Home again after the compositor restarted');
+            stopBeatWatch();
+            watchOpen(true, FIRST_BEAT_GRACE_MS);
+          });
+        }, WAKE11_CLOSED_MS);
+      });
     });
   }, COMPOSITOR_UP_MS);
 }
@@ -4336,6 +4614,9 @@ function powerChanged(active) {
   }
   if (!was && active && flutterHome() && readConfig().enabled && wakeReopenWanted()) reopenAfterWake11();
   if (!active) cancelWake();
+  if (!active) cancelCompositorReopen();
+  if (!active) stopNothingWatch();
+  else watchNothingInFront();
   // Off, the view need not beat. A check its beats set in Active Standby is
   // caught as late when a suspend holds it up (watchBeat).
   if (was && !active) stopBeatWatch();
@@ -4375,8 +4656,8 @@ function status(cb) {
         layoutPresets: layoutPresetsInfo(),
         layout: layoutOf(c)
       };
-      if (c.lgAutoLaunch === 'on' || hal === 'on' || hal === 'off') {
-        out.homeAutoLaunch = c.lgAutoLaunch === 'on' || hal === 'on';
+      if (c.lgAutoLaunch === 'on' || c.lgAutoLaunch === 'off' || hal === 'on' || hal === 'off') {
+        out.homeAutoLaunch = c.lgAutoLaunch === 'on' || (c.lgAutoLaunch !== 'off' && hal === 'on');
       }
       cb(out);
     });
@@ -4439,6 +4720,7 @@ function init(opts) {
   webosVersion = opts.webosVersion || null;
   lgHomeWatchMs = opts.lgHomeWatchMs || LG_HOME_WATCH_MS;
   wakeSettleMs = typeof opts.wakeSettleMs === 'number' ? opts.wakeSettleMs : WAKE_SETTLE_MS;
+  lgHomeWakeMs = typeof opts.lgHomeWakeMs === 'number' ? opts.lgHomeWakeMs : LG_HOME_WAKE_MS;
   revalidateDelayMs = typeof opts.revalidateDelayMs === 'number' ? opts.revalidateDelayMs : REVALIDATE_DELAY_MS;
   Object.keys(revalidating).forEach(function (k) { clearTimeout(revalidating[k]); });
   revalidating = {};
@@ -4469,6 +4751,7 @@ function init(opts) {
   readsHomeKeyFn = opts.readsHomeKey || function () { return false; };
   holdMs = opts.holdMs || HOLD_MS;
   lgHomeSettleMs = opts.lgHomeSettleMs || LG_HOME_SETTLE_MS;
+  nothingFrontMs = opts.nothingFrontMs || NOTHING_FRONT_MS;
   homeKeyAppFn = opts.homeKeyApp || function () { return ''; };
   setStartingFn = opts.setStarting || function (text, cb) { cb({ ok: true, none: true }); };
   buildId = opts.build || '';
@@ -4495,11 +4778,15 @@ function init(opts) {
   lastCard = '';
   powerActive = true;
   powerState = null;
+  viewOpenedAt = 0;
+  viewOpenedSinceStandby = false;
   launchedAt = 0;
   saverEndedAt = 0;
   homeDownInSaver = false;
   lastBeatAt = 0;
   wakeReopen = null;
+  cancelCompositorReopen();
+  stopNothingWatch();
   beats = 0;
   recovering = false;
   guideCache = { at: 0, data: {}, key: '' };
@@ -4570,7 +4857,12 @@ function appLifeEvent(r) {
   // An overlay (a volume popup, say) is drawn over the app in front and
   // closes back to it, so it never becomes the app in front.
   if (ev === 'foreground' && r.windowType === '_WEBOS_WINDOW_TYPE_OVERLAY') overlays[id] = true;
-  else if (ev === 'foreground') { lifeFront = id; delete overlays[id]; }
+  else if (ev === 'foreground') {
+    lifeFront = id;
+    delete overlays[id];
+    // LG's Home after a wake is seen only here (wakeFront).
+    if (lgHomeAtWake(id) || isInputApp(id)) wakeSeen(id);
+  }
   if (ev !== 'close' || overlays[id] || id !== (lifeFront || foreground)) return;
   if (id === HOME_APP || isLgHome(id) || id === SAVER_APP) return;
   if (r.reason === 'powerOff' || switchingOff() || powerState === 'Screen Saver') return;
@@ -4732,6 +5024,8 @@ function stop() {
   lgHomeWatch = null;
   lgHomeHeld = false;
   cancelWake();
+  cancelCompositorReopen();
+  stopNothingWatch();
   stopBeatWatch();
   stopOpenWatch();
   if (holdTimer) clearTimeout(holdTimer);

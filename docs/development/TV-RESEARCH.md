@@ -4,6 +4,14 @@ Findings about how LG's webOS works, kept so the same ground is not covered
 twice. Each entry names the TV and webOS version it was found on. For how
 Debloat-TV itself works, see [IMPLEMENTATION.md](../IMPLEMENTATION.md).
 
+## AirPlay and the ConnMan probe (OLED65C68LA, webOS 11)
+
+On this TV, ConnMan 1.35 uses `http://lgtvonline.lge.com/` for the IPv4
+check in `/etc/connman/main.conf`. With internet access blocked at the router,
+AirPlay reported that it needed a network connection after a restart.
+A local HTTP 200 response with `X-ConnMan-Status: online` let ConnMan report
+online and AirPlay screen mirroring worked over the LAN.
+
 ## LG DS90TR over Wi-Fi with HDMI eARC (webOS 10.3.1)
 
 A DS90TR connected to a TV on firmware 33.31.61 answered the LG Wi-Fi Speaker status requests on TCP port 9741 from a computer on the LAN. It advertised itself as an S90T over Google Cast and identified itself as DS90TR in the local control protocol. Its settings included Night mode, woofer, center, side, height and rear levels, bass, midrange and treble. Its woofer value was 19 with a reported range of −15 to +6. The local protocol counts levels from the minimum, giving +4. The bar also reported a calibration status.
@@ -980,6 +988,28 @@ at 43 s, over HDMI 1, which bootd had put in front at 20.5 s. LG's own Home
 stays hidden when launched that way; Debloat-TV Home's page opened as a card
 window over the input. A 48C11LB (6.5.3) showed the same (#1231).
 
+## LG's Home at a wake from Quick Start+ (webOS 6.4.0)
+
+On a 50NANO776PA (webOS 6.4.0, firmware 03.40.82) with Quick Start+ and Open
+Home at power-on on, bootd put either LG's Home or the last input in front at
+a wake by the remote. In eight wakes tried on 1 December it opened LG's Home three
+times (with HDMI 1 last, switched off on an app, on Debloat-TV Home or on HDMI
+1 itself), HDMI 3 four times (where a Chromecast answers over HDMI-CEC as
+"Google OTT", whatever was in front at the switch-off), and HDMI 1 once
+(switched off on an app). What decides it was not found. Opening LG's Home,
+`SAM NL_APP_LAUNCH_BEGIN
+{"app_id":"com.webos.app.home","caller_id":"com.webos.bootManager"}` and
+`NL_HOME_SHOWN {"launch_type":"bootingHome"}` came 0.3 s before tvpowerd's
+`Suspend -> Active`, and surface-manager showed LG's Home 1.3 s after that.
+
+`applicationManager/getForegroundAppInfo` named no new app when LG's Home came
+to the front, and kept naming the app or input from before the switch-off.
+`applicationManager/getAppLifeEvents` sent `"event": "foreground"` for
+`com.webos.app.home` with `"windowType": "_WEBOS_WINDOW_TYPE_HOME"`. Of 18
+wakes between 16 November and 1 December, Debloat-TV Home opened after two,
+both switched off on an input; after the rest LG's Home stayed until Home was
+pressed (#1592).
+
 ## Taking over Home (G3, webOS 9.2.2)
 
 - The Home button opens `com.webos.app.home` whatever `general.defaultApps`
@@ -1036,6 +1066,14 @@ Measured from bootd's log and each process's start time in `/proc/<pid>/stat`:
 - bootd signals `core-boot-done` at 16.1 s and Live TV is in front at 18 s, but the Homebrew Channel's service, which its `core-boot-done` activity starts, was started only at 27.5 s, and its `startup.sh` at about 29 s. It sleeps 2 s, then runs `init.d` with `run-parts`, one hook after the other.
 - `20-tvweb-services` took 7.2 s, almost all of it `systemctl daemon-reload`. With another hook that sleeps 5 s before its own work, `50-tvweb` started at about 50 s and Debloat-TV Home was in front at 53.5 s.
 - With both hooks doing their work in the background, `50-tvweb` started at 32 s, Debloat-TV Home was in place at 35 s, and bootd had it in front at 43.7 s.
+
+### A daemon-reload closes every web app (55QNED82B, webOS 11; C2, webOS 9.2.2)
+
+LG's `lsm-ready.path` (`PathExists=/tmp/lsm-ready`) starts `lsm-ready.target`, which wants `lsm-ready.service`: a oneshot with `RemainAfterExit=yes` and `ConditionPathExists=/tmp/boot-done` that stops and starts `webapp-mgr.service`, `booster.service` and `maliit-server.service`, closing every web app. systemd checks the path unit again at each `daemon-reload`, and `/tmp/lsm-ready` exists from about 15 s, so each reload starts the service again unless it is already active.
+
+- On a 55QNED82B (#2080), after a remote power-on it had been skipped at boot (no boot-done yet), so every reload after boot-done ran it. That closed the dashboard on each service switch, and about 60 s into a boot when the boot hook's reload finished after boot-done.
+- On an OLED42C24LA it had run at about 31 s into its last boot and stayed active, so reloads did nothing. After `systemctl stop lsm-ready.service` (no ExecStop, so only its state changes), a reload ran it and WebAppMgr's pid changed.
+- A runtime drop-in with `ConditionPathExists=!/run/tvweb-daemon-reload` skipped it when the flag was there as the start job ran: 20 ms after `daemon-reload` returned, so a flag removed as soon as the reload returned was too late. Written before a reload, the drop-in is loaded by that same reload.
 
 ## Replacing LG's Home under its id (webOS 9.2.2, G3)
 
@@ -1790,6 +1828,14 @@ When the TV boots into Active Standby, `QuickBootdMgr::startActiveStandbyForcedO
 Entering Suspend (`setPowerState`) clears the timer. When `rebootByOnRegular` occurs inside the 5-hour Nightly power-down window (e.g. 03:00–08:00), the TV transitions to Suspend roughly two minutes later, clearing the timer and preventing the 4 h forced shutdown.
 
 The refresh threshold is managed in memory via `luna://com.webos.service.qbd/getResetTime` and `com.webos.service.qbd/setResetTime {"timeMin": min}` (which forwards to `com.webos.service.aos`). Both answer `timeMin: 1440` by default. Raising `timeMin` dynamically pushes the threshold so that the reboot only fires during the nightly power-down window, avoiding daytime drops to Power Off (#1288).
+
+## When a suspend times out (C2, webOS 9.2.2 and 11)
+
+When tvpowerd asks its clients to get ready for Suspend and one does not answer in time, it restarts the TV instead, and the power-on reason is `rebootByTimeout`. The strings in tvpowerd on an OLED42C24LA name the client (`/power clientName: %s is no response`, `/power2 clientName: %s is no response`, `Prepare Suspend/Prepare Always Ready Timeout! Reboot To Suspend`) and the file it writes, `/mnt/lg/cmn_data/tvpower/timeout.log`. That is on flash, so it outlives the restart, which empties `/var/log/messages`. A C2 that had never timed out had no such file. `webos_offhistory` in the same folder records each switch-off time.
+
+On an OLED55C21LA on webOS 11 (#1995), with Stay connected and a 01:00 to 06:00 power-down window, this happened at 01:00 every night and, now and then, a few minutes after a switch-off. The TV was then fully off through the window, booted from scratch into Active Standby at 06:00 (reason `alwaysOn`, about 40 s up), and the 4-hour forced power-off timer above cut power just after 10:00. On the two mornings it was switched on and off again before 10:00 there was no power cut. An OLED42C24LA on webOS 9.2.2 with the same window suspended at 01:00 and resumed at 06:05 with its uptime intact, so no timer started.
+
+In tvpowerd, `startActiveStandbyForcedOffTimer` skips when it already knows Stay connected is on, but that skip leaves a running timer alone. `setPowerState` clears it on the way to Active (the TV switched on), and entering Suspend clears it. The `com.webos.service.qbd` test interface's `activeStandbyTime` only sets the length of the next timer, which starts about 10 s into boot. If the timer fires while the TV is not in Active Standby, it does nothing (`timer expired when state is not 'active standby'`).
 
 ## The TV's time zone (C5, webOS 10.3.1)
 
@@ -2890,6 +2936,14 @@ call `setEplAppInfo` when the screen saver closed, only at the next change of
 app. eplmanager has no getter for the app info it holds. The C2 on the same
 webOS starts its screen saver; whether it reports no OSD capture support was
 not checked.
+
+A B4 (webOS 10.3.2) refused the same way, 3 minutes after an app was opened
+from a custom launcher on Home and Home came back. Home handed over at a
+1-minute delay, `turnOnScreenSaver` still left it Active 1.5 s later. With Home
+in front and no app change logged, no screen saver came for the next 72
+minutes; after a later app change, the idle request 3 minutes on (tvpower's
+`[TIMER]ScreenSaver:180` expiring) went through. Why the lifted request and
+the idle requests in between were refused was not found.
 
 ## Home's snapshot (webOS 5.6.2, CX)
 
@@ -4465,3 +4519,31 @@ DTS:X HDMI passthrough. With the stock service restored, that identifier was
 absent again. The dashboard reports these declarations separately from actual
 playback. The bit interpretation is verified on this LG firmware, not against
 a normative DTS specification.
+
+## An ARC receiver's volume in the CEC log (OLED65C44LA, webOS 10.3.1)
+
+Over ARC, LG's volume view (`StarfishVolume.qml`) is `exterior` while
+`LS.audioService.soundOutput` is `external_arc`, `external_optical` or the like,
+and with a JBL MA710 it kept showing the level the receiver first reported.
+The receiver reports every change, though: LG's CEC service logs each message
+it receives in `/tmp/var/log/cecmessages` (the same file as
+`/var/log/cecmessages`), a `<Report Audio Status>` as
+
+```
+[CECMSG] TM403901 RX507A1B
+```
+
+`RX`, from 5 (the audio system) to 0 (the TV), opcode `7A`, and the status
+byte: its low 7 bits the level (`0x1B` = 27, the number on the receiver's
+display), its top bit mute. The CEC specification makes `0x7F` an unknown
+level, which some receivers send while they start, and 101 to 126 reserved.
+
+With LG's remote held, the TV sends the receiver `TX054441` (*User Control
+Pressed*, Volume Up; `42` Down) about every 0.22 s, and the MA710 stepped
+once for each, but reported its level only now and then: 21, then 42 after
+4.4 s and 20 such messages, then 44 to 36 after 8 Volume Downs. Separate
+presses were each reported. Pressing a volume key on the remote, or calling
+`com.webos.service.audio/master/volumeUp`, produced one within half a second.
+What the TV sends is logged as `TX`
+(its `<Device Vendor ID>` broadcast, `TX0F8700E091`, every 14 s). The log also
+holds LG's own state dumps between the messages, and is rotated.

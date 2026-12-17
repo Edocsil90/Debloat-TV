@@ -398,6 +398,12 @@ Each kind of motion has its own switch:
 
 Opens the Home screen when the TV is switched on, rather than staying on the last input. LG calls this Home Auto Launch (`general.homeAutoLaunch`). While Debloat-TV Home is on, the Home it opens is Debloat-TV Home (see [Switching it on and off](launchers.md#switching-it-on-and-off)).
 
+With Quick Start+ off, every power-on is a full start, and LG's Home would come up first and stay for about 25 seconds before Debloat-TV Home could take its place. So while Debloat-TV Home is on, Debloat-TV switches LG's own setting off and keeps your choice itself: the TV starts on its last input, and Debloat-TV Home opens over it once it is ready, 25 to 40 seconds after power-on. LG's Home settings then show Home Auto Launch as **Recent Input**. Use this switch to change it. Once it has been switched off here, it stays off, even on TVs such as the CX that turn LG's own setting back on at every start. Until then, a change made in LG's menu is taken as your choice and set back at the next start. Your setting is put back in LG's menu when Debloat-TV Home is switched off.
+
+For Debloat-TV Home as soon as the TV is switched on, turn on Quick Start+ in LG's settings. Most power-ons are then a wake from standby, with Debloat-TV Home already loaded, and it opens straight away. Some TVs still make a full start now and then, such as a C4, which powers off fully 4 hours after its last start.
+
+On webOS 5 and 6, Debloat-TV Home runs beside LG's Home, and after some wakes from Quick Start+ the TV puts LG's Home in front by itself rather than its last input. Debloat-TV Home is then opened over it, with LG's Home showing for about two seconds.
+
 While Debloat-TV Home is on with this set, a TV switched on with Wake-on-LAN, from Home Assistant say, opens Home as the remote's power button does. LG's software otherwise starts the last input under it, and a console or set-top box on that input can wake with the TV over HDMI-CEC. This applies from the TV's next start.
 
 With **Quick Boot** off (System tab, **Power & standby**), each power-on is a cold start: LG's software shows the last input at once, and Debloat-TV Home follows only once the server is up, half a minute or so later. With Quick Boot on, the TV resumes with Debloat-TV Home in front within a second or two (a G2 on webOS 9.2.1), at the cost of a little more power in standby.

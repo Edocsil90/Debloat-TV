@@ -730,6 +730,20 @@ step('an input with no signal is marked on a copy, so the saved list does not ch
   });
 });
 
+step('an input whose source is powered but sends no picture has no signal; one with a link is connected', function (done) {
+  // A MacBook asleep on a C2: +5V on the cable, no link, as with the TV off.
+  var sig = { 2: { powered: true, locked: false }, 3: { powered: true, locked: true } };
+  start(null, { hdmiSignal: function (cb) { cb(sig); } });
+  tv.devices = [{ id: 'HDMI_2', label: 'HDMI 2', hdmiPlugIn: true, subList: [] },
+    { id: 'HDMI_3', label: 'HDMI 3', hdmiPlugIn: true, subList: [] }];
+  home.catalogueReply(function (c) {
+    function dev(id) { return c.devices.filter(function (d) { return d.id === id; })[0]; }
+    assert.strictEqual(dev('hdmi2').noSignal, true, 'powered with no link is no signal');
+    assert.strictEqual(dev('hdmi3').noSignal, undefined, 'a link is connected');
+    done();
+  });
+});
+
 step('media servers listed in a new order are the same list, and do not reload the view', function (done) {
   var now = 1000;
   start(null, { now: function () { return now; } });
@@ -1661,6 +1675,46 @@ step('woken with Quick Start+ on and the TV still on its input, Debloat-TV Home 
   });
 });
 
+step('leaving Home for Live TV right after a wake does not reopen Home over it (#2004)', function (done) {
+  start(null, { webosVersion: '10.3.1', wakeSettleMs: 40 });
+  tv.settings.homeAutoLaunch = 'on';
+  tv.settings.quickStartMode = 'on';
+  tv.channels = ['c1'];
+  home.enable(function (r) {
+    assert.ok(r.ok, r.error);
+    // Case 1: Home is already in front when Active arrives; owner switches to Live TV via remote.
+    foreground(LG_HOME);
+    powerState('Active');
+    powerState('Active Standby');
+    tv.launched = [];
+    powerState('Active');
+    foreground('com.webos.app.livetv');
+    wait(80, function () {
+      assert.deepEqual(tv.launched, [], 'Home already in front must not reopen over Live TV');
+      // Case 2: owner picks Live TV from Home during wake before Active arrives.
+      foreground(LG_HOME);
+      powerState('Active Standby');
+      tv.launched = [];
+      home.open({ kind: 'dev', id: 'tv' }, function (openRes) {
+        assert.ok(openRes.ok, openRes.error);
+        foreground('com.webos.app.livetv');
+        powerState('Active');
+        wait(80, function () {
+          assert.deepEqual(tv.launched, ['com.webos.app.livetv'], 'a tile picked while waking must not be covered');
+          // Case 3: next standby clears the guard; a normal wake on Live TV still opens Home.
+          powerState('Active Standby');
+          tv.launched = [];
+          powerState('Active');
+          wait(80, function () {
+            assert.deepEqual(tv.launched, [LG_HOME], 'normal wake on Live TV still opens Home');
+            home.disable(function () { done(); });
+          });
+        });
+      });
+    });
+  });
+});
+
 step('a layout saved from a dashboard keeps LG\'s Home auto launch as it was', function (done) {
   start({ enabled: true, lgAutoLaunch: 'on', lgAutoLaunchCheck: 'default' });
   home.setLayout({ reset: true, colours: null }, function (r) {
@@ -1784,13 +1838,32 @@ step('a delayed wake never overrides a source choice or outlives its wake', func
 });
 
 step('switched on in LG\'s settings while Debloat-TV Home is on, auto launch is kept as on and off again at start', function (done) {
-  start({ enabled: true, lgAutoLaunch: 'off' });
+  start({ enabled: true });
   tv.settings.homeAutoLaunch = 'on';
   tv.settings.quickStartMode = 'off';
   home.start(function () {
     assert.strictEqual(tv.settings.homeAutoLaunch, 'off');
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'home.json'), 'utf8')).lgAutoLaunch, 'on');
     home.disable(function () { done(); });
+  });
+});
+
+// A CX (webOS 5.6.2) read LG's setting as on again at each start (#2048).
+step('Open Home at power-on chosen off stays off when LG\'s setting reads on at the next start', function (done) {
+  start({ enabled: true, lgAutoLaunch: 'off' });
+  tv.settings.homeAutoLaunch = 'on';
+  tv.settings.quickStartMode = 'off';
+  home.start(function () {
+    assert.strictEqual(tv.settings.homeAutoLaunch, 'off', 'held off');
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'home.json'), 'utf8')).lgAutoLaunch, 'off', 'the choice kept');
+    home.status(function (st) {
+      assert.strictEqual(st.homeAutoLaunch, false);
+      home.disable(function (r) {
+        assert.ok(r.ok, r.error);
+        assert.strictEqual(tv.settings.homeAutoLaunch, 'off', 'put back as chosen');
+        done();
+      });
+    });
   });
 });
 
@@ -1815,7 +1888,7 @@ step('Open Home at power-on updates LG\'s setting or the held preference, and st
               assert.ok(r2.ok);
               assert.strictEqual(tv.settings.homeAutoLaunch, 'off');
               assert.strictEqual(home.autoLaunchHeld(), false);
-              assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'home.json'), 'utf8')).lgAutoLaunch, null);
+              assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'home.json'), 'utf8')).lgAutoLaunch, 'off');
               home.status(function (st3) {
                 assert.strictEqual(st3.homeAutoLaunch, false);
                 home.setAutoLaunch(true, function (r3) {
@@ -2084,6 +2157,137 @@ step('on webOS 5 and 6, LG\'s Home opened by the TV is covered by Debloat-TV Hom
         });
       });
       });
+      });
+    });
+    });
+  });
+});
+
+/*
+ * With Quick Start+ and auto launch on, a C1 (webOS 6.5.3) and a 50NANO776PA
+ * (webOS 6.4.0) woke on LG's Home, put in front by bootd before the screen was
+ * reported on, and it stayed until Home was pressed (#1592). On the
+ * 50NANO776PA only sam's life events named it; on the C1 getForegroundAppInfo
+ * did too.
+ */
+step('on webOS 5 and 6, LG\'s Home that bootd opens at a wake is covered by Debloat-TV Home', function (done) {
+  var subs = [];
+  function FakeSub(uri, payload, appId, handlers) { this.uri = uri; this.handlers = handlers || {}; subs.push(this); }
+  FakeSub.prototype.start = function () { this.started = true; };
+  FakeSub.prototype.stop = function () { this.started = false; };
+  function life(id, windowType) {
+    subs.filter(function (s) { return s.started && /getAppLifeEvents/.test(s.uri); }).forEach(function (s) {
+      s.handlers.message({ appId: id, event: 'foreground', windowType: windowType || '_WEBOS_WINDOW_TYPE_CARD' });
+    });
+  }
+  function startOn(version) {
+    subs = [];
+    start(null, {
+      webosVersion: version,
+      lgHomeWakeMs: 50,
+      lgHomeSettleMs: 20,
+      Subscription: FakeSub,
+      allowExperimental: function () { return true; },
+      installApp: function (action, cb) { tv.oldAppInstalled = true; cb({ ok: true }); },
+      setHomeKey: function (id, cb) { cb({ ok: true }); },
+      injectKey: function (code, cb) { if (cb) cb(true); }
+    });
+    tv.settings.homeAutoLaunch = 'on';
+    tv.settings.quickStartMode = 'on';
+  }
+  // Switched off on an app and woken by the remote: LG's Home comes to the
+  // front, named by getForegroundAppInfo only where named is set.
+  function wake(screenOnAfter, named) {
+    foreground('netflix');
+    life('netflix');
+    powerState('Active');
+    power(true);
+    power(false);
+    powerState('Suspend');
+    tv.launched = [];
+    life(LG_HOME, '_WEBOS_WINDOW_TYPE_HOME');
+    if (named) foreground(LG_HOME);
+    powerState('Active');
+    wait(screenOnAfter, function () { power(true); });
+  }
+  function homeOpened() {
+    foreground(OLD_APP);
+    life(OLD_APP);
+  }
+  startOn('6.4.0');
+  home.enable(function (r) {
+    assert.ok(r.ok, r.error);
+    wake(10);
+    wait(200, function () {
+      assert.deepEqual(tv.launched, [OLD_APP], 'covered well inside the wait for an input');
+      homeOpened();
+      // The screen reported on only after the shorter wait: the rest is waited.
+      wake(300);
+      wait(200, function () {
+        assert.deepEqual(tv.launched, [], 'not while the screen is off');
+        wait(1500, function () {
+          assert.deepEqual(tv.launched, [OLD_APP], 'opened once the wait for an input is over');
+          homeOpened();
+          // Switched off while on Debloat-TV Home (stale foreground stays OLD_APP):
+          // LG's Home at wake is still covered (#1858, #2004).
+          power(false);
+          powerState('Suspend');
+          tv.launched = [];
+          life(LG_HOME, '_WEBOS_WINDOW_TYPE_HOME');
+          powerState('Active');
+          wait(10, function () { power(true); });
+          wait(200, function () {
+            assert.deepEqual(tv.launched, [OLD_APP], 'covered even when foreground stayed OLD_APP');
+            homeOpened();
+            // bootd or eim putting an input in front after LG's Home: Home is
+          // opened over the input, after the full wait.
+          wake(10);
+          life('com.webos.app.hdmi3');
+          foreground('com.webos.app.hdmi3');
+          wait(200, function () {
+            assert.deepEqual(tv.launched, [], 'the input is given the full wait');
+            wait(1500, function () {
+              assert.deepEqual(tv.launched, [OLD_APP], 'opened over the input');
+              homeOpened();
+              // An app chosen on LG's Home before the wait is over stays,
+              // although getForegroundAppInfo still names it from before.
+              wake(10);
+              life('netflix');
+              wait(200, function () {
+                assert.deepEqual(tv.launched, [], 'the app chosen is left');
+                // Auto launch off: the owner does not have Home at power-on.
+                tv.settings.homeAutoLaunch = 'off';
+                wake(10);
+                wait(200, function () {
+                  assert.deepEqual(tv.launched, [], 'nothing opened with auto launch off');
+                  home.disable(function () {
+                    // Named by getForegroundAppInfo, as on the C1.
+                    startOn('6.5.3');
+                    home.enable(function (r2) {
+                      assert.ok(r2.ok, r2.error);
+                      wake(10, true);
+                      wait(200, function () {
+                        assert.deepEqual(tv.launched, [OLD_APP], 'covered on the C1 too');
+                        home.disable(function () {
+                          // webOS 4 shows LG's ribbon over the input, which is not covered.
+                          startOn('4.4.3');
+                          home.enable(function (r3) {
+                            assert.ok(r3.ok, r3.error);
+                            wake(10, true);
+                            wait(200, function () {
+                              assert.deepEqual(tv.launched, [], 'webOS 4 left as it was');
+                              home.disable(function () { done(); });
+                            });
+                          });
+                        });
+                      });
+                    });
+                  });
+                });
+              });
+            });
+          });
+        });
       });
     });
     });
@@ -2526,6 +2730,33 @@ step('on webOS 10 the preload manager is told not to keep Home loaded, without s
   });
 });
 
+// #2018: the preload manager can leave each refresh request pending in standby.
+step('LG Home preload is not refreshed in standby and is reapplied on wake', function (done) {
+  start(null, { webosVersion: '10.3.1', lgHomeWatchMs: 10 });
+  tv.nudgeIgnored = true;
+  powerState('Active');
+  power(true);
+  home.enable(function (r) {
+    assert.ok(r.ok, r.error);
+    var calls = tv.preload.length;
+    powerState('Active Standby');
+    power(false);
+    // Three policy intervals on the fixture's fake clock.
+    wait(180, function () {
+      assert.strictEqual(tv.preload.length, calls, 'no periodic policy calls while the screen is off');
+      powerState('Active');
+      power(true);
+      assert.strictEqual(tv.preload.length, calls + 1, 'reapplied once immediately on wake');
+      assert.strictEqual(tv.preload[calls], LG_HOME + ' false');
+      home.disable(function (d) {
+        assert.ok(d.ok, d.error);
+        assert.strictEqual(tv.preload[tv.preload.length - 1], LG_HOME + ' true');
+        done();
+      });
+    });
+  });
+});
+
 step('webOS 10 is offered without the setting, with LG\'s Flutter Home stopped and no start-up layout', function (done) {
   start(null, { webosVersion: '10.3.1' });
   home.status(function (st0) {
@@ -2942,7 +3173,7 @@ step('a view that stops beating behind another app\'s window is left alone; in f
 });
 
 step('LG Guide can focus its overlay over Home without a heartbeat, and recovery resumes when it closes', function (done) {
-  start({ enabled: true }, { webosVersion: '10.2.2' });
+  start({ enabled: true }, { webosVersion: '10.2.2', beatGraceMs: 1000, firstBeatGraceMs: 2000 });
   home.start(function () {
     foreground(LG_HOME);
     tv.windows = [
@@ -2953,14 +3184,17 @@ step('LG Guide can focus its overlay over Home without a heartbeat, and recovery
     tv.focusedWindows = [{ appId: 'com.webos.app.livemenu', type: 'overlaySurface' }];
     home.beat();
     tv.launched = [];
-    wait(25100, function () {
+    wait(3500, function () {
       assert.deepEqual(tv.launched, [], 'nothing opens over Guide after multiple grace periods');
       assert.ok(taken(), 'Home keeps its place while Guide has focus');
       tv.focusedWindows = [{ appId: LG_HOME, type: 'fullscreen' }];
       tv.windows = [{ appId: LG_HOME, windowType: '_WEBOS_WINDOW_TYPE_CARD' }];
-      wait(5100, function () {
-        assert.strictEqual(tv.samType, 'native', 'with Guide closed, a genuinely silent view is recovered without another heartbeat');
-        home.disable(function () { done(); });
+      wait(1800, function () {
+        assert.ok(taken(), 'with Guide closed, the view is given a first beat\'s wait');
+        wait(2000, function () {
+          assert.strictEqual(tv.samType, 'native', 'with Guide closed, a genuinely silent view is recovered without another heartbeat');
+          home.disable(function () { done(); });
+        });
       });
     });
   });
@@ -3105,6 +3339,98 @@ step('a short Home press, then something else opened with no view behind it, sti
       wait(7200, function () {
         assert.ok(taken(), 'the input chosen is left in front');
         home.disable(function () { done(); });
+      });
+    });
+  });
+});
+
+// A C2 (webOS 9.2.2): the microphone button, with LG's voice terms not
+// accepted, put up an alert that ignored Back; a Home press opened the view
+// under it, and LG's Home took the place 20 s later.
+var VOICE_ALERT = { appId: 'com.webos.app.alert', windowType: '_WEBOS_WINDOW_TYPE_ALERT' };
+var TERMS_OVERLAY = { appId: 'com.webos.app.firstuse-overlay', windowType: '_WEBOS_WINDOW_TYPE_OVERLAY' };
+var HOME_CARD = { appId: LG_HOME, windowType: '_WEBOS_WINDOW_TYPE_CARD' };
+
+step('a short Home press under LG\'s alert waits for it to close, and the view that then beats keeps its place', function (done) {
+  start({ enabled: true }, { systemctl: '/bin/systemctl', slowOpenMs: 2000, beatGraceMs: 500, firstBeatGraceMs: 3000 });
+  home.start(function () {
+    foreground('com.webos.app.hdmi1');
+    tv.windows = [HOME_CARD, VOICE_ALERT];
+    home.homeKey(true);
+    home.homeKey(false);
+    foreground(LG_HOME);
+    wait(9000, function () {
+      assert.ok(taken(), 'no fallback to LG\'s Home while the alert is up');
+      assert.ok(tv.events.indexOf('systemctl start webapp-mgr.service') === -1, 'WebAppMgr left alone');
+      tv.windows = [HOME_CARD];
+      // Uncovered, the view beats again, inside beatGraceMs, past every wait.
+      var left = 15;
+      (function beatOn() {
+        if (left--) { home.beat(); return wait(400, beatOn); }
+        assert.ok(taken(), 'the view answered once uncovered: Debloat-TV Home keeps the place');
+        home.disable(function () { done(); });
+      })();
+    });
+  });
+});
+
+step('a short Home press under LG\'s focused terms overlay gives the view a fresh first beat\'s wait once it goes', function (done) {
+  start({ enabled: true }, { systemctl: '/bin/systemctl', slowOpenMs: 2000, beatGraceMs: 500, firstBeatGraceMs: 3000 });
+  home.start(function () {
+    foreground('com.webos.app.hdmi1');
+    tv.windows = [HOME_CARD, TERMS_OVERLAY];
+    tv.focusedWindows = [{ appId: TERMS_OVERLAY.appId, type: 'overlaySurface' }];
+    home.homeKey(true);
+    home.homeKey(false);
+    foreground(LG_HOME);
+    wait(9000, function () {
+      assert.ok(taken(), 'no fallback to LG\'s Home while the overlay has focus');
+      tv.windows = [HOME_CARD];
+      tv.focusedWindows = [{ appId: LG_HOME, type: 'fullscreen' }];
+      wait(1500, function () {
+        assert.ok(taken(), 'the view is given its first beat\'s wait');
+        wait(3000, function () {
+          assert.strictEqual(tv.samType, 'native', 'nothing covering it and no beat: LG\'s Home has its place');
+          home.disable(function () { done(); });
+        });
+      });
+    });
+  });
+});
+
+step('a short Home press with nothing covering the view and no beat still gives LG\'s Home its place', function (done) {
+  start({ enabled: true }, { systemctl: '/bin/systemctl', slowOpenMs: 2000, beatGraceMs: 500, firstBeatGraceMs: 3000 });
+  home.start(function () {
+    foreground('com.webos.app.hdmi1');
+    // An unfocused overlay (the volume bar's kind) leaves the view drawn.
+    tv.windows = [HOME_CARD, { appId: 'com.webos.app.settings', windowType: '_WEBOS_WINDOW_TYPE_OVERLAY' }];
+    tv.focusedWindows = [{ appId: LG_HOME, type: 'fullscreen' }];
+    home.homeKey(true);
+    home.homeKey(false);
+    wait(5600, function () {
+      assert.strictEqual(tv.samType, 'native', 'LG\'s Home has its place');
+      home.disable(function () { done(); });
+    });
+  });
+});
+
+step('a view that stops beating under LG\'s alert is left alone, and recovered once it closes with no beat', function (done) {
+  start({ enabled: true }, { beatGraceMs: 500, firstBeatGraceMs: 2000 });
+  home.start(function () {
+    foreground(LG_HOME);
+    tv.windows = [HOME_CARD, VOICE_ALERT];
+    home.beat();
+    tv.launched = [];
+    wait(3000, function () {
+      assert.deepEqual(tv.launched, [], 'nothing opened over the alert');
+      assert.ok(taken(), 'Debloat-TV Home keeps the place');
+      tv.windows = [HOME_CARD];
+      wait(1000, function () {
+        assert.ok(taken(), 'the view is given its first beat\'s wait');
+        wait(2000, function () {
+          assert.strictEqual(tv.samType, 'native', 'no beat once uncovered: LG\'s Home has its place');
+          home.disable(function () { done(); });
+        });
       });
     });
   });
@@ -3804,6 +4130,38 @@ step('on webOS 11, an app opened after the wake, or a switch-off, cancels it; ot
             power(true);
             wait(4500, function () {
               assert.strictEqual(tv.events.indexOf('close ' + LG_HOME), -1, 'webOS 9');
+              home.disable(function () { done(); });
+            });
+          });
+        });
+      });
+    });
+  });
+});
+
+step('an input picked on the view just after a wake is kept: Home is neither reopened under it nor opened over it', function (done) {
+  start(null, webos11());
+  tv.settings.homeAutoLaunch = 'on';
+  tv.devices = [{ id: 'HDMI_4', label: 'HDMI 4', hdmiPlugIn: true, subList: [] }];
+  home.enable(function () {
+    foreground(LG_HOME);
+    home.beat({ focused: true, visible: 'visible' });
+    powerState('Active');
+    powerState('Active Standby');
+    power(false);
+    wait(20, function () {
+      powerState('Active');
+      power(true);
+      tv.launched = [];
+      // As on a C6 (webOS 11.1): picked 4 s after the wake, while LG's Home is still in front.
+      wait(3900, function () {
+        home.open({ kind: 'dev', id: 'hdmi4' }, function (r) {
+          assert.ok(r.ok, r.error);
+          wait(300, function () {
+            foreground('com.webos.app.hdmi4');
+            wait(3000, function () {
+              assert.strictEqual(tv.events.indexOf('close ' + LG_HOME), -1, 'not closed under the launch');
+              assert.strictEqual(tv.launched.indexOf(LG_HOME), -1, 'not opened over the input');
               home.disable(function () { done(); });
             });
           });
@@ -4711,6 +5069,134 @@ step('Home Assistant bar shortcut and Home row stay opt-in and follow HA bar ava
               assert.strictEqual(cGone.haBarAvailable, false);
               assert.strictEqual(cGone.haBar, false);
               done();
+            });
+          });
+        });
+      });
+    });
+  });
+});
+
+step('compositor restart reopens Home only when Home or nothing is in front, leaving HDMI inputs alone', function (done) {
+  start(null, webos11());
+  home.enable(function () {
+    // 1. Cold boot onto an HDMI input (Home enabled): never launches or closes Home.
+    tv.front = 'com.webos.app.hdmi2';
+    foreground('com.webos.app.hdmi2');
+    tv.launched = [];
+    tv.events = [];
+    home.reopenAfterCompositor();
+    wait(11000, function () {
+      assert.strictEqual(tv.launched.indexOf(LG_HOME), -1, 'does not pull Home over an HDMI input when enabled');
+      assert.strictEqual(tv.events.indexOf('close ' + LG_HOME), -1, 'does not close Home when it was not open');
+
+      // 2. Home previously open when restart began, then switched to an HDMI input before settle: closes dead Home without launching.
+      foreground(LG_HOME);
+      tv.launched = [];
+      tv.events = [];
+      home.reopenAfterCompositor();
+      tv.front = 'com.webos.app.hdmi2';
+      foreground('com.webos.app.hdmi2');
+      wait(11000, function () {
+        assert.notStrictEqual(tv.events.indexOf('close ' + LG_HOME), -1, 'closes stale Home window in the background');
+        assert.strictEqual(tv.launched.indexOf(LG_HOME), -1, 'leaves HDMI input in front');
+
+        // 3. Blank screen / Home left after restart (enabled): closes and relaunches Home.
+        tv.front = '';
+        foreground('');
+        tv.launched = [];
+        tv.events = [];
+        home.reopenAfterCompositor();
+        wait(11000, function () {
+          assert.notStrictEqual(tv.events.indexOf('close ' + LG_HOME), -1, 'closes Home before relaunching');
+          assert.deepEqual(tv.launched, [LG_HOME], 'reopens Debloat-TV Home when restart left no app');
+
+          // 4. Power off before settle cancels pending reopen.
+          tv.front = '';
+          tv.launched = [];
+          tv.events = [];
+          home.reopenAfterCompositor();
+          power(false);
+          wait(11000, function () {
+            assert.strictEqual(tv.launched.indexOf(LG_HOME), -1, 'standby cancels compositor reopen');
+            power(true);
+
+            // 5. Debloat-TV Home disabled: keeps HDMI input alone, reopens LG Home when blank.
+            home.disable(function () {
+              tv.front = 'com.webos.app.hdmi2';
+              foreground('com.webos.app.hdmi2');
+              tv.launched = [];
+              home.reopenAfterCompositor();
+              wait(9000, function () {
+                assert.strictEqual(tv.launched.indexOf(LG_HOME), -1, 'does not open LG Home over an HDMI input when disabled');
+                tv.front = '';
+                foreground('');
+                tv.launched = [];
+                home.reopenAfterCompositor();
+                wait(9000, function () {
+                  assert.deepEqual(tv.launched, [LG_HOME], 'opens LG Home when restart left no app');
+                  done();
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+});
+
+step('with nothing on screen and the TV on, Debloat-TV Home is opened again, only where no window is up (#2029)', function (done) {
+  var o = webos11();
+  o.nothingFrontMs = 300;
+  start(null, o);
+  home.enable(function () {
+    var HOME_WIN = { appId: LG_HOME, windowType: '_WEBOS_WINDOW_TYPE_HOME', displayId: 0 };
+    // 1. The web app manager restarted: sam names nothing, no window is up. Home is closed, then opened.
+    foreground(LG_HOME);
+    tv.windows = [{ appId: 'com.tvweb.inputbar', windowType: '_WEBOS_WINDOW_TYPE_OVERLAY', displayId: 0 }];
+    tv.launched = [];
+    tv.events = [];
+    foreground('');
+    wait(2800, function () {
+      assert.notStrictEqual(tv.events.indexOf('close ' + LG_HOME), -1, 'closes what sam may still count as running');
+      assert.deepEqual(tv.launched, [LG_HOME], 'opens Debloat-TV Home over a black screen');
+
+      // 2. Home's own window is up while sam names nothing: left alone.
+      foreground(LG_HOME);
+      tv.windows = [HOME_WIN];
+      tv.launched = [];
+      tv.events = [];
+      foreground('');
+      wait(2800, function () {
+        assert.deepEqual(tv.launched, [], 'Home on screen is not opened again');
+        assert.strictEqual(tv.events.indexOf('close ' + LG_HOME), -1);
+
+        // 3. The windows cannot be read: nothing is done.
+        foreground(LG_HOME);
+        delete tv.windows;
+        foreground('');
+        wait(800, function () {
+          assert.deepEqual(tv.launched, [], 'no window list, no reopen');
+
+          // 4. Nothing for a moment between apps: an input comes in front first.
+          tv.windows = [];
+          foreground(LG_HOME);
+          foreground('');
+          wait(100, function () {
+            foreground('com.webos.app.hdmi1');
+            wait(800, function () {
+              assert.deepEqual(tv.launched, [], 'an app in front within the wait is left in front');
+
+              // 5. Switched off: nothing on screen is expected.
+              foreground('');
+              power(false);
+              wait(800, function () {
+                assert.strictEqual(tv.launched.indexOf(LG_HOME), -1, 'not with the screen off');
+                power(true);
+                foreground(LG_HOME);
+                done();
+              });
             });
           });
         });

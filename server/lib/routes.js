@@ -28,6 +28,14 @@ var nosignal = require('./nosignal');
 /** @type {typeof import('./soundbar')} */
 var soundbar = require('./soundbar');
 var soundbarChanging = false;
+/** @type {typeof import('./sonos')} */
+var sonos = require('./sonos');
+var sonosChanging = false;
+// The Sonos part of the TV's Audio page, from the last read. A poll answers
+// with it at once and starts the next read, so a bar that is off the network
+// never holds up the TV's readings.
+var sonosLast = null;
+var sonosReading = false;
 
 var HA_CATEGORIES = ha.HA_CATEGORIES;
 var HA_ENTITIES = ha.HA_ENTITIES;
@@ -70,6 +78,8 @@ var telemetryModule = null;
 var oledModule = null;
 /** @type {typeof import('./privacy')} */
 var privacyModule = null;
+/** @type {typeof import('./local-connectivity') | null} */
+var localConnectivityModule = null;
 /** @type {typeof import('./lgsettings')} */
 var lgSettingsModule = null;
 /** @type {typeof import('./audio')} */
@@ -376,6 +386,69 @@ function handleSoundbar(req, res) {
       done(err, current);
     });
   });
+}
+
+function keepSonos(target, err, device) {
+  if (target === config.sonos) sonosLast = { id: target.id, device: err ? null : device };
+}
+
+// One read at a time; a caller that finds one running is not waited for.
+function readSonos(target, done) {
+  if (sonosReading) return done && done();
+  sonosReading = true;
+  sonos.status(target, function (err, device) {
+    sonosReading = false;
+    keepSonos(target, err, device);
+    if (done) done();
+  });
+}
+
+function handleSonos(req, res) {
+  function reply(status, reason, device) {
+    var paired = config.sonos || {};
+    send(res, status, JSON.stringify({ ok: !reason, reason: reason || null,
+      host: paired.host || '', id: paired.id || '', writable: !!config.allowControl, device: device || null }));
+  }
+  function status(target) {
+    if (!target.id) return reply(200);
+    sonos.status(target, function (err, device) {
+      if (target !== config.sonos) return reply(409, 'busy');
+      keepSonos(target, err, device);
+      reply(err ? 502 : 200, err, device);
+    });
+  }
+  if (req.method === 'GET') return status(config.sonos || {});
+  if (req.method !== 'POST') return reply(405, 'method');
+  if (!config.allowControl || !hostAllowed(req)) return reply(403, 'disabled');
+  return readJsonBody(req, res, function (body) {
+    var target = config.sonos || {};
+    if (body.id !== (target.id || '') || sonosChanging) return reply(409, 'busy');
+    function save(next) {
+      sonosChanging = true;
+      writeSettings({ sonos: next }, function (err) {
+        sonosChanging = false;
+        if (err) return reply(500, 'save');
+        config.sonos = next;
+        status(next || {});
+      });
+    }
+    if (body.action === 'forget') return save(null);
+    if (body.action === 'connect') {
+      sonosChanging = true;
+      return sonos.identify(body.host, function (err, info) {
+        if (!err) return save({ host: info.host, id: info.id });
+        sonosChanging = false;
+        reply(err === 'address' ? 400 : 502, err);
+      });
+    }
+    if (body.action !== 'set' || !target.id) return reply(400, 'invalid');
+    sonosChanging = true;
+    sonos.setMode(target, body.mode, body.enabled, function (err) {
+      sonosChanging = false;
+      if (err) return reply(err === 'invalid' ? 400 : 502, err);
+      status(target);
+    });
+  }, 512);
 }
 
 function trimmedString(v) { return typeof v === 'string' ? v.trim() : ''; }
@@ -2121,6 +2194,7 @@ function handleRequest(req, res) {
     });
   }
 
+  if (pathname === '/api/audio/sonos') return handleSonos(req, res);
   if (pathname === '/api/audio/soundbar') return handleSoundbar(req, res);
   if (pathname === '/api/audio/soundbar/events') return soundbarEvents(req, res);
 
@@ -2133,6 +2207,18 @@ function handleRequest(req, res) {
         lgSettingsModule.collect(['sound', 'hdmi'], function (ls) {
           r.lgSettings = ls.rows;
           r.inputs = telemetryModule.inputNameMap;
+          var target = config.sonos;
+          if (u.query.sonos === '1' && target && target.id) {
+            // Only the first read after pairing is waited for.
+            if (!sonosLast || sonosLast.id !== target.id) {
+              return readSonos(target, function () {
+                if (sonosLast && sonosLast.id === target.id) r.sonos = sonosLast;
+                send(res, 200, JSON.stringify(r));
+              });
+            }
+            r.sonos = sonosLast;
+            readSonos(target);
+          }
           send(res, 200, JSON.stringify(r));
         });
       });
@@ -2583,6 +2669,18 @@ function handleRequest(req, res) {
     return oledModule.serviceMenuState(function (r) { send(res, 200, JSON.stringify(r)); });
   }
 
+  if (pathname === '/api/logs/power-timeouts') {
+    if (!logsModule || typeof logsModule.getPowerTimeouts !== 'function') {
+      return send(res, 503, JSON.stringify({ ok: false, error: 'logs module unavailable' }));
+    }
+    return logsModule.getPowerTimeouts({
+      redact: u.query.redact === '1' || u.query.redact === 'true'
+    }, function (err, result) {
+      if (err) return send(res, 500, JSON.stringify({ ok: false, error: err.message }));
+      send(res, 200, JSON.stringify(result));
+    });
+  }
+
   if (pathname === '/api/logs') {
     if (!logsModule) return send(res, 503, JSON.stringify({ ok: false, error: 'logs module unavailable' }));
     var sourcesParam = u.query.sources ? String(u.query.sources).split(',') : null;
@@ -2955,6 +3053,57 @@ function handleRequest(req, res) {
     return;
   }
 
+  if (pathname === '/api/local-connectivity') {
+    var localCheck = localConnectivityModule;
+    if (!localCheck || !localCheck.supported) return send(res, req.method === 'GET' ? 200 : 405, '{"supported":false}');
+    if (req.method === 'GET' && u.query.details === '1') {
+      return localCheck.connectionDetails().then(function (service) {
+        send(res, 200, JSON.stringify({service:service}));
+      });
+    }
+    function localReply() {
+      localCheck.readNetwork().then(function (network) {
+        var out = { writable: !!config.allowControl, network: network };
+        var st = localCheck.status();
+        var keys = Object.keys(st);
+        for (var i = 0; i < keys.length; i++) out[keys[i]] = st[keys[i]];
+        send(res, 200, JSON.stringify(out));
+      });
+    }
+    if (req.method === 'GET') return localReply();
+    if (req.method !== 'POST') return send(res, 405, '{}');
+    if (!config.allowControl) return send(res, 403, '{}');
+    return readJsonBody(req, res, function (body) {
+      if (Object.keys(body).length === 1 && ('testUrl' in body || 'customUrl' in body)) {
+        if (!localCheck.customSupported) return send(res, 405, '{}');
+        var test = 'testUrl' in body;
+        var url;
+        try { url = localCheck.checkedUrl(test ? body.testUrl : body.customUrl); }
+        catch (_) { return send(res, 400, JSON.stringify({ok:false,reason:'url'})); }
+        if (test) return localCheck.testUrl(url).then(function (result) {
+          send(res, 200, JSON.stringify(result));
+        }).catch(function () { send(res, 502, '{}'); });
+        var applying;
+        try { applying = localCheck.set(true, url); }
+        catch (_) { return send(res, 500, '{}'); }
+        return Promise.resolve(applying).then(localReply, function () { send(res, 500, '{}'); });
+      }
+      if (body.check === true && Object.keys(body).length === 1) {
+        return localCheck.forceCheck().then(function (code) {
+          if (code === 200) return localReply();
+          send(res, code, '{}');
+        }).catch(function () { send(res, 502, '{}'); });
+      }
+      if (typeof body.enabled !== 'boolean' || Object.keys(body).length !== 1) return send(res, 400, '{}');
+      var updating;
+      try { updating = localCheck.set(body.enabled); }
+      catch (e) { return send(res, 500, JSON.stringify({error:e.message})); }
+      return Promise.resolve(updating).then(localReply, function (e) {
+        send(res, 500, JSON.stringify({error: (e && e.message) || 'failed'}));
+      });
+    }, 4096);
+  }
+
   if (pathname === '/api/privacy') {
     return privacyModule.collectPrivacy(function (pv) { send(res, 200, JSON.stringify(pv)); });
   }
@@ -3233,6 +3382,21 @@ function handleRequest(req, res) {
           send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
         });
       }
+      if (body && body.volumeStyle !== undefined) {
+        return remoteKeysModule.setVolumeStyle(body.volumeStyle, function (r) {
+          send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
+        });
+      }
+      if (body && body.volumeHdrDim !== undefined) {
+        return remoteKeysModule.setVolumeHdrDim(body.volumeHdrDim, function (r) {
+          send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
+        });
+      }
+      if (body && body.speakerVolumeBar !== undefined) {
+        return remoteKeysModule.setSpeakerVolumeBar(body.speakerVolumeBar, function (r) {
+          send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
+        });
+      }
       if (body && body.remotes !== undefined) {
         return remoteKeysModule.setRemoteSelection(body.remotes && body.remotes.mode, function (r) {
           send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
@@ -3478,6 +3642,7 @@ function init(opts) {
   if (opts.telemetry) telemetryModule = opts.telemetry;
   if (opts.oled) oledModule = opts.oled;
   if (opts.privacy) privacyModule = opts.privacy;
+  if (opts.localConnectivity) localConnectivityModule = opts.localConnectivity;
   if (opts.lgSettings) lgSettingsModule = opts.lgSettings;
   if (opts.audio) audioModule = opts.audio;
   if (opts.btAudio) btAudioModule = opts.btAudio;

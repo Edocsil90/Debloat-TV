@@ -64,9 +64,12 @@ var servicesModule = require('./lib/services');
 var preload = require('./lib/preload');
 var appDns = require('./lib/appdns');
 var appHosts = require('./lib/apphosts');
+var localConnectivity = require('./lib/local-connectivity');
 var doh = require('./lib/doh');
 var quickAccess = require('./lib/quickaccess');
 var remoteKeys = require('./lib/remotekeys');
+var cecVolume = require('./lib/cecvolume');
+var speakerBar = require('./lib/speakerbar');
 var inputBar = require('./lib/inputbar');
 var askQuestion = require('./lib/ask');
 var updateAsk = require('./lib/updateask');
@@ -575,7 +578,7 @@ function palmbusInfo() {
   var c = compat.info('palmbus', tv);
   st.standing = c.standing;
   st.webos = c.webos;
-  if (c.report) st.report = c.report;
+  if (st.available && c.report) st.report = c.report;
   return st;
 }
 
@@ -733,6 +736,8 @@ function detectRemotes(cb) {
   });
 }
 remoteKeys.init({ detectRemotes: detectRemotes, luna: luna, subscription: lunaTransport.Subscription, services: servicesModule, inputNames: telemetry.inputNameMap, stateDir: __dirname,
+  // Whether the picture is HDR, for Debloat-TV's volume looks to be dimmed.
+  readPicture: telemetry.getPictureEngineInfo,
   port: CONFIG.port,
   lunaUrgent: lunaTransport.callUrgent,
   colorButtonsSupported: function () { return remotebuttons.findRcuDevices().length > 0; },
@@ -766,10 +771,18 @@ remoteKeys.init({ detectRemotes: detectRemotes, luna: luna, subscription: lunaTr
       !!(glasshouseHome && glasshouseHome.haBarInHomeBar() && (homebar.enabled() || remoteKeys.opensHomeBar()));
   },
   onHaBarKey: function () { haBar.keySet(); },
+  // The receiver's volume bar switched on or off on the Remote tab.
+  speakerBarChanged: function () { speakerBar.refresh(); },
   // A channel key set to Brightness, on webOS 11, while Debloat-TV Home has a Home Assistant tile that steps in focus.
   homeAdjustStep: function (id, dir, cb) {
     haBar.act(id, 'step', dir, function (r) { cb(r && r.ok ? r.tile : null); });
   } });
+// An ARC receiver's level, from LG's CEC log, drawn by the remote key filter's
+// bar in place of LG's, which over ARC shows only the first. Only while switched on.
+speakerBar.init({ cecVolume: cecVolume, subscription: lunaTransport.Subscription,
+  setLevel: function (level) { remoteKeys.setSpeakerVolume(level); },
+  enabled: remoteKeys.speakerBarOn });
+speakerBar.refresh();
 // A question on the screen from Home Assistant; the answer goes back to MQTT
 // once the bridge is up (onAskAnswer is set in setupHomeAssistant).
 var onAskAnswer = null;
@@ -1149,6 +1162,7 @@ function checkHomebrewChannelApp() {
         if (!keys) return console.error('uninstall: remote key restore failed; server kept for retry');
         forgetHomeAssistant(function () {
           // LG's block list outlives the server, so its entries come off it first.
+          localConnectivity.stop();
           servicesModule.releaseBlocked();
           // A stub stays mounted over LG's program, even with its file deleted, until unmounted.
           var unstub = servicesModule.stubTargets().map(function (t) { return 'umount ' + JSON.stringify(t) + ' 2>/dev/null; '; }).join('');
@@ -1358,6 +1372,7 @@ routes.init({
   telemetry: telemetry,
   oled: oled,
   privacy: privacy,
+  localConnectivity: localConnectivity,
   lgSettings: lgSettings,
   game: game,
   apps: appsModule,
@@ -1452,6 +1467,7 @@ if (!CLI_MODE && !webEnabled && !mqttEnabled) {
 }
 
 privacy.checkBootAdBlock(CLI_MODE);
+if (!CLI_MODE) localConnectivity.start(luna);
 if (!CLI_MODE) {
   // Put back the table where another tool took it off (#1716), and keep LG's
   // update check off while TV updates are blocked (#1363).
@@ -2683,6 +2699,7 @@ if (!CLI_MODE) {
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
     pushedApps.stop();
+    speakerBar.shutdown();
     if (process.listeners('SIGTERM').length === 1) process.exit(0);
   });
   process.on('SIGINT', function () {
@@ -2690,6 +2707,7 @@ if (!CLI_MODE) {
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
     pushedApps.stop();
+    speakerBar.shutdown();
     if (process.listeners('SIGINT').length === 1) process.exit(0);
   });
 

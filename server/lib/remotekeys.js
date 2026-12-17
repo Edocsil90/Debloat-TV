@@ -371,6 +371,8 @@ var KEYS = [
 var lunaFn = null;
 // Told when a key is set to open the input bar (lib/inputbar.js preloads it).
 var keySetFn = null;
+/** @type {function(boolean): void} */
+var speakerBarChangedFn = function () {}; // told when the speaker bar is switched on or off
 // Installs or removes the input bar's app, (action, cb) as tvweb.js's tvApp;
 // null where this server cannot.
 var barAppFn = null;
@@ -403,6 +405,14 @@ var tvKeys = null;      // the symbols this TV's filters name, read once
 var LG_KEY_TABLE = '/usr/share/X11/xkb/keycodes/lg';
 var keyTablePath = LG_KEY_TABLE;
 var nativeFilters = null; // whether configd names native filters, once answered
+// LG's own volume view in the compositor. Debloat-TV's volume looks stand in for
+// it and read the level from the same audio service, so they are offered only
+// where this file is and reads LS.audioService.volume (webOS 4 builds its views
+// into the compositor, and webOS 11's Weston has none).
+var STARFISH_VOLUME = '/usr/lib/qml/WebOSCompositor/views/volume/StarfishVolume.qml';
+var starfishVolume = STARFISH_VOLUME;
+var starfishVolumeFound = null;
+var readPictureFn = null;   // lib/telemetry's getPictureEngineInfo, for HDR
 var switcherFound = null; // whether the TV has INPUT_SWITCHER, once answered
 var SubscriptionCtor = null; // luna.Subscription, to follow LG's settings
 /** @type {typeof import('./services') | null} */
@@ -446,6 +456,10 @@ function init(opts) {
   lunaFn = opts.luna || null;
   refusedBlocks = {};
   keySetFn = typeof opts.onInputBarKey === 'function' ? opts.onInputBarKey : null;
+  speakerBarChangedFn = typeof opts.speakerBarChanged === 'function' ? opts.speakerBarChanged : function () {};
+  starfishVolume = opts.starfishVolume || STARFISH_VOLUME;
+  starfishVolumeFound = null;
+  readPictureFn = typeof opts.readPicture === 'function' ? opts.readPicture : null;
   barAppFn = typeof opts.inputBarApp === 'function' ? opts.inputBarApp : null;
   barAllowedFn = typeof opts.inputBarAllowed === 'function' ? opts.inputBarAllowed : function () { return false; };
   homeBarAppFn = typeof opts.homeBarApp === 'function' ? opts.homeBarApp : null;
@@ -471,6 +485,7 @@ function init(opts) {
   reapplied = [];
   SubscriptionCtor = opts.subscription || null;
   levelBar.init({ luna: lunaFn, subscription: SubscriptionCtor, readStyle: brightnessBarStyle, idleMs: opts.backlightIdleMs });
+  followHdr();
   followPresses({});
   if (toastsTimer) { clearTimeout(toastsTimer); toastsTimer = null; }
   servicesModule = opts.services || null;
@@ -643,8 +658,73 @@ function readStoredBarStyle() {
   }
 }
 
+// Whether an ARC receiver's volume is drawn as the volume bar (lib/speakerbar.js), kept with the keys.
+function readStoredSpeakerBar() {
+  try {
+    var j = JSON.parse(fs.readFileSync(mapFile(), 'utf8'));
+    return !!(j && j.speakerVolumeBar === true);
+  } catch (e) {
+    return false;
+  }
+}
+
+// On, and where the filter's bar can draw it (the filter in the compositor, not webOS 11's native filters).
+function speakerBarOn() {
+  return readStoredSpeakerBar() && barAvailable();
+}
+
 function brightnessBarStyle() {
   return readStoredBarStyle() || 'lg';
+}
+
+/*
+ * The TV's own volume: 'lg' (LG's bar, the default), 'dial' or 'slim'
+ * (lib/levelbar's looks in its place), kept in the file as volumeStyle unless
+ * it is 'lg'; and whether they are dimmed in HDR, on unless volumeHdrDim is
+ * false in the file.
+ */
+function readStoredVolume() {
+  try {
+    var j = JSON.parse(fs.readFileSync(mapFile(), 'utf8'));
+    return {
+      style: j && (j.volumeStyle === 'dial' || j.volumeStyle === 'slim') ? j.volumeStyle : '',
+      hdrDim: !(j && j.volumeHdrDim === false)
+    };
+  } catch (e) {
+    return { style: '', hdrDim: true };
+  }
+}
+
+// Where Debloat-TV's volume looks can be drawn: LG's volume view as a file the
+// filter's bar can stand beside, read once.
+function volumeStyleOffered() {
+  if (!barAvailable() || nativeFilters === true) return false;
+  if (starfishVolumeFound === null) {
+    try { starfishVolumeFound = /LS\.audioService\.volume\b/.test(fs.readFileSync(starfishVolume, 'utf8')); }
+    catch (e) { starfishVolumeFound = false; }
+  }
+  return starfishVolumeFound;
+}
+
+function volumeStyle() {
+  return readStoredVolume().style || 'lg';
+}
+
+// A look other than LG's chosen, where it can be drawn.
+function volumeDisplayOn() {
+  return volumeStyle() !== 'lg' && volumeStyleOffered();
+}
+
+// The server follows HDR only while the dial or slim bar is chosen and dimming is on.
+function followHdr() {
+  levelBar.watchHdr(volumeDisplayOn() && readStoredVolume().hdrDim && readPictureFn ? readPictureFn : null);
+}
+
+// An external speaker's level, for the filter's bar: only where that bar can be
+// drawn (the filter in the compositor, not webOS 11's native filters).
+function setSpeakerVolume(level, cb) {
+  if (!speakerBarOn()) return (cb || function () {})({ ok: false });
+  levelBar.setSpeakerVolume(level, cb);
 }
 
 // A Brightness key shows a level bar unless the style is 'none'.
@@ -656,6 +736,59 @@ function levelBarShown() {
 // level bar, which only a TV offered the input bar shows (not webOS 11).
 function needsBarApp(id) {
   return id === INPUT_BAR || (isBrightnessAction(id) && levelBarShown() && barAvailable());
+}
+
+/*
+ * Switches drawing an ARC receiver's volume as the volume bar on or off. On
+ * puts the filter in the chain, even with no key set; off leaves it as the
+ * keys need it, and the filter stops taking LG's volume bar's place at once.
+ * cb({ ok }).
+ */
+function setSpeakerVolumeBar(on, cb) {
+  if (typeof on !== 'boolean') return cb({ ok: false, error: msg('srv.remoteKeys.badSpeakerBar', 'On or off expected') });
+  if (!lunaFn) return cb({ ok: false, error: 'no luna wrapper' });
+  if (on && !barAvailable()) return cb({ ok: false, error: msg('srv.remoteKeys.noSpeakerBar', 'This TV cannot show it') });
+  try {
+    writeMap(readMap(), readHome(), readStarting(), undefined, undefined, undefined, on);
+  } catch (e) {
+    return cb({ ok: false, error: msg('srv.remoteKeys.saveFailed', 'Could not save the change: {error}', { error: e.message }) });
+  }
+  applyAny(function (ok) {
+    speakerBarChangedFn(speakerBarOn());
+    followHdr();
+    cb(ok ? { ok: true } : { ok: false, error: msg('srv.remoteKeys.chainFailed', 'The TV did not take the change') });
+  });
+}
+
+/*
+ * The TV's own volume look, from the Remote tab: 'lg', 'dial' or 'slim'.
+ * A look of Debloat-TV's puts the filter in the chain, even with no key set.
+ * cb({ ok, error }).
+ */
+function setVolumeStyle(value, cb) {
+  if (!levelBar.isVolumeStyle(value)) return cb({ ok: false, error: msg('srv.remoteKeys.badVolumeStyle', 'The volume display must be lg, dial or slim') });
+  if (!lunaFn) return cb({ ok: false, error: 'no luna wrapper' });
+  if (value !== 'lg' && !volumeStyleOffered()) return cb({ ok: false, error: msg('srv.remoteKeys.noVolumeStyle', 'This TV cannot show it') });
+  saveVolume({ style: value === 'lg' ? '' : value, hdrDim: readStoredVolume().hdrDim }, cb);
+}
+
+// Whether Debloat-TV's volume looks are dimmed in HDR. cb({ ok, error }).
+function setVolumeHdrDim(on, cb) {
+  if (typeof on !== 'boolean') return cb({ ok: false, error: msg('srv.remoteKeys.badSpeakerBar', 'On or off expected') });
+  if (!lunaFn) return cb({ ok: false, error: 'no luna wrapper' });
+  saveVolume({ style: readStoredVolume().style, hdrDim: on }, cb);
+}
+
+function saveVolume(volume, cb) {
+  try {
+    writeMap(readMap(), readHome(), readStarting(), undefined, undefined, undefined, undefined, volume);
+  } catch (e) {
+    return cb({ ok: false, error: msg('srv.remoteKeys.saveFailed', 'Could not save the change: {error}', { error: e.message }) });
+  }
+  applyAny(function (ok) {
+    followHdr();
+    cb(ok ? { ok: true } : { ok: false, error: msg('srv.remoteKeys.chainFailed', 'The TV did not take the change') });
+  });
 }
 
 /*
@@ -673,13 +806,16 @@ function readRemoteSelection() {
   return { mode: 'auto' };
 }
 
-// step, style and selection are kept as they were in the file unless one is given ('' for the default step or style).
-function writeMap(map, home, starting, step, style, selection) {
+// step, style, selection, speakerBar and volume ({ style, hdrDim }) are kept as they were in the file unless one is given ('' for the default step or style).
+function writeMap(map, home, starting, step, style, selection, speakerBar, volume) {
   levelBar.forgetStyle();
   if (step === undefined) step = readStoredBrightnessStep();
   if (style === undefined) style = readStoredBarStyle();
   if (selection === undefined) selection = readRemoteSelection();
-  if (!Object.keys(map).length && !home && !starting && !step && !style && selection.mode === 'auto') {
+  if (speakerBar === undefined) speakerBar = readStoredSpeakerBar();
+  if (volume === undefined) volume = readStoredVolume();
+  if (!Object.keys(map).length && !home && !starting && !step && !style && selection.mode === 'auto' && !speakerBar &&
+      !volume.style && volume.hdrDim) {
     try { fs.unlinkSync(mapFile()); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     return;
   }
@@ -689,6 +825,9 @@ function writeMap(map, home, starting, step, style, selection) {
   if (step) j.brightnessStep = step;
   if (style) j.brightnessBarStyle = style;
   if (selection.mode !== 'auto') j.remotes = selection;
+  if (speakerBar) j.speakerVolumeBar = true;
+  if (volume.style) j.volumeStyle = volume.style;
+  if (!volume.hdrDim) j.volumeHdrDim = false;
   fs.writeFileSync(mapFile(), JSON.stringify(j, null, 2) + '\n', 'utf8');
 }
 
@@ -1006,6 +1145,7 @@ function filterSource() {
     '    } catch (e) {',
     '        console.warn("glasshouse keyfilter: " + e + "; no keys set");',
     '    }',
+    levelBar.filterInit(),
     '    try {',
     '        lunaCall.subscribe("com.webos.service.tvpower", "/power/getPowerState",',
     '            JSON.stringify({ "subscribe": true }), glasshousePowerChanged, true);',
@@ -1114,6 +1254,9 @@ function writeKeys(map, cb, home, starting) {
   if (levelBarShown() && barAvailable() && Object.keys(map).some(function (k) { return isBrightnessAction(map[k]); })) value.osd = true;
   var barStyle = readStoredBarStyle();
   if (barStyle === 'horizontal' || barStyle === 'vertical') value.osdStyle = barStyle;
+  if (speakerBarOn()) value.speakerBar = true;
+  if (volumeDisplayOn()) value.volumeStyle = volumeStyle();
+  if (!readStoredVolume().hdrDim) value.volumeHdrDim = false;
   configs[MAP_KEY] = value;
   lunaFn('com.webos.service.config/setConfigs', { configs: configs }, function (r) {
     cb(!!(r && r.returnValue));
@@ -1200,7 +1343,7 @@ function apply(cb) {
     var inChain = list.some(ours);
     // Nothing set and nothing installed: configd is not written, as it can
     // never forget the value again, and a TV that never sets a key keeps none.
-    if (!Object.keys(map).length && !home && !starting && !inChain) return applyFilterTable(function () { cb(true); });
+    if (!Object.keys(map).length && !home && !starting && !inChain && !speakerBarOn() && !volumeDisplayOn()) return applyFilterTable(function () { cb(true); });
     var src = filterSource();
     var current = null;
     try { current = fs.readFileSync(filterFile(), 'utf8'); } catch (e) {}
@@ -2528,6 +2671,13 @@ function describeKeys(keys, inChain, cb, native) {
           ok: true, supported: true, keys: out, brightnessStep: brightnessStep(), brightnessBarStyle: brightnessBarStyle(),
           // Where the JavaScript filter runs and the bar's app can be put on the TV, which the level bar needs.
           brightnessBar: !native && barAvailable(),
+          // The receiver's volume as the volume bar: offered where the same bar can draw it.
+          speakerVolumeBar: readStoredSpeakerBar(),
+          speakerBarOffered: !native && barAvailable(),
+          // The TV's own volume in a look of Debloat-TV's, where LG's volume view can be stood in for.
+          volumeStyle: volumeStyle(),
+          volumeHdrDim: readStoredVolume().hdrDim,
+          volumeStyleOffered: !native && volumeStyleOffered(),
           choices: switchers.concat(media, guide, inputs, homeChoices(native), barChoices(native), appChoices(apps)),
           inChain: inChain,
           remotes: {
@@ -3029,7 +3179,13 @@ module.exports = {
   piccapFromFilter: piccapFromFilter,
   homeAdjustLast: homeAdjustLast,
   setBrightnessBarStyle: setBrightnessBarStyle,
+  setSpeakerVolumeBar: setSpeakerVolumeBar,
+  setVolumeStyle: setVolumeStyle,
+  setVolumeHdrDim: setVolumeHdrDim,
+  volumeDisplayOn: volumeDisplayOn,
+  speakerBarOn: speakerBarOn,
   getBrightness: levelBar.getBrightness,
+  setSpeakerVolume: setSpeakerVolume,
   brightnessFromFilter: brightnessFromFilter,
   setRemoteSelection: setRemoteSelection,
   setStarting: setStarting,
