@@ -57,6 +57,7 @@ var haEntity = require('./lib/haentity');
 var idlesaver = require('./lib/idlesaver');
 var nosignal = require('./lib/nosignal');
 var appsModule = require('./lib/apps');
+var pushedApps = require('./lib/pushedapps');
 var iconServer = require('./lib/iconserver');
 var samrescan = require('./lib/samrescan');
 var servicesModule = require('./lib/services');
@@ -674,8 +675,8 @@ function clearLunaCache(match) { lunaCacheObj.forget(match); }
 var LIVE_STALE = {
   power: ['com.webos.service.tvpower/power/getPowerState'],
   audio: ['com.webos.audio/', 'com.webos.service.audio/', '"category":"sound"'],
-  application: ['getForegroundAppInfo', '"category":"picture"', 'getVRRInfo'],
-  picture: ['"category":"picture"']
+  application: ['getForegroundAppInfo', '"category":"picture"', '"category":"dimensionInfo"', 'getVRRInfo'],
+  picture: ['"category":"picture"', '"category":"dimensionInfo"']
 };
 
 lgSettings.init({ luna: luna, lunaCached: lunaCached, clearLunaCache: clearLunaCache, stateDir: __dirname });
@@ -683,7 +684,7 @@ audioCapabilities.init({ luna: luna, lunaCached: lunaCached, clearLunaCache: cle
 btAudio.init({ luna: luna, clearLunaCache: clearLunaCache });
 game.init({ lunaCached: lunaCached, inputKey: telemetry.inputKey });
 appHosts.init({});
-privacy.init({ luna: luna, lunaCached: lunaCached, config: CONFIG, lgSettings: lgSettings, services: servicesModule, appHosts: CLI_MODE ? null : appHosts });
+privacy.init({ stateDir: __dirname, luna: luna, lunaCached: lunaCached, config: CONFIG, lgSettings: lgSettings, services: servicesModule, appHosts: CLI_MODE ? null : appHosts });
 oled.init({ luna: luna, lunaFirst: lunaTransport.callFirst, config: CONFIG });
 screenColour.init({ luna: luna });
 samrescan.init({ luna: luna });
@@ -1268,6 +1269,7 @@ updateAsk.init({
 });
 // LG's input banner closed for the remote to reach an HDMI device at once (Inputs tab).
 inputBanner.init({ config: CONFIG, luna: luna, writeSettings: routes.writeSettings });
+inputBanner.apply();
 
 // Bare in the user agent: a catalog has no use for the commit.
 fetchLib.init({ config: CONFIG, version: TVWEB_VERSION });
@@ -1296,6 +1298,15 @@ function appsChanged() {
   telemetry.clearCache();
   telemetry.refreshInstalledApps(function () { publishNow(); });
 }
+
+pushedApps.init({
+  luna: luna,
+  config: CONFIG,
+  stateDir: __dirname,
+  uninstall: appsModule.uninstallApp,
+  isProtected: appsModule.isProtected,
+  onRemoved: function () { appsChanged(); }
+});
 
 pointer.init({ luna: luna, hasService: lunaTransport.hasService, config: CONFIG,
   onActivity: function () { screensavers.pointerUsed(); },
@@ -1350,6 +1361,7 @@ routes.init({
   lgSettings: lgSettings,
   game: game,
   apps: appsModule,
+  pushedApps: pushedApps,
   services: servicesModule,
   preload: preload,
   appDns: appDns,
@@ -1454,6 +1466,7 @@ if (!CLI_MODE) {
 if (!CLI_MODE) servicesModule.startEnforcing();
 if (!CLI_MODE) appDns.start();
 if (!CLI_MODE) appsModule.syncLauncherPort(CONFIG.port);
+if (!CLI_MODE) pushedApps.start();
 // Discovery carries the icons' address once the server is listening.
 if (!CLI_MODE) iconServer.start(function (err, started) { if (started) republishDiscovery(); });
 // Late, so configd is up after a boot.
@@ -1462,9 +1475,9 @@ if (!CLI_MODE) {
   if (preloadTimer.unref) preloadTimer.unref();
   var keysTimer = setTimeout(function () { remoteKeys.ensure(); }, 60000);
   if (keysTimer.unref) keysTimer.unref();
-  var heldTimer = setTimeout(function () { lgSettings.reapply(); }, 60000);
+  var heldTimer = setTimeout(function () { lgSettings.reapply(); privacy.reapplyHeld(); }, 60000);
   if (heldTimer.unref) heldTimer.unref();
-  var heldRecheck = setInterval(function () { lgSettings.reapply(); resettime.apply(); }, 60 * 60000);
+  var heldRecheck = setInterval(function () { lgSettings.reapply(); privacy.reapplyHeld(); resettime.apply(); }, 60 * 60000);
   if (heldRecheck.unref) heldRecheck.unref();
   var keysRecheck = setInterval(function () { remoteKeys.recheckNative(); }, remoteKeys.RECHECK_MS);
   if (keysRecheck.unref) keysRecheck.unref();
@@ -2669,12 +2682,14 @@ if (!CLI_MODE) {
     history.flush();
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
+    pushedApps.stop();
     if (process.listeners('SIGTERM').length === 1) process.exit(0);
   });
   process.on('SIGINT', function () {
     history.flush();
     if (glasshouseHome) glasshouseHome.flush();
     if (iptv) iptv.stop();
+    pushedApps.stop();
     if (process.listeners('SIGINT').length === 1) process.exit(0);
   });
 
@@ -2706,6 +2721,7 @@ if (!CLI_MODE) {
     if (ev.group === 'power' && ev.key === 'systemOn' && ev.value === true) {
       preload.resend();
       lgSettings.reapply();
+      privacy.reapplyHeld();
     }
   });
   // The input bar is preloaded while a remote key opens it and the TV is on.

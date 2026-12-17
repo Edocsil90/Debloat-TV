@@ -100,6 +100,12 @@ The **Home** tab chooses what opens when you press **Home** on the remote, descr
 
     Positions rows along the bottom of the screen (similar to LG's built-in launcher) instead of centered, scrolling subsequent rows into view as you navigate down. Off by default. See [Layout options](#layout-options).
 
+-   **Centred rows, clock position and icon shape**
+
+    ---
+
+    Centres the apps and inputs of each row that fits on screen, places the clock on the left, in the centre or on the right, and gives the apps' icons another shape, such as a circle or a squircle. See [Layout options](#layout-options).
+
 -   **Alternative View**
 
     ---
@@ -304,13 +310,24 @@ rows are labelled **Hidden**.
 
 ## Home customisation
 
-The Home tab's **Home customisation** section holds what applies to whichever Home is the TV's, grouped under headings. While Debloat-TV Home is active, a bar underneath switches between **Rows & tiles**, **Appearance & wallpaper**, **Behavior & startup** and **Internet TV**:
+The Home tab's **Home customisation** section holds what applies to whichever Home is the TV's, grouped under headings. While Debloat-TV Home is active, **Starting layouts** at the top offers four one-click presets, and a bar underneath switches between **Rows & tiles**, **Appearance & wallpaper**, **Behavior & startup** and **Internet TV**:
+
+### Starting layouts
+
+Four presets apply layout and appearance bundles in one click without changing your apps, inputs, channels, wallpapers or startup settings:
+
+* **Classic:** Left clock, all rows, app labels on, and full darkening.
+* **Bottom Dock:** Centred clock and squircle app icons docked along the bottom with lighter darkening (`45%`) and no input or channel rows.
+* **App Cards:** Wide app cards with `40%` card transparency and focus pulse glow, leaving the channel and recommended rows off.
+* **Full Dashboard:** Live preview, picture details and every row switched on (including the Home Assistant row where entities are set up).
+
+Every setting remains editable afterwards, and **Undo** puts the previous visual settings back.
 
 ![Home customisation on a C2, grouped under Starting up, Layout, Shown on Home, Live preview, Search and Animations](../screenshots/home-customisation.png)
 
 * While Debloat-TV Home is on:
     * **Starting up:** Open Home at power-on, Reopen Home after a wake, Hide LG's Home while the TV starts.
-    * **Layout:** Alternative View, Rows along the bottom.
+    * **Layout:** Alternative View, Rows along the bottom, Centre the rows, Clock position, Icon shape.
     * **Shown on Home:** Clock and date, Last watched, App count, App labels, Apps as cards, Card transparency, Pulse on the app in focus, Sound when moving with the buttons, Sound when moving with the pointer, Weather, Remote battery, Picture details, CEC addresses.
     * **Live preview:** Live preview, with Preview sound, Keep the preview on, Preview in the tile and Preview size once it is on.
     * **Search.**
@@ -328,6 +345,15 @@ Which rows show, their order and their tiles are set with [Arranging](#arranging
 The **Layout** section configures the on-screen placement of rows and status elements:
 
 * **Clock and date:** Displayed by default in the upper left; if switched off, its space remains reserved so rows do not jump.
+* **Clock position:** Where the clock and date sit in the top strip: **Default** keeps each view's own place, on the left, or on the right in Alternative View; **Left**, **Centre** and **Right** fix it there in either view. In the centre, Last watched stays on the left and the weather, values at a glance, the board and the preview share the space to the right of the clock: the weather's place line, values at a glance and the board narrow with an ellipsis, and beside the standard view's large weather values at a glance and the board may have no room left. The picture details beside the preview are left out there.
+* **Centre the rows:** Off by default. Switched on, the apps and inputs of a row that fits on the screen sit in the middle of it rather than from the left, and row titles are centred too. A row with more than fits still starts at the left and scrolls as before.
+
+    ![Debloat-TV Home in Alternative View with the rows along the bottom and centred, and the clock in the centre](../screenshots/home-centred.jpg)
+
+* **Icon shape:** The outline of the apps' icons: **Default** (Debloat-TV Home's own rounded square), **Square**, **Squircle**, **Circle**, **Leaf**, **Arch** or **Drop**. With **App labels** off, a tile holds only its icon and takes the same shape, and its focus frame follows the shape on every webOS. The shapes are those of the [Hearth](https://github.com/rudra-avatar/Hearth) launcher ([MIT](../licenses/hearth-MIT.txt)). Not used with **Apps as cards**, which keep their own shape.
+
+    ![The apps row with app labels off in each icon shape: Square and Squircle, Circle and Leaf, Arch and Drop](../screenshots/home-icon-shapes.jpg)
+
 * **Rows along the bottom:** Places the rows along the bottom of the screen (as on LG's launcher) rather than in the middle. The row in focus sits at the bottom and subsequent rows wait below the screen: moving down scrolls the rows up by one. Off by default.
 
     ![Debloat-TV Home with the clock off and the rows along the bottom](../screenshots/home-bottom.jpg)
@@ -404,7 +430,7 @@ The badge appears once data is received, is kept when the TV restarts, and is hi
 
 #### Home Assistant: values at a glance
 
-Up to four lines of your own after the weather, or before the clock in the Alternative View, each an icon, a name and a value: *Bin 1 · collected on Wednesday*, *PostNord · arrives tomorrow*, *Viscaria · 14.58 SEK*. For Home Assistant users. The setting chooses where they come from, and offers only what is set up: **Entities you pick** needs the [Home Assistant API](../HOME-ASSISTANT.md#reading-home-assistant-entities) on the HA & MQTT tab, and **Sent by an automation** needs MQTT. With neither, the setting is not shown.
+Up to four lines of your own after the weather unless [another order](#order-beside-the-clock) is chosen, or before the clock in the Alternative View, each an icon, a name and a value: *Bin 1 · collected on Wednesday*, *PostNord · arrives tomorrow*, *Viscaria · 14.58 SEK*. For Home Assistant users. The setting chooses where they come from, and offers only what is set up: **Entities you pick** needs the [Home Assistant API](../HOME-ASSISTANT.md#reading-home-assistant-entities) on the HA & MQTT tab, and **Sent by an automation** needs MQTT. With neither, the setting is not shown.
 
 * **Entities you pick (default):** each line reads a Home Assistant entity, every 30 seconds while Home is on screen. **Add a line** uses the Home Assistant entity picker (search by name, entity ID or unit, filter by entity type such as `Sensors` or `Weather`, and load more results on scroll), up to four, and says what it added, or why it could not. Each line can be moved or removed, and **Customise** gives it, all optional:
   * **Name:** shown in place of the entity's own name.
@@ -438,6 +464,10 @@ Beside the lines, a board of up to twenty lines that Home Assistant sends, shown
 
   **Shown** puts the board **Beside the lines** (default) or **Running along the bottom**: there its lines open every run of the strip the news uses, with the next headlines after them, so a changed line comes round within a run. The strip shows even with the news off.
 * **Off (default).**
+
+#### Order beside the clock
+
+The weather badge, the values at a glance and the board sit beside the clock from left to right in that order unless another is chosen, on whichever side **Clock position** puts them. **Order beside the clock** lists the three with arrows to move each up or down, and Home takes the new order within a few seconds. An item that is off keeps its place in the list and leaves no gap on screen. Not offered without the Home Assistant API or MQTT set up, or in the Alternative View, which has a layout of its own.
 
 #### News strip
 

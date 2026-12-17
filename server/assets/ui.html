@@ -709,6 +709,18 @@
   </div>
   <div id="pic-groups" data-reload="loadPicture"></div>
   <div id="pic-export-table" hidden>
+    <div id="pic-reset-row" hidden>
+      <div class="pv-sec pic-sec" data-t="pic.group.reset">Reset</div>
+      <div class="prot-table">
+        <div class="prot-row">
+          <div class="prot-main">
+            <div class="prot-title" data-t="pic.resetTitle">Reset picture mode</div>
+            <div class="prot-desc" data-t="pic.resetDesc">Puts every setting of this picture mode, for this input, back to LG’s defaults, as Reset in LG’s own Picture menu does.</div>
+          </div>
+          <div class="prot-status"><button type="button" class="pill idle" id="pic-reset" onclick="resetPicture()" data-t="pic.reset">Reset</button></div>
+        </div>
+      </div>
+    </div>
     <div class="pv-sec pic-sec" data-t="pic.group.export">Export</div>
     <div class="prot-table">
       <div class="prot-row">
@@ -729,7 +741,7 @@
     <ol class="audio-path" id="audio-path"></ol>
   </div>
   <div class="pv-sec" id="audio-sound-head" data-t="adv.sound">Sound</div>
-  <div class="prot-table" id="audio-settings" data-reload="loadAudio"></div>
+  <div id="audio-settings" data-reload="loadAudio"></div>
 
   <div id="audio-bt" hidden>
     <div class="pv-sec adv-sec" data-t="audio.bt.title">Bluetooth audio</div>
@@ -1238,6 +1250,20 @@
     <div class="apps-grp-h" data-t="apps.group.apps">Apps</div>
     <div class="pv-sub apps-grp-d" data-t="apps.group.apps.desc">The apps and web pages on the TV: adding them and removing them.</div>
 
+    <div class="prot-table" id="apps-pushed-wrap">
+      <div class="prot-row row-alone">
+        <div class="prot-main">
+          <div class="prot-title" data-t="apps.pushed.title">Remove LG-pushed apps</div>
+          <div class="prot-desc" data-t="apps.pushed.desc">Automatically uninstalls new promotional stub apps LG pushes to the TV in the background, while keeping the LG Content Store working. Existing apps are left alone.</div>
+          <div class="prot-desc" id="apps-pushed-adblock-note" hidden></div>
+          <div class="prot-desc" id="apps-pushed-status" hidden></div>
+        </div>
+        <div class="prot-status">
+          <button type="button" class="pill idle" id="btn_apps_pushed" onclick="togglePushedApps()" aria-pressed="false">&mdash;</button>
+        </div>
+      </div>
+    </div>
+
     <details class="pv-d" id="disc-installed-apps">
       <summary><span data-t="apps.manage">Manage applications</span> <span class="cur" id="apps-installed-summary"></span></summary>
       <div class="pv-sub" data-t="apps.manage.desc">Store downloads and user-installed applications. Launch opens the application on the TV, or click Uninstall to permanently remove it and free up internal eMMC flash storage space.</div>
@@ -1479,7 +1505,14 @@
   <div class="tab-grp" id="inputs-grp-banner" hidden>
     <div class="pv-sec" data-t="inputs.banner">Input banner</div>
     <div class="prot-table">
-      <div class="prot-row">
+      <div class="prot-row" id="inputs-row-hide-banner" hidden>
+        <div class="prot-main">
+          <div class="prot-title" data-t="inputs.banner.hide">Hide the input launch banner</div>
+          <div class="prot-desc" data-t="inputs.banner.hideDesc">Stops LG&rsquo;s banner from appearing when switching to an HDMI input. Pressing OK or Info still shows it manually.</div>
+        </div>
+        <div class="prot-status"><button type="button" class="pill idle" id="btn_hide_banner" onclick="toggleHideBanner()">&mdash;</button></div>
+      </div>
+      <div class="prot-row" id="inputs-row-close-banner">
         <div class="prot-main">
           <div class="prot-title" data-t="inputs.banner.close">Close the input banner at once</div>
           <div class="prot-desc" data-t="inputs.banner.closeDesc">Switching to an HDMI input shows LG&rsquo;s banner with its name for 5 seconds, and until it goes the remote does not reach the device. With this on, Debloat-TV closes it 2 seconds in, so the remote works on the device straight away. Only for inputs with a device that the TV controls over HDMI-CEC (SIMPLINK).</div>
@@ -1600,6 +1633,14 @@
        own options while it is on, LG's Home's layout while that is, and system apps -->
   <div id="home-custom" hidden>
   <div class="pv-sec" data-t="home.customisation">Home customisation</div>
+  <div class="home-presets home-gh-row" id="home-presets" hidden>
+    <div class="home-presets-head">
+      <div class="pv-g" data-t="home.presets.heading">Starting layouts</div>
+      <button type="button" class="pill idle" id="home-preset-undo" hidden onclick="homeUndoPreset()" data-t="home.presets.undo">Undo</button>
+    </div>
+    <div class="pv-sub home-presets-desc" data-t="home.presets.desc">Pick a preset as a starting point, then fine-tune any setting below. Your apps, inputs and wallpapers stay as they are.</div>
+    <div class="hm-grid home-preset-grid" id="home-preset-grid" role="group" aria-label="Starting layouts" data-t-aria-label="home.presets.heading"></div>
+  </div>
   <div class="catalog-seg home-subnav" id="home-subnav" role="group" aria-label="Home sections" data-t-aria-label="home.sub.label" hidden>
     <button type="button" class="on" data-home-view="rows" onclick="setHomeSubView('rows')" data-t="home.sub.rows">Rows &amp; tiles</button>
     <button type="button" data-home-view="appearance" onclick="setHomeSubView('appearance')" data-t="home.sub.appearance">Appearance &amp; wallpaper</button>
@@ -1661,6 +1702,40 @@
         <div class="prot-desc" data-t="home.rowsBottomDesc">The rows of apps and inputs sit along the bottom of the screen, as on LG’s Home, rather than in the middle.</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="home-rows-bottom" onclick="homeRowsBottom()">&mdash;</button></div>
+    </div>
+    <div class="prot-row home-gh-row" id="home-center-rows-row" hidden>
+      <div class="prot-main">
+        <div class="prot-title" data-t="home.centerRows">Centre the rows</div>
+        <div class="prot-desc" data-t="home.centerRowsDesc">The apps and inputs of a row that fits on the screen sit in the middle of it, rather than from the left. A longer row still starts at the left.</div>
+      </div>
+      <div class="prot-status"><button type="button" class="pill idle" id="home-center-rows" onclick="homeCenterRows()">&mdash;</button></div>
+    </div>
+    <div class="prot-row home-gh-row" id="home-clock-position-row" hidden>
+      <div class="prot-main">
+        <div class="prot-title" data-t="home.clockPosition">Clock position</div>
+        <div class="prot-desc" data-t="home.clockPositionDesc">Where the clock and date sit at the top of Debloat-TV Home. Default puts them on the left, or on the right in Alternative View.</div>
+      </div>
+      <div class="prot-status"><select class="pill-sel" id="home-clock-position-sel" onchange="homeClockPosition(this.value)" aria-label="Clock position" data-t-aria-label="home.clockPosition">
+        <option value="auto" data-t="home.clockPosition.auto">Default</option>
+        <option value="left" data-t="home.clockPosition.left">Left</option>
+        <option value="center" data-t="home.clockPosition.center">Centre</option>
+        <option value="right" data-t="home.clockPosition.right">Right</option>
+      </select></div>
+    </div>
+    <div class="prot-row home-gh-row" id="home-icon-shape-row" hidden>
+      <div class="prot-main">
+        <div class="prot-title" data-t="home.iconShape">Icon shape</div>
+        <div class="prot-desc" data-t="home.iconShapeDesc">The outline of each app’s icon, and of its tile too when app labels are off. Default is Debloat-TV Home’s own rounded square. Not used with apps as cards.</div>
+      </div>
+      <div class="prot-status"><select class="pill-sel" id="home-icon-shape-sel" onchange="homeIconShape(this.value)" aria-label="Icon shape" data-t-aria-label="home.iconShape">
+        <option value="auto" data-t="home.iconShape.auto">Default</option>
+        <option value="square" data-t="home.iconShape.square">Square</option>
+        <option value="squircle" data-t="home.iconShape.squircle">Squircle</option>
+        <option value="circle" data-t="home.iconShape.circle">Circle</option>
+        <option value="leaf" data-t="home.iconShape.leaf">Leaf</option>
+        <option value="arch" data-t="home.iconShape.arch">Arch</option>
+        <option value="drop" data-t="home.iconShape.drop">Drop</option>
+      </select></div>
     </div>
   </div>
   </div>
@@ -1876,6 +1951,13 @@
         </select>
       </div>
       <div class="sub" data-t="home.board.placeDesc2">Along the bottom, the board's lines open every run of the strip the news uses, with the next headlines after them.</div>
+    </div>
+    <div class="prot-row home-gh-row" id="home-top-order-row" hidden>
+      <div class="prot-main">
+        <div class="prot-title" data-t="home.topOrder">Order beside the clock</div>
+        <div class="prot-desc" data-t="home.topOrderDesc">From left to right beside the clock: the weather, Home Assistant's values at a glance and its board. The Alternative View keeps its own layout.</div>
+        <div id="home-top-order"></div>
+      </div>
     </div>
     <div class="prot-row home-gh-row home-show-row" hidden>
       <div class="prot-main">
@@ -2236,7 +2318,7 @@
       the LG ThinQ app can no longer control the TV, and the app store, software updates and LG
       Channels may stop working.</b> <span data-t="pv.adblock.full.search">Where it blocks LG's search, Debloat-TV Home's
       search is hidden until the blocker is back on Ads &amp; telemetry or off.</span> <span data-t="pv.adblock.full.updates">To stop only system updates, use Block TV software
-      updates in the Advanced tab.</span></div>
+      updates in the Advanced tab.</span> <span data-t="pv.adblock.full.pushed">It also stops LG force-pushing promoted apps to the TV; to remove those while keeping the LG Content Store working, use Remove LG-pushed apps in the Apps tab.</span></div>
   </div>
 
   <div class="pv-adid-sec">
