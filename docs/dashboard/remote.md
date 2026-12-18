@@ -36,6 +36,7 @@ Home, Back, volume, mute and power cannot be changed.
 | **Debloat-TV** | Opens one of Debloat-TV's own: Debloat-TV Home or its [Internet TV guide](internet-tv.md#electronic-programme-guide-epg), [Debloat-TV Bar](launchers.md#debloat-tv-bar), the [Home Assistant control bar](../HOME-ASSISTANT.md#home-assistant-control-bar), the [input bar](inputs.md#debloat-tv-input-bar) or the dashboard. |
 | **Home** | Opens Debloat-TV Home where it has taken LG's Home's place, and LG's Home otherwise. |
 | **Screen off** | Turns the picture off while the sound plays on. Any button turns it back on. |
+| **LG signal info (VRR, HDMI)** | Opens LG's hidden signal info overlay, which LG shows when Green is pressed 7 times: the HDMI signal and VRR details. Another press moves it to the next corner. It shows only while an HDMI input is in front. Offered on webOS 4 to 10, where Debloat-TV's key filter runs, and not on webOS 11. The Control tab has the same as buttons. |
 | **Brightness up** / **Brightness down** | Steps the panel brightness, and shows a level bar. See [Brightness keys](#brightness-keys). |
 | **Power off** | Puts the TV in standby when the button is let go. On a Magic Remote's radio buttons, this turns one TV off without the infrared reaching another beside it. |
 | **Ambient light** | Turns [PicCap](../piccap.md)'s capture on or off. Offered where PicCap is installed. |
