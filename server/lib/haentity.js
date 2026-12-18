@@ -14,6 +14,7 @@ var https = require('https');
 var url = require('url');
 var crypto = require('crypto');
 var allocBuffer = require('./util').allocBuffer;
+var tlsCurves = require('./util').tlsCurves;
 
 var TIMEOUT_MS = 5000;
 var LIST_TIMEOUT_MS = 8000;
@@ -195,7 +196,10 @@ function requestHaJson(targetUrl, token, opts, cb) {
     method: method,
     headers: headers
   };
-  if (isHttps) reqOpts.rejectUnauthorized = verifyTls;
+  if (isHttps) {
+    reqOpts.rejectUnauthorized = verifyTls;
+    if (tlsCurves) reqOpts.ecdhCurve = tlsCurves;
+  }
 
   var req = lib.request(reqOpts, function (res) {
     var chunks = [];
@@ -574,7 +578,10 @@ function wsConnect() {
     },
     agent: false
   };
-  if (isHttps) reqOpts.rejectUnauthorized = cfg.tlsRejectUnauthorized !== false;
+  if (isHttps) {
+    reqOpts.rejectUnauthorized = cfg.tlsRejectUnauthorized !== false;
+    if (tlsCurves) reqOpts.ecdhCurve = tlsCurves;
+  }
   var openedUrl = cfg.url;
   var req = lib.request(reqOpts);
   req.on('upgrade', function (res, socket, head) {
