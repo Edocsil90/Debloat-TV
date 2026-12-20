@@ -4286,5 +4286,6 @@
  "adv.idleOff.game.desc": {"from": "A game console’s controller presses nothing on the TV, so while the picture is in Game mode the TV is not switched off.", "text": "La manette d’une console n’appuie sur rien sur la TV, donc tant que l’image est en mode Jeu, la TV n’est pas éteinte."},
  "srv.idleOff.warn": {"from": "The remote hasn’t been used for {n} minutes. The TV switches off in a minute; press any button to keep it on.", "text": "La télécommande n’a pas été utilisée depuis {n} minutes. La TV s’éteint dans une minute ; appuyez sur une touche pour la garder allumée."},
  "ctl.signalInfo": {"from": "LG signal info", "text": "Infos du signal LG"},
- "srv.remoteKeys.signalInfoAction": {"from": "LG signal info (VRR, HDMI)", "text": "Infos du signal LG (VRR, HDMI)"}
+ "srv.remoteKeys.signalInfoAction": {"from": "LG signal info (VRR, HDMI)", "text": "Infos du signal LG (VRR, HDMI)"},
+ "pv.connectivity.dnsOnly": {"text": "Ce téléviseur se considère en ligne dès qu'il peut résoudre l'adresse de test de LG, sans la charger, il n'a donc pas besoin d'une autre vérification. Si AirPlay ne se connecte pas, vérifiez que votre routeur répond toujours aux requêtes DNS du téléviseur.", "from": "This TV counts itself online as soon as it can look up LG's test address, without loading it, so it doesn't need a different check. If AirPlay won't connect, make sure your router still answers the TV's DNS lookups."}
 }
