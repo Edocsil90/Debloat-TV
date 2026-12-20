@@ -531,6 +531,8 @@ node scripts/check-dashboards.js
 
 
 The App Cards checks cover dark transparent icons, custom artwork on black, hidden labels and visible focus inside More apps.
+
+The Home return check simulates the previous app still covering Home on the first heartbeat. The page must leave its resting state promptly whether webOS shows the page or sends the relaunch first.
 Run `node test/test-local-connectivity.js` on Node 16.20 or newer to test the
 ConnMan responder with simulated DNS, HTTPS and firewall operations.
 On Node 0.10, 0.12 and 8 the test checks that the module loads and stays
