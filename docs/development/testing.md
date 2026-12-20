@@ -529,6 +529,8 @@ npm install --no-save playwright && npx playwright install chromium
 node scripts/check-dashboards.js
 ```
 
+
+The App Cards checks cover dark transparent icons, custom artwork on black, hidden labels and visible focus inside More apps.
 Run `node test/test-local-connectivity.js` on Node 16.20 or newer to test the
 ConnMan responder with simulated DNS, HTTPS and firewall operations.
 On Node 0.10, 0.12 and 8 the test checks that the module loads and stays
