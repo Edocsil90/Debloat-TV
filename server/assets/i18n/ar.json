@@ -4287,5 +4287,5 @@
  "srv.idleOff.warn": {"from": "The remote hasn’t been used for {n} minutes. The TV switches off in a minute; press any button to keep it on.", "text": "لم يُستخدم جهاز التحكم منذ {n} دقيقة. سينطفئ التلفزيون خلال دقيقة؛ اضغط أي زر لإبقائه يعمل."},
  "ctl.signalInfo": {"from": "LG signal info", "text": "معلومات إشارة LG"},
  "srv.remoteKeys.signalInfoAction": {"from": "LG signal info (VRR, HDMI)", "text": "معلومات إشارة LG (VRR, HDMI)"},
- "pv.connectivity.dnsOnly": {"text": "يعتبر هذا التلفاز نفسه متصلاً بالإنترنت بمجرد أن يتمكن من البحث عن عنوان الاختبار الخاص بـ LG، دون تحميله، لذا لا يحتاج إلى فحص مختلف. إذا لم يتصل AirPlay، فتأكد من أن جهاز التوجيه لا يزال يجيب على عمليات بحث DNS الخاصة بالتلفاز.", "from": "This TV counts itself online as soon as it can look up LG's test address, without loading it, so it doesn't need a different check. If AirPlay won't connect, make sure your router still answers the TV's DNS lookups."}
+ "pv.connectivity.dnsOnly": {"from": "This TV’s config lists DNS-only checks, though some firmware still sends an HTTP check. If AirPlay won’t connect, make sure your router answers DNS lookups or use Simulate internet access.", "text": "تدرج إعدادات هذا التلفاز فحوصات DNS فقط، لكن بعض الإصدارات لا تزال ترسل فحص HTTP. إذا لم يتصل AirPlay، فتأكد من أن جهاز التوجيه يجيب على استعلامات DNS أو استخدم محاكاة الاتصال بالإنترنت."}
 }
