@@ -216,6 +216,11 @@ elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -q '"web":{[^}]*"ena
 elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -qE '"host":"(127\.[0-9.]*|localhost|::1)"'; then
   echo "TVWEB_WEB_LOCAL"
 fi
+# A config.json that is not valid JSON is left alone, and the server then
+# answers only on the TV.
+if [ -f "\$D/config.json" ] && ! /usr/bin/node -e 'var c=JSON.parse(require("fs").readFileSync("/var/lib/tvweb/config.json","utf8"));if(!c||typeof c!=="object"||Array.isArray(c))process.exit(1)' >/dev/null 2>&1; then
+  echo "TVWEB_CONFIG_BAD"
+fi
 # The dashboard's token, made on first start when none was set, so the link
 # printed at the end opens it.
 echo "TVWEB_TOKEN \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").token||"")}catch(e){console.log("")}' 2>/dev/null)"
@@ -383,6 +388,14 @@ fi
 echo
 # Where the TV will not answer on the network by design, skip the check rather
 # than report a false failure.
+if grep -q '^TVWEB_CONFIG_BAD' "$WORK/out"; then
+  cat >&2 <<EOF
+Installed, but /var/lib/tvweb/config.json on the TV is not valid JSON. It was
+left as it is, and the dashboard answers only on the TV itself. Correct it, or
+remove it to start again, then run this again.
+EOF
+  exit 1
+fi
 if grep -q '^TVWEB_WEB_OFF' "$WORK/out"; then
   echo "installed; the dashboard is switched off in the TV's config.json, so there is nothing to open."
   exit 0

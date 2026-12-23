@@ -441,6 +441,8 @@ function argvConfigPath() {
  * so the first save from the dashboard creates the file the boot hook reads.
  */
 var CONFIG_FILE = '/var/lib/tvweb/config.json';
+// config.json is there but does not read as settings, so it is never written.
+var CONFIG_UNREADABLE = false;
 
 function loadConfig() {
   var override = argvConfigPath();
@@ -451,6 +453,7 @@ function loadConfig() {
       if (fs.existsSync(paths[i])) {
         var raw = fs.readFileSync(paths[i], 'utf8');
         var userConf = JSON.parse(raw);
+        if (!userConf || typeof userConf !== 'object' || Array.isArray(userConf)) throw new Error('it does not hold a JSON object');
         for (var k in userConf) {
           if (typeof userConf[k] === 'object' && userConf[k] !== null && !Array.isArray(userConf[k])) {
             CONFIG[k] = CONFIG[k] || {};
@@ -491,7 +494,17 @@ function loadConfig() {
         break;
       }
     } catch (e) {
-      console.warn('config: error reading ' + paths[i] + ': ' + e.message);
+      console.error('config: error reading ' + paths[i] + ': ' + e.message);
+      /*
+       * What it said about who may reach the dashboard (host, allowControl,
+       * web.enabled) is unknown, so only the TV itself is answered until it is
+       * corrected. The file is left as it is: it still holds the owner's settings.
+       */
+      CONFIG_FILE = paths[i];
+      CONFIG_UNREADABLE = true;
+      CONFIG.host = '127.0.0.1';
+      console.error('config: ' + paths[i] + ' was left as it is, and the dashboard answers only on the TV. Correct it, or remove it to start again, then restart Debloat-TV');
+      break;
     }
   }
 }
@@ -529,9 +542,9 @@ loadConfig();
 
 // Hardening (fork): a server with no token makes one (lib/tokengen.js).
 (function ensureDashboardToken() {
-  var made = require('./lib/tokengen').ensureToken(CONFIG, CONFIG_FILE, readJson, writeJsonAtomic);
+  var made = require('./lib/tokengen').ensureToken(CONFIG, CONFIG_FILE, readJson, writeJsonAtomic, CONFIG_UNREADABLE);
   if (made === 'made') console.log('config: made an access token for the dashboard; it is in ' + CONFIG_FILE + ' and in the TV app\'s QR code');
-  else if (made === 'unsaved') console.warn('config: no access token, and none could be saved to ' + CONFIG_FILE);
+  else if (made === 'temporary') console.warn('config: made an access token that lasts until the next restart, as none could be saved to ' + CONFIG_FILE + '; it is in the TV app\'s QR code');
   else if (made === 'optedOut') console.warn('config: allowNoToken is set, so anyone on the network can use the dashboard');
 })();
 
