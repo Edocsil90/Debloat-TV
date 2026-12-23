@@ -5,19 +5,23 @@
 # The files go over as one bundle and are unpacked on the TV by the same few
 # lines whichever way they get there:
 #
-#   SSH     when key-based login works - the recommended setup, see "Moving
-#           from telnet to SSH" in docs/SECURITY.md.
-#   telnet  otherwise, through the Homebrew Channel's root shell. Telnet has no
-#           file transfer, so the bundle is sent down the connection as text
-#           and decoded on the TV.
+#   SSH     with a key - see "Moving from telnet to SSH" in docs/SECURITY.md.
+#   telnet  only with --telnet, through the Homebrew Channel's root shell. It
+#           has no file transfer, so the bundle is sent down the connection as
+#           text and decoded on the TV. Nor has it encryption, or any way to
+#           tell the TV from another device answering at its address, so
+#           nothing secret goes over it.
 #
 # Neither needs anything on this computer beyond bash and its standard tools,
 # which Git Bash on Windows has, and neither needs the TV to reach the internet.
 #
-# Usage: ./deploy.sh <tv-ip> [--no-persist] [--telnet] [--app|--no-app]
+# Usage: ./deploy.sh <tv-ip> [--no-persist] [--telnet] [--show-token] [--app|--no-app]
 #   --no-persist  skip the boot hook, so the server does not come back after
 #                 the TV restarts
-#   --telnet      use telnet even when SSH works
+#   --telnet      install over telnet instead of SSH; this computer's
+#                 config.json is not sent, and the token is not shown
+#   --show-token  show the link with the access token on an update too, not
+#                 only when the TV makes one
 #   --app         add the dashboard app to the TV's home screen
 #   --no-app      leave the home screen alone
 # By default a first install adds the app and an update leaves the home screen
@@ -27,7 +31,7 @@ set -e
 
 TV=""
 PERSIST=1
-# The telnet fallback opens its socket through nc, or bash's /dev/tcp where nc
+# --telnet opens its socket through nc, or bash's /dev/tcp where nc
 # can't reach the TV, so another shell cannot run this script. Checked before
 # the first bash-only line, which a POSIX shell would otherwise report as a
 # syntax error.
@@ -37,12 +41,14 @@ if [ -z "$BASH_VERSION" ]; then
 fi
 
 FORCE_TELNET=""
+SHOW_TOKEN=""
 APP_MODE=auto     # auto: add on a first install, leave an update alone
 for a in "$@"; do
   case "$a" in
     --persist)    PERSIST=1 ;;          # the default; still accepted
     --no-persist) PERSIST="" ;;
     --telnet)     FORCE_TELNET=1 ;;
+    --show-token) SHOW_TOKEN=1 ;;
     --app)        APP_MODE=yes ;;
     --no-app)     APP_MODE=no ;;
     -*)           echo "unknown option: $a" >&2; exit 2 ;;
@@ -50,8 +56,12 @@ for a in "$@"; do
   esac
 done
 if [ -z "$TV" ]; then
-  echo "usage: $0 <tv-ip> [--no-persist] [--telnet] [--app|--no-app]" >&2
+  echo "usage: $0 <tv-ip> [--no-persist] [--telnet] [--show-token] [--app|--no-app]" >&2
   echo "  <tv-ip> is the TV's address, from Settings > Network on the TV." >&2
+  exit 2
+fi
+if [ -n "$FORCE_TELNET" ] && [ -n "$SHOW_TOKEN" ]; then
+  echo "--show-token needs SSH: telnet would send the token unencrypted." >&2
   exit 2
 fi
 
@@ -139,10 +149,16 @@ if commit=$(git -C "$DIR" rev-parse --short HEAD 2>/dev/null); then
 fi
 # A config for this particular TV wins over the general one. Either is only
 # used where the TV has none yet: its own holds its device id and topics.
+SEED=""
 if [ -f "$DIR/config.$TV.json" ]; then
-  cp "$DIR/config.$TV.json" "$WORK/b/config.seed.json"
+  SEED="config.$TV.json"
 elif [ -f "$DIR/config.json" ]; then
-  cp "$DIR/config.json" "$WORK/b/config.seed.json"
+  SEED=config.json
+fi
+if [ -n "$SEED" ] && [ -n "$FORCE_TELNET" ]; then
+  echo "$SEED is not sent: it can hold passwords, and telnet is not encrypted."
+elif [ -n "$SEED" ]; then
+  cp "$DIR/$SEED" "$WORK/b/config.seed.json"
 fi
 # ustar is the plainest format, and both the GNU tar on webOS 4 and the BusyBox
 # tar on webOS 9 read it. COPYFILE_DISABLE stops macOS adding its ._ files.
@@ -172,6 +188,11 @@ cd "\$S" || fail "the files did not arrive"
 # Before anything is unpacked, so it records whether tvweb was already here.
 FRESH=""
 [ -f "\$D/tvweb.js" ] || FRESH=1
+# The token is shown when the TV had none before this, or when asked for, and
+# never sent over telnet.
+SHOW="$SHOW_TOKEN"
+grep -q '"token"[[:space:]]*:[[:space:]]*"[^"]' "\$D/config.json" 2>/dev/null || SHOW=1
+[ -n "$FORCE_TELNET" ] && SHOW=""
 if [ -n "$SUM" ] && [ "\$(md5sum < bundle.tar | cut -d' ' -f1)" != "$SUM" ]; then
   fail "the files arrived damaged"
 fi
@@ -218,7 +239,7 @@ elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -qE '"host":"(127\.[
 fi
 # The dashboard's token, made on first start when none was set, so the link
 # printed at the end opens it.
-echo "TVWEB_TOKEN \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").token||"")}catch(e){console.log("")}' 2>/dev/null)"
+[ -n "\$SHOW" ] && echo "TVWEB_TOKEN \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").token||"")}catch(e){console.log("")}' 2>/dev/null)"
 # The port the dashboard is on, which the Server tab can change.
 echo "TVWEB_PORT \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").port||8080)}catch(e){console.log(8080)}' 2>/dev/null)"
 # Added on a first install, left alone on an update, so removing it from the
@@ -234,10 +255,46 @@ EOF
 }
 
 # ---------------------------------------------------------------- SSH
-use_ssh() {
-  [ -n "$FORCE_TELNET" ] && return 1
-  command -v ssh >/dev/null 2>&1 || return 1
-  ssh "${SSH_OPTS[@]}" "root@$TV" true >/dev/null 2>&1
+# macOS lets only the programs it trusts reach the local network.
+mac_hint() {
+  [ "$(uname -s)" = Darwin ] || return 0
+  cat >&2 <<EOF
+On a Mac, also check that the terminal app may reach devices on the network:
+System Settings > Privacy & Security > Local Network.
+EOF
+}
+
+# Ends here with ssh's own words when it can't log in. Telnet is never tried
+# instead: a TV whose key has changed may be another device at its address.
+need_ssh() {
+  if ! command -v ssh >/dev/null 2>&1; then
+    echo "This computer has no ssh command. Install OpenSSH, or use --telnet." >&2
+    exit 1
+  fi
+  ssh "${SSH_OPTS[@]}" "root@$TV" true >/dev/null 2>"$WORK/ssh.err" && return 0
+  { echo "Couldn't log in to $TV over SSH:"; echo; sed 's/^/  /' "$WORK/ssh.err"; echo; } >&2
+  if grep -Eq 'IDENTIFICATION HAS CHANGED|Host key verification failed' "$WORK/ssh.err"; then
+    cat >&2 <<EOF
+The key it answered with is not the one this computer knows for that address.
+That is expected after the TV was reset or rooted again. Otherwise another
+device may be answering in its place, so check before going on. To accept the
+new key: ssh-keygen -R $TV, then run this again.
+EOF
+  elif grep -q 'Permission denied' "$WORK/ssh.err"; then
+    cat >&2 <<EOF
+The TV didn't accept this computer's key, and deploy.sh can't type a password.
+Add the key to the TV: see "Moving from telnet to SSH" in docs/SECURITY.md, or
+paste it under the Server tab's SSH keys. Then run this again.
+EOF
+  else
+    cat >&2 <<EOF
+Check that the TV is on, that $TV is its address (Settings > Network on the
+TV), and that SSH is on in the Homebrew Channel's settings: it is read when the
+TV starts. For a TV that only has telnet, --telnet installs over it.
+EOF
+    mac_hint
+  fi
+  exit 1
 }
 
 deploy_ssh() {
@@ -277,47 +334,19 @@ answers() {
   return 1
 }
 
-# SSH that answers but would not log in: deploy.sh logs in with a key only.
-ssh_needs_key() {
-  [ -z "$FORCE_TELNET" ] && command -v ssh >/dev/null 2>&1 && answers 22
-}
-
 deploy_telnet() {
   if ! answers 23; then
-    if ssh_needs_key; then
-      cat >&2 <<EOF
-
-The TV answers SSH, but wouldn't let this computer log in without a password,
-which deploy.sh can't type. Add this computer's key to the TV: see "Moving
-from telnet to SSH" in docs/SECURITY.md, or paste it under the Server tab's
-SSH keys. Then run this again.
-EOF
-      exit 1
-    fi
     cat >&2 <<EOF
 
-Couldn't reach the TV. Check that it is on and that $TV is its address
-(Settings > Network on the TV). If it is, telnet may be switched off in the
-Homebrew Channel's settings: switch it on, or set up SSH - see "Moving from
-telnet to SSH" in docs/SECURITY.md.
+Couldn't reach the TV over telnet. Check that it is on, that $TV is its address
+(Settings > Network on the TV), and that telnet is on in the Homebrew Channel's
+settings.
 EOF
-    if [ "$(uname -s)" = Darwin ]; then
-      cat >&2 <<EOF
-On a Mac, also check that the terminal app may reach devices on the network:
-System Settings > Privacy & Security > Local Network.
-EOF
-    fi
+    mac_hint
     exit 1
   fi
-  if [ -z "$FORCE_TELNET" ]; then
-    if ssh_needs_key; then
-      echo "The TV answers SSH, but not without a password, so installing over telnet instead."
-      echo "(Add this computer's key to use SSH - see \"Moving from telnet to SSH\" in docs/SECURITY.md.)"
-    else
-      echo "SSH isn't set up on this TV, so installing over telnet instead."
-      echo "(SSH is safer - see \"Moving from telnet to SSH\" in docs/SECURITY.md.)"
-    fi
-  fi
+  echo "Telnet has no password and no encryption: anyone on this network could read or"
+  echo "change what is sent. SSH is safer - see \"Moving from telnet to SSH\" in docs/SECURITY.md."
   echo "installing on $TV over telnet ..."
 
   # No telnet program is needed: nc, or bash's own /dev/tcp. Read while
@@ -362,10 +391,11 @@ EOF
 }
 
 # ---------------------------------------------------------------- go
-if use_ssh; then
-  deploy_ssh
-else
+if [ -n "$FORCE_TELNET" ]; then
   deploy_telnet
+else
+  need_ssh
+  deploy_ssh
 fi
 
 grep -v '^TVWEB_' "$WORK/out" | grep -v '^$' || true
@@ -425,7 +455,10 @@ EOF
 fi
 TOKEN=$(sed -n 's/^TVWEB_TOKEN //p' "$WORK/out" | head -1)
 case "$TOKEN" in
-  ''|*[!0-9A-Za-z_.-]*) echo "done - open http://$TV:$PORT/" ;;
+  ''|*[!0-9A-Za-z_.-]*)
+     echo "done - open http://$TV:$PORT/"
+     echo "(a browser that hasn't opened it before needs the access token: scan the QR code"
+     echo "in the TV app's settings, or run this with --show-token over SSH)" ;;
   *) echo "done - open http://$TV:$PORT/?k=$TOKEN"
      echo "(the access token is in /var/lib/tvweb/config.json on the TV; keep the link private)" ;;
 esac
