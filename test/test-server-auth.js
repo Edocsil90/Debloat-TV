@@ -117,9 +117,14 @@ var CORRUPT = '{ "token": "the-owners-own", "host": "127.0.0.1", "mqtt": { "host
 var left = 4;
 function finished() {
   if (--left) return;
-  rmrf(BASE);
-  console.log('ALL test-server-auth.js assertions passed!\n');
-  process.exit(0);
+  // A luna-send the server had running can still be writing its log.
+  waitFor(function () {
+    try { rmrf(BASE); } catch (e) { return false; }
+    return true;
+  }, function () {
+    console.log('ALL test-server-auth.js assertions passed!\n');
+    process.exit(0);
+  }, 'the temporary folder to be removed');
 }
 
 start('fresh', '{}', function (s, done) {
