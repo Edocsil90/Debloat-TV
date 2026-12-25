@@ -106,7 +106,7 @@ assets/screensavers/veils/main.qml \
 assets/screensavers/veils/saver.json assets/screensavers/vitals/main.qml \
 assets/screensavers/vitals/saver.json assets/screensavers/vortex/main.qml \
 assets/screensavers/vortex/saver.json \
-lib/mqtt.js lib/mqttallow.js lib/tokengen.js lib/ha.js lib/updater.js lib/updatekey.js lib/updateask.js lib/inputbanner.js lib/fetch.js lib/repo.js lib/catalog.js lib/installer.js lib/privacy.js lib/devtools.js lib/oled.js lib/screensavers.js lib/qmlcheck.js lib/haentity.js lib/saverpoweroff.js lib/idlesaver.js lib/nosignal.js lib/typing.js lib/pointer.js lib/telemetry.js \
+lib/mqtt.js lib/mqttallow.js lib/tokengen.js lib/lastport.js lib/ha.js lib/updater.js lib/updatekey.js lib/updateask.js lib/inputbanner.js lib/fetch.js lib/repo.js lib/catalog.js lib/installer.js lib/privacy.js lib/devtools.js lib/oled.js lib/screensavers.js lib/qmlcheck.js lib/haentity.js lib/saverpoweroff.js lib/idlesaver.js lib/nosignal.js lib/typing.js lib/pointer.js lib/telemetry.js \
 lib/apps.js lib/pushedapps.js lib/ca-roots.pem lib/samrescan.js lib/children.js lib/audiolevels.js lib/beattrack.js lib/luna.js lib/palmbus.js lib/piccap.js lib/huesync.js lib/sonos.js lib/state.js lib/mqtt-state.js lib/reconnect-status.js lib/notifications.js lib/screentime.js lib/services.js lib/preload.js lib/appdns.js lib/local-connectivity.js lib/apphosts.js lib/doh.js lib/quickaccess.js lib/remotekeys.js lib/remotedetect.js lib/remotes.js lib/remotes.json assets/remotes/generic.png lib/guidepatch.js lib/homescreen.js lib/homescreen-webos9.js lib/homescreen-webos10.js lib/say.js lib/controls.js lib/routes.js lib/lgsettings.js lib/game.js lib/topics.js lib/timers.js lib/util.js lib/names.js lib/prometheus.js lib/remotebuttons.js lib/remotebuttons.py lib/logs.js lib/syslog.js lib/ntp.js lib/power.js lib/resettime.js lib/history.js lib/perfhistory.js lib/storagescan.js lib/hdmilink.js lib/sysinfo.js lib/screencolour.js lib/art.js lib/dlna.js lib/sshkeys.js lib/remotebattery.js lib/backup.js lib/backup-parts.js lib/iconserver.js lib/lutslots.js lib/home.js lib/weather.js lib/home-picture.js lib/home-launcher.js lib/home-takeover.js lib/bootwake.js lib/home-wallpapers.js lib/home-recent.js lib/clock.js lib/inputbar.js lib/ask.js lib/news.js lib/levelbar.js lib/cecvolume.js lib/speakerbar.js lib/homebar.js lib/habar.js lib/running.js lib/barpress.js lib/compat.js lib/home-recent-apps.js lib/home-recommended.js lib/home-search.js lib/audio.js lib/soundbar.js lib/btaudio.js lib/iptv.js lib/iptv-lineup.js lib/iptv-memory.js lib/iptv-worker.js lib/iptv-parse.js lib/iptv-timeshift.js lib/iptv-timeshift-worker.js lib/iptv-splice.js"
 
 for t in tar base64 fold; do
@@ -215,6 +215,11 @@ elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -q '"web":{[^}]*"ena
   echo "TVWEB_WEB_OFF"
 elif tr -d ' \t\r\n' < "\$D/config.json" 2>/dev/null | grep -qE '"host":"(127\.[0-9.]*|localhost|::1)"'; then
   echo "TVWEB_WEB_LOCAL"
+fi
+# A config.json that is not valid JSON is left alone, and the server then
+# answers only on the TV.
+if [ -f "\$D/config.json" ] && ! /usr/bin/node -e 'var c=JSON.parse(require("fs").readFileSync("/var/lib/tvweb/config.json","utf8"));if(!c||typeof c!=="object"||Array.isArray(c))process.exit(1)' >/dev/null 2>&1; then
+  echo "TVWEB_CONFIG_BAD"
 fi
 # The dashboard's token, made on first start when none was set, so the link
 # printed at the end opens it.
@@ -383,6 +388,14 @@ fi
 echo
 # Where the TV will not answer on the network by design, skip the check rather
 # than report a false failure.
+if grep -q '^TVWEB_CONFIG_BAD' "$WORK/out"; then
+  cat >&2 <<EOF
+Installed, but /var/lib/tvweb/config.json on the TV is not valid JSON. It was
+left as it is, and the dashboard answers only on the TV itself. Correct it, or
+remove it to start again, then run this again.
+EOF
+  exit 1
+fi
 if grep -q '^TVWEB_WEB_OFF' "$WORK/out"; then
   echo "installed; the dashboard is switched off in the TV's config.json, so there is nothing to open."
   exit 0

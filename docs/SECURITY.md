@@ -10,8 +10,13 @@ it before exposing it more widely.
 >
 > - **There is always a token.** A server with none makes one on first start
 >   and writes it into `config.json`; `deploy.sh` prints the link with it and
->   the TV app's QR code carries it. `"allowNoToken": true` keeps the old
->   open dashboard.
+>   the TV app's QR code carries it. Where it cannot be saved, the token lasts
+>   until the next restart rather than the dashboard being left open.
+>   `"allowNoToken": true` keeps the old open dashboard.
+> - **A `config.json` that cannot be read is left as it is,** and the dashboard
+>   then answers only on the TV itself, on the port it was last on, since who
+>   may reach it is unknown.
+>   Correct the file, or remove it to start again, then restart Debloat-TV.
 > - **The Host check covers every API route**, not only installs: a request
 >   whose `Host` is not an IP address, `localhost` or a name listed in
 >   `apps.hosts` (file-only) is refused, so a page that rebinds its name to the

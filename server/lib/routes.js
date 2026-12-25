@@ -1117,7 +1117,7 @@ function send(res, code, body, type) {
 // as 0; the length check catches the difference.
 function tokenMatches(given) {
   var want = config.token;
-  if (typeof given !== 'string') return false;
+  if (typeof given !== 'string' || typeof want !== 'string' || !want) return false;
   var diff = given.length ^ want.length;
   for (var i = 0; i < want.length; i++) diff |= given.charCodeAt(i) ^ want.charCodeAt(i);
   return diff === 0;

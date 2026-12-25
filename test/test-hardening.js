@@ -289,9 +289,35 @@ function expect(code, msgText) {
   assert.ok(!('e.json' in store), 'a token already set is left alone');
   assert.strictEqual(tokengen.ensureToken({ allowNoToken: true }, 'f.json', readJson, writeJson), 'optedOut');
   var conf3 = {};
-  assert.strictEqual(tokengen.ensureToken(conf3, 'g.json', readJson, function () { throw new Error('read-only'); }), 'unsaved');
-  assert.ok(!conf3.token, 'no token that would change at every restart');
+  assert.strictEqual(tokengen.ensureToken(conf3, 'g.json', readJson, function () { throw new Error('read-only'); }), 'temporary');
+  assert.ok(/^[0-9a-f]{48}$/.test(conf3.token), 'a token in memory rather than an open dashboard');
+  var conf4 = {};
+  assert.strictEqual(tokengen.ensureToken(conf4, 'h.json', readJson, writeJson, true), 'temporary');
+  assert.ok(conf4.token && !('h.json' in store), 'a config.json that cannot be read is not written over');
   console.log('  \u2713 a server with no token makes one, keeps it, and can be opted out');
+})();
+
+// 7b. A token that is not text never lets an empty one in
+(function testTokenTypes() {
+  var tokengen = require('../server/lib/tokengen');
+  function ensure(conf) { return tokengen.ensureToken(conf, 'x.json', function () { return null; }, function () {}); }
+  var number = { token: 12345678 };
+  assert.strictEqual(ensure(number), 'kept');
+  assert.strictEqual(number.token, '12345678', 'digits written without quotes are the token');
+  [true, 0, -5, 1.5, 12345678901234567890, ['a'], {}].forEach(function (bad) {
+    var conf = { token: bad };
+    assert.strictEqual(ensure(conf), 'made', JSON.stringify(bad));
+    assert.ok(/^[0-9a-f]{48}$/.test(conf.token));
+  });
+  assert.strictEqual(ensure({ token: true, allowNoToken: true }), 'made', 'an unusable token does not open the dashboard');
+  // The comparison itself, whatever reaches it
+  [12345678, true, ['a']].forEach(function (raw) {
+    setup({ allowControl: true, token: raw });
+    ['?k=', '?k=a', ''].forEach(function (k) {
+      call({ url: '/api/settings' + k }, expect(401, JSON.stringify(raw) + ' with "' + k + '"'));
+    });
+  });
+  console.log('  \u2713 a token that is not text is used as text or replaced, and an empty one is refused');
 })();
 
 // 8. Over https, BusyBox wget is no fallback where curl is there
@@ -311,5 +337,5 @@ function expect(code, msgText) {
 })();
 
 try { fs.unlinkSync(cfgFile); } catch (e) {}
-assert.strictEqual(answered, 27, 'every request was answered');
+assert.strictEqual(answered, 36, 'every request was answered');
 console.log('ALL test-hardening.js assertions passed!');
