@@ -47,7 +47,9 @@ installed() { [ -d "$APPDIR" ]; }
 # line, which the server keeps in step with config.json at every start. The copy
 # installed here carries the same port, or a refresh would see the server's edit
 # as a stale page and reinstall it, and a fresh install would open the wrong port.
-PORT=$(/usr/bin/node -e 'try{console.log(parseInt(require("/var/lib/tvweb/config.json").port,10)||8080)}catch(e){console.log(8080)}' 2>/dev/null)
+# Where config.json cannot be read, the server is on the port kept in last-port.
+PORT=$(/usr/bin/node -e 'try{console.log(parseInt(require("/var/lib/tvweb/config.json").port,10)||8080)}catch(e){}' 2>/dev/null)
+[ -n "$PORT" ] || PORT=$(cat /var/lib/tvweb/last-port 2>/dev/null)
 case "$PORT" in ''|*[!0-9]*) PORT=8080 ;; esac
 ported() { sed "s/\(var PORT = \)[0-9]*\(; *\/\/ tvweb:port\)/\1$PORT\2/" "$1"; }
 
