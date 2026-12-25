@@ -28,6 +28,7 @@ var mqttAllow = require('./lib/mqttallow');
 var readTrimmed = require('./lib/util').readTrimmed;
 var readJson = require('./lib/util').readJson;
 var writeJsonAtomic = require('./lib/util').writeJsonAtomic;
+var lastPort = require('./lib/lastport');
 var existsQuiet = require('./lib/util').existsQuiet;
 var listenDualStack = require('./lib/util').listenDualStack;
 var hostPort = require('./lib/util').hostPort;
@@ -499,16 +500,20 @@ function loadConfig() {
        * What it said about who may reach the dashboard (host, allowControl,
        * web.enabled) is unknown, so only the TV itself is answered until it is
        * corrected. The file is left as it is: it still holds the owner's settings.
+       * The port stays the one the TV's own pages know.
        */
       CONFIG_FILE = paths[i];
       CONFIG_UNREADABLE = true;
       CONFIG.host = '127.0.0.1';
-      console.error('config: ' + paths[i] + ' was left as it is, and the dashboard answers only on the TV. Correct it, or remove it to start again, then restart Debloat-TV');
+      CONFIG.port = lastPort.read(paths[i]) || CONFIG.port;
+      console.error('config: ' + paths[i] + ' was left as it is, and the dashboard answers only on the TV, on port ' + CONFIG.port + '. Correct it, or remove it to start again, then restart Debloat-TV');
       break;
     }
   }
 }
 loadConfig();
+// Before the command line's --port, which is for a second server beside this one.
+if (!CONFIG_UNREADABLE) lastPort.save(CONFIG_FILE, CONFIG.port);
 // Old config keys folded or preserved on upgrade.
 (function migrateConfigFile() {
   var raw = readJson(CONFIG_FILE, null);

@@ -14,7 +14,8 @@ it before exposing it more widely.
 >   until the next restart rather than the dashboard being left open.
 >   `"allowNoToken": true` keeps the old open dashboard.
 > - **A `config.json` that cannot be read is left as it is,** and the dashboard
->   then answers only on the TV itself, since who may reach it is unknown.
+>   then answers only on the TV itself, on the port it was last on, since who
+>   may reach it is unknown.
 >   Correct the file, or remove it to start again, then restart Debloat-TV.
 > - **The Host check covers every API route**, not only installs: a request
 >   whose `Host` is not an IP address, `localhost` or a name listed in

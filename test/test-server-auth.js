@@ -72,15 +72,16 @@ function askAll(host, port, queries, cb) {
 
 /*
  * Starts the server on config.json holding text, or on one whose folder does
- * not exist, so nothing can be saved there, for null. check(ctx, done) runs
- * once it answers.
+ * not exist, so nothing can be saved there, for null. port is one config.json
+ * sets, in place of one from the command line. check(ctx, done) runs once it
+ * answers.
  */
-function start(name, text, check, next) {
+function start(name, text, check, next, configPort) {
   var root = path.join(BASE, name);
   ['var/run', 'var/luna/preferences', 'var/lib/tvweb'].forEach(function (d) { mkdirp(path.join(root, d)); });
   var cfg = path.join(root, text === null ? 'missing/config.json' : 'var/lib/tvweb/config.json');
   if (text !== null) fs.writeFileSync(cfg, text);
-  freePort(function (port) {
+  function run(port) {
     var env = {};
     for (var k in process.env) env[k] = process.env[k];
     env.FAKE_ROOT = root;
@@ -88,7 +89,7 @@ function start(name, text, check, next) {
     env.FAKE_LUNA_LOG = path.join(root, 'luna-calls.jsonl');
     env.FAKE_LAUNCH_GAP_MS = '0';
     var out = '', exited = false;
-    var srv = child.spawn(process.execPath, [path.join(__dirname, 'mocks', 'boot-server.js'), '--config', cfg, '--port', String(port)], { env: env });
+    var srv = child.spawn(process.execPath, [path.join(__dirname, 'mocks', 'boot-server.js'), '--config', cfg].concat(configPort ? [] : ['--port', String(port)]), { env: env });
     srv.stdout.on('data', function (d) { out += d; });
     srv.stderr.on('data', function (d) { out += d; });
     srv.on('exit', function () { exited = true; });
@@ -103,7 +104,8 @@ function start(name, text, check, next) {
         waitFor(function () { return exited; }, next, name + ' to stop');
       });
     }, name + ' to listen', 30000);
-  });
+  }
+  if (configPort) run(configPort); else freePort(run);
 }
 
 var LAN = lanAddress();
@@ -113,7 +115,6 @@ if (!LAN) {
   process.exit(0);
 }
 
-var CORRUPT = '{ "token": "the-owners-own", "host": "127.0.0.1", "mqtt": { "host": "192.168.1.5" }, }';
 var left = 4;
 function finished() {
   if (--left) return;
@@ -163,14 +164,26 @@ start('number', '{ "token": 12345678 }', function (s, done) {
   });
 }, finished);
 
-start('corrupt', CORRUPT, function (s, done) {
-  ask(LAN, s.port, '', function (code) {
-    assert.strictEqual(code, 0, 'nothing answers on the network');
-    ask('127.0.0.1', s.port, '', function (local) {
-      assert.strictEqual(local, 200, 'the TV itself is answered');
-      assert.strictEqual(fs.readFileSync(s.cfg, 'utf8'), CORRUPT, 'config.json is left exactly as it was');
-      console.log('  ✓ a config.json that cannot be read is left alone, and only the TV is answered');
+// Started once with a good config.json, on a port of its own, then with a comma too many.
+freePort(function (port) {
+  var good = '{ "token": "the-owners-own", "port": ' + port + ', "mqtt": { "host": "192.168.1.5", "port": 1883 } }';
+  var corrupt = good + ',';
+  start('corrupt', good, function (s, done) {
+    ask(LAN, port, '?k=the-owners-own', function (code) {
+      assert.strictEqual(code, 200, 'on the network while config.json is good');
       done();
     });
-  });
-}, finished);
+  }, function () {
+    start('corrupt', corrupt, function (s, done) {
+      ask(LAN, port, '?k=the-owners-own', function (code) {
+        assert.strictEqual(code, 0, 'nothing answers on the network');
+        ask('127.0.0.1', port, '', function (local) {
+          assert.strictEqual(local, 200, 'the TV itself is answered, on the port its apps know');
+          assert.strictEqual(fs.readFileSync(s.cfg, 'utf8'), corrupt, 'config.json is left exactly as it was');
+          console.log('  ✓ a config.json that cannot be read is left alone, and only the TV is answered, on the same port');
+          done();
+        });
+      });
+    }, finished, port);
+  }, port);
+});
