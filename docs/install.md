@@ -35,7 +35,7 @@ cd Debloat-TV/server
 
 ### 2. Install the dashboard
 
-Find the TV's address under Settings → Network on the TV, or in the router's list of devices. The installer automatically uses SSH if the TV has it, and falls back to the Homebrew Channel's telnet if not. It cannot type a password, so SSH needs your computer's key on the TV first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). Debloat-TV Channel starts with telnet off and SSH on.
+Find the TV's address under Settings → Network on the TV, or in the router's list of devices. The installer uses SSH. It cannot type a password, so SSH needs your computer's key on the TV first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). For a TV that only has telnet, add `--telnet`. Debloat-TV Channel starts with telnet off and SSH on.
 
 > [!CAUTION]
 > Rooting an LG TV will often open an unauthenticated telnet server by default, leaving a root shell open on the local network. It is good practice to turn telnet off and turn SSH on, for more secure access — [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh) takes about five minutes and is strongly recommended.
@@ -52,7 +52,7 @@ For example:
 ./deploy.sh 192.168.1.50
 ```
 
-The script takes about ten seconds to copy the server files and verify that the service is running. It ends with `done - open http://<tv-ip>:8080/?k=<token>`. Once complete:
+The script takes about ten seconds to copy the server files and verify that the service is running. A first install ends with `done - open http://<tv-ip>:8080/?k=<token>`; an update leaves the token out. Once complete:
 
 * **In your browser:** Open that link on any phone, tablet, or computer on your home network. Type `http://` in full: the dashboard has no HTTPS. The browser keeps the token after the first visit and takes it out of the address bar, so later visits need only `http://<tv-ip>:8080/`. A browser without it, such as a private window, shows the page empty with "Unauthorised — token missing or wrong". Keep the link private: anyone with it can use the dashboard.
 * **On the TV:** Open the new **Debloat-TV** tile on your TV's home screen using your remote (see [The TV app](apps/tv-app.md)).
@@ -87,7 +87,7 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
 
     For headless installs, multi-TV households, or users who prefer configuring files directly, Debloat-TV reads its settings from `/var/lib/tvweb/config.json` on the TV.
 
-    To pre-configure a TV before installation, create a `server/config.json` file (or `server/config.<tv-ip>.json` if deploying to multiple TVs) in your cloned repository before running `./deploy.sh`. The installer automatically seeds the TV with that configuration on first deploy.
+    To pre-configure a TV before installation, create a `server/config.json` file (or `server/config.<tv-ip>.json` if deploying to multiple TVs) in your cloned repository before running `./deploy.sh`. Over SSH, the installer automatically seeds the TV with that configuration on first deploy.
 
     #### Core settings
 
@@ -148,7 +148,8 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
 
     * `--app`: Ensure the Debloat-TV app tile is installed on the TV home screen.
     * `--no-app`: Omit installing the TV app tile (runs the background server only).
-    * `--telnet`: Force connection over telnet even if SSH is available.
+    * `--telnet`: Install over telnet instead of SSH. Telnet is not encrypted, so a `config.json` on the computer is not sent and the access token is not shown.
+    * `--show-token`: Show the link with the access token on an update too. Without it, the link is shown only when the TV makes its token, on a first install.
     * `--no-persist`: Run the server only until the next TV reboot (skips the boot persistence hook).
 
     **Server flags (`node tvweb.js [flags]`)**:
@@ -166,9 +167,10 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
 ## Troubleshooting
 
 * **`ssh: connect to host <tv-ip> port 22: Connection timed out`.** SSH is off on the TV, or a firewall between your computer's network and the TV's drops the connection. Switch on **SSH** in the Homebrew Channel's settings and restart the TV: the setting is read at boot. Where the TV is on another VLAN, allow the computer to reach it on TCP 22 and 8080.
-* **Connection refused or password prompt during install.** The installer tries passwordless SSH first, then telnet. The installer can't type a password, so add your computer's key first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). `./deploy.sh <tv-ip> --telnet` connects over telnet instead, while telnet is still on.
+* **"Couldn't log in over SSH" during install.** The lines above it are SSH's own. The installer can't type a password, so add your computer's key first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). `./deploy.sh <tv-ip> --telnet` connects over telnet instead, while telnet is still on.
+* **"The key it answered with is not the one this computer knows".** Expected after the TV was reset or rooted again: run `ssh-keygen -R <tv-ip>`, then install again. Otherwise check that the address is still the TV's.
 * **The browser says `SSL_ERROR_RX_RECORD_TOO_LONG` or "secure connection failed".** It tried HTTPS, which the dashboard does not serve. Type `http://<tv-ip>:8080/` in full, and where the browser's HTTPS-only mode keeps upgrading it, add an exception for the TV's address.
-* **The dashboard loads but shows "Unauthorised — token missing or wrong".** This browser does not have the token. Open the link with `?k=<token>` that `deploy.sh` printed; on the TV, `grep token /var/lib/tvweb/config.json` shows it.
+* **The dashboard loads but shows "Unauthorised — token missing or wrong".** This browser does not have the token. Scan the QR code in the TV app's Settings, or run `./deploy.sh <tv-ip> --show-token` for the link with `?k=<token>`; on the TV, `grep token /var/lib/tvweb/config.json` shows it.
 * **"Couldn't reach the TV" on a Mac, though the TV is on.** macOS lets an app reach devices on your home network only once you have allowed it. Switch on your terminal app under System Settings → Privacy & Security → Local Network, then run the installer again.
 * **Nothing on port 8080 after editing `config.json`.** A file that is not valid JSON, such as one with a comma after the last entry, is left as it is and the dashboard answers only on the TV itself, where the Debloat-TV app still opens. `/var/lib/tvweb/tvweb.log` says where the mistake is. Correct it, then run `/var/lib/tvweb/tvwebctl restart`.
 * **Nothing on port 8080.** On the TV, `/var/lib/tvweb/tvwebctl status` says whether the server is running and `/var/lib/tvweb/tvweb.log` says why it is not.

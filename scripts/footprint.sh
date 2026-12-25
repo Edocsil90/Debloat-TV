@@ -7,8 +7,8 @@
 #
 #   ./scripts/footprint.sh <tv-ip> [--seconds 60] [--telnet]
 #
-# Reaches the TV as deploy.sh does: SSH as root where it is set up, otherwise
-# the Homebrew Channel's root telnet. Reads /proc only; nothing on the TV is
+# Reaches the TV as deploy.sh does: SSH as root, or with --telnet the Homebrew
+# Channel's root telnet. Reads /proc only; nothing on the TV is
 # changed. Process starts are counted from the last pid the kernel handed out,
 # so a burst of anything else forking - an app launching - shows up too.
 
@@ -91,12 +91,6 @@ EOF
 }
 
 # ---------------------------------------------------------------- transport
-use_ssh() {
-  [ -z "$FORCE_TELNET" ] || return 1
-  command -v ssh >/dev/null 2>&1 || return 1
-  ssh "${SSH_OPTS[@]}" "root@$TV" true >/dev/null 2>&1
-}
-
 run_ssh() {
   tv_script | ssh "${SSH_OPTS[@]}" "root@$TV" 'sh -s'
 }
@@ -131,7 +125,16 @@ run_telnet() {
 
 # ---------------------------------------------------------------- report
 echo "sampling $TV for ${SECS}s ..."
-if use_ssh; then out=$(run_ssh); else out=$(run_telnet); fi
+if [ -n "$FORCE_TELNET" ]; then
+  out=$(run_telnet)
+else
+  out=$(run_ssh)
+  # 255 is ssh's own failure, which it has explained on stderr.
+  if [ $? = 255 ]; then
+    echo "could not reach $TV over SSH; --telnet uses telnet instead" >&2
+    exit 1
+  fi
+fi
 
 fail=$(sed -n 's/^FOOTPRINT_FAIL //p' <<<"$out" | head -1)
 [ -z "$fail" ] || { echo "$fail" >&2; exit 1; }
