@@ -548,12 +548,12 @@ function createMockRes(cb) {
   });
   routes.handleRequest(reqCaps, resCaps);
 
-  // Local caller GET /api/caps includes key
+  // Nor to the TV itself: GET /api/caps from it leaves the token out too
   var reqLocalCaps = createMockReq({ url: '/api/caps', remoteAddress: '127.0.0.1' });
   var resLocalCaps = createMockRes(function (res) {
     assert.strictEqual(res.statusCode, 200);
     var body = JSON.parse(res.body);
-    assert.strictEqual(body.key, 'test-token', 'Token should be exposed to TV app on localhost');
+    assert.strictEqual(body.key, undefined, 'the TV app is not given the token: phones it pairs get their own');
   });
   routes.handleRequest(reqLocalCaps, resLocalCaps);
 

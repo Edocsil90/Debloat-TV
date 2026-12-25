@@ -1261,7 +1261,7 @@ button.pill.flash.idle[disabled]:hover{color:var(--w60);border-color:var(--edge)
 #advpane .prot-table,#serverpane .prot-table,#inputspane .prot-table,#remotepane .prot-table,#audiopane .prot-table,#ambientpane .prot-table,#privpane .prot-table,#appspane .prot-table:not(.catalog-grid),#homepane .prot-table:not(#home-rows .prot-table):not(#home-recents .prot-table):not(#home-ch-list),#hw-specs,.pv-adid-rows{
   display:grid;column-gap:clamp(30px,4vw,52px);
   grid-template-columns:repeat(auto-fill,minmax(min(100%,max(340px,calc((100% - clamp(30px,4vw,52px)) / 2))),1fr))}
-.row-alone,.home-weather-place,#ssh-row,#appspane .prot-table:not(.catalog-grid)>.sub,#home-launchers .prot-row,.comm-disc .prot-row{grid-column:1/-1}
+.row-alone,.home-weather-place,#ssh-row,#devices-row,#appspane .prot-table:not(.catalog-grid)>.sub,#home-launchers .prot-row,.comm-disc .prot-row{grid-column:1/-1}
 /* On the Audio tab a row left alone in two columns keeps its text and control
    to the first column's width, so the control stays beside a short text; its
    rule still crosses the page. Two columns start at 680px plus the gap. */
@@ -1794,10 +1794,12 @@ footer{margin-top:38px;font-size:13px;letter-spacing:.08em;text-transform:upperc
 /* The days take the row's full width, under the title and the time, so all
    seven fit on one line. */
 #row-ontimer,#row-offtimer{flex-wrap:wrap}
-#ssh-row{flex-wrap:wrap}
+#ssh-row,#devices-row{flex-wrap:wrap}
+.pair-number{font-size:56px;font-weight:300;letter-spacing:.12em;text-align:center;margin:18px 0 6px;color:var(--w100)}
 .ssh-body{flex-basis:100%;margin-top:-4px}
 .ssh-key{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--edge)}
 .ssh-key .ssh-k{flex:1;min-width:0}
+.dev-current{color:var(--green);font-size:12px;margin-left:8px}
 .ssh-key .ssh-print{color:var(--w60);font-size:12px;overflow-wrap:anywhere}
 .ssh-btns{margin-top:10px}
 #ssh-state.warn{color:var(--warn,#e5534b)}

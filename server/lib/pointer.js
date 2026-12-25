@@ -317,6 +317,11 @@ function stop() {
   lastError = '';
 }
 
+/** Every browser's connection closed. A page still let in connects again on its next move. */
+function dropClients() {
+  clients.slice().forEach(function (client) { client.destroy(); });
+}
+
 module.exports = {
   MAX_MOVES: MAX_MOVES,
   commandsFor: commandsFor,
@@ -325,5 +330,6 @@ module.exports = {
   isEnabled: isEnabled,
   send: send,
   handleUpgrade: handleUpgrade,
+  dropClients: dropClients,
   stop: stop
 };
