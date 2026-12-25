@@ -295,7 +295,7 @@ function renderRemoteBattery(rem) {
 async function tick() {
   try {
     const r = await fetch(api('/api/stats'), { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status === 401 ? t('common.unauthorised', 'Unauthorised \u2014 token missing or wrong') : 'HTTP ' + r.status);
+    if (!r.ok) throw new Error(r.status === 401 ? t('common.notPaired', 'This device is not paired with the TV. On the TV, open the Debloat-TV app, then Settings, and choose Pair a phone.') : 'HTTP ' + r.status);
     const d = await r.json();
     // A soundbar fault must not mark the whole dashboard offline.
     try { soundbarTVPlayback(d); } catch (err) { console.error(err); }

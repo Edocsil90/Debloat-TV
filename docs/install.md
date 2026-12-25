@@ -54,7 +54,7 @@ For example:
 
 The script takes about ten seconds to copy the server files and verify that the service is running. A first install ends with `done - open http://<tv-ip>:8080/?k=<token>`; an update leaves the token out. Once complete:
 
-* **In your browser:** Open that link on any phone, tablet, or computer on your home network. Type `http://` in full: the dashboard has no HTTPS. The browser keeps the token after the first visit and takes it out of the address bar, so later visits need only `http://<tv-ip>:8080/`. A browser without it, such as a private window, shows the page empty with "Unauthorised — token missing or wrong". Keep the link private: anyone with it can use the dashboard.
+* **In your browser:** Open that link on any phone, tablet, or computer on your home network. Type `http://` in full: the dashboard has no HTTPS. The browser keeps the token after the first visit and takes it out of the address bar, so later visits need only `http://<tv-ip>:8080/`. A browser without it, such as a private window, shows the page empty and says it is not paired. Keep the link private: anyone with it can use the dashboard.
 * **On the TV:** Open the new **Debloat-TV** tile on your TV's home screen using your remote (see [The TV app](apps/tv-app.md)).
 
 > [!TIP]
@@ -97,7 +97,7 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
     | :--- | :--- | :--- |
     | `port` | `8080` | Port for the web dashboard and REST API. Also set under Server → Advanced → Dashboard port; the port after it (`port + 1`) and the one after that (`port + 2`) serve the phone handoff and the icons. |
     | `host` | `"::"` | Bind address. `"::"` listens dual-stack (IPv4 and IPv6), `"0.0.0.0"` listens on all IPv4 interfaces, and `"127.0.0.1"` keeps the dashboard private to the TV only. |
-    | `token` | made on first start | Access token. Every web dashboard visit and API request requires `?k=<token>`. With none set, the server makes one on first start and writes it here; `deploy.sh` prints the link with it, and the TV app embeds it into its phone pairing QR code. Write it in quotes. |
+    | `token` | made on first start | Access token. Every web dashboard visit and API request requires `?k=<token>`. With none set, the server makes one on first start and writes it here; `deploy.sh` prints the link with it. Phones and computers paired from the TV app have [tokens of their own](SECURITY.md#paired-devices). Write it in quotes. |
     | `allowNoToken` | `false` | `true` keeps a dashboard with no token, open to anyone on the network. |
     | `allowControl` | `true` | When `false`, disables remote TV controls (volume, inputs, screen on/off, app launch, toast). |
     | `allowPower` | `true` | When `false`, hides and refuses power off, power on, and reboot actions. |
@@ -170,7 +170,7 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
 * **"Couldn't log in over SSH" during install.** The lines above it are SSH's own. The installer can't type a password, so add your computer's key first: see [moving from telnet to SSH](SECURITY.md#moving-from-telnet-to-ssh). `./deploy.sh <tv-ip> --telnet` connects over telnet instead, while telnet is still on.
 * **"The key it answered with is not the one this computer knows".** Expected after the TV was reset or rooted again: run `ssh-keygen -R <tv-ip>`, then install again. Otherwise check that the address is still the TV's.
 * **The browser says `SSL_ERROR_RX_RECORD_TOO_LONG` or "secure connection failed".** It tried HTTPS, which the dashboard does not serve. Type `http://<tv-ip>:8080/` in full, and where the browser's HTTPS-only mode keeps upgrading it, add an exception for the TV's address.
-* **The dashboard loads but shows "Unauthorised — token missing or wrong".** This browser does not have the token. Scan the QR code in the TV app's Settings, or run `./deploy.sh <tv-ip> --show-token` for the link with `?k=<token>`; on the TV, `grep token /var/lib/tvweb/config.json` shows it.
+* **The dashboard says "This device is not paired with the TV".** On the TV, open the Debloat-TV app, then **Settings**, choose **Pair a phone** and scan the code. For a computer, run `./deploy.sh <tv-ip> --show-token` for the link with `?k=<token>`; on the TV, `grep token /var/lib/tvweb/config.json` shows it.
 * **"Couldn't reach the TV" on a Mac, though the TV is on.** macOS lets an app reach devices on your home network only once you have allowed it. Switch on your terminal app under System Settings → Privacy & Security → Local Network, then run the installer again.
 * **Nothing on port 8080 after editing `config.json`.** A file that is not valid JSON, such as one with a comma after the last entry, is left as it is and the dashboard answers only on the TV itself, where the Debloat-TV app still opens. `/var/lib/tvweb/tvweb.log` says where the mistake is. Correct it, then run `/var/lib/tvweb/tvwebctl restart`.
 * **Nothing on port 8080.** On the TV, `/var/lib/tvweb/tvwebctl status` says whether the server is running and `/var/lib/tvweb/tvweb.log` says why it is not.

@@ -168,6 +168,8 @@ var powerModule = null;
 
 /** @type {typeof import('./sshkeys')} */
 var sshKeysModule = null;
+/** @type {typeof import('./devices') | null} */
+var devicesModule = null;
 /** @type {typeof import('./screentime')} */
 var screentimeModule = null;
 /** @type {typeof import('./backup')} */
@@ -1123,18 +1125,84 @@ function tokenMatches(given) {
   return diff === 0;
 }
 
+// The tokens a request carries: RFC 7235 makes the scheme case-insensitive. Any
+// other Authorization header is ignored, so it neither allows nor refuses a valid ?k=.
+function givenTokens(q, req) {
+  var bearer = /^Bearer\s+(\S+)$/i.exec((req && req.headers && req.headers.authorization) || '');
+  return [bearer && bearer[1], q && q.k].filter(function (k) { return typeof k === 'string' && k; });
+}
+
+// The paired device (lib/devices.js) a request comes from, or null.
+function pairedDevice(q, req) {
+  var found = null;
+  if (config.token && devicesModule) {
+    givenTokens(q, req).forEach(function (k) { found = found || devicesModule.find(k); });
+  }
+  return found;
+}
+
 /*
- * Whether this request carries the configured token, as opposed to merely
- * being let in (no token set, or a request from the TV itself). False with no
- * token configured.
+ * Whether this request carries the configured token or a paired device's, as
+ * opposed to merely being let in (no token set, or a request from the TV
+ * itself). False with no token configured.
  */
 function tokenPresented(q, req) {
   if (!config.token) return false;
-  // RFC 7235 makes the scheme case-insensitive. Any other Authorization
-  // header is ignored, so it neither allows nor refuses a valid ?k=.
-  var bearer = /^Bearer\s+(\S+)$/i.exec((req && req.headers && req.headers.authorization) || '');
-  if (bearer && tokenMatches(bearer[1])) return true;
-  return !!(q && tokenMatches(q.k));
+  return givenTokens(q, req).some(tokenMatches) || !!pairedDevice(q, req);
+}
+
+/*
+ * The token for an address handed to a page: the TV's own pages get the
+ * configured one, anyone else the one they came with. A paired device given
+ * the configured one could go on using it after being removed.
+ */
+function tokenForPage(q, req) {
+  return fromTV(req) ? config.token : (givenTokens(q, req)[0] || '');
+}
+
+/*
+ * Pairing from the phone's side, the only routes a device with no token may
+ * use: they need the code off the TV's screen, then the claim it gave.
+ */
+function handlePairing(req, res, u, pathname) {
+  if (req.method !== 'POST') return send(res, 405, JSON.stringify({ ok: false, error: 'POST only' }));
+  return readJsonBody(req, res, function (body) {
+    var r = pathname === '/api/pair/claim'
+      ? devicesModule.claim(body.code, req.headers['user-agent'], pairedDevice(u.query, req))
+      : devicesModule.collect(body.claim);
+    send(res, 200, JSON.stringify(r));
+  });
+}
+
+// Pairing from the TV's screen: started, watched and answered with the remote, never over the network.
+function handlePairingOnTv(req, res) {
+  if (!fromTV(req)) return send(res, 403, JSON.stringify({ ok: false, error: 'from the TV only' }));
+  if (!config.token) {
+    return send(res, 200, JSON.stringify({ ok: false, error: msg('srv.pair.noToken', 'Pairing needs an access token, and this dashboard is set to work without one.') }));
+  }
+  if (req.method !== 'POST') return send(res, 200, JSON.stringify(devicesModule.status()));
+  return readJsonBody(req, res, function (body) {
+    var r = body.action === 'start' ? devicesModule.start() :
+      body.action === 'cancel' ? devicesModule.cancel() :
+      body.action === 'allow' || body.action === 'refuse' ? devicesModule.answer(body.action === 'allow', body.number) :
+      { ok: false, error: 'unknown action' };
+    send(res, 200, JSON.stringify(r));
+  });
+}
+
+// The paired devices, for the Server tab: listed to whoever is let in, removed with a token.
+function handleDevices(req, res, u) {
+  var reply = function () {
+    var own = pairedDevice(u.query, req);
+    send(res, 200, JSON.stringify({ ok: true, needed: !!config.token, devices: devicesModule.list(own ? own.id : '') }));
+  };
+  if (req.method !== 'POST') return reply();
+  if (!strongAuth(u.query, req)) return refuseStrong(res);
+  return readJsonBody(req, res, function (body) {
+    var r = devicesModule.remove(String(body.remove || ''));
+    if (!r.ok) return send(res, 400, JSON.stringify(r));
+    reply();
+  });
 }
 
 /*
@@ -2157,6 +2225,10 @@ function handleRequest(req, res) {
 
   if (needsAllowedHost(pathname) && !hostAllowed(req)) return refuseHost(res);
 
+  if ((pathname === '/api/pair/claim' || pathname === '/api/pair/collect') && devicesModule && config.token) {
+    return handlePairing(req, res, u, pathname);
+  }
+
   if (pathname.indexOf('/api/') === 0 && !authed(u.query, req)) {
     return send(res, 401, JSON.stringify({ ok: false, error: 'bad or missing token' }));
   }
@@ -2176,10 +2248,6 @@ function handleRequest(req, res) {
       pointerTransport: config.pointer && config.pointer.transport || 'websocket',
       pointerRate: config.pointer && config.pointer.updatesPerSecond || 120
     };
-    // The token goes into the TV's QR codes, so a phone that scans one can use
-    // what it opens. Only to the TV itself: whoever sees the screen holds the
-    // remote, and the remote needs no token.
-    if (config.token && fromTV(req)) caps.key = config.token;
     return send(res, 200, JSON.stringify(caps));
   }
 
@@ -2309,7 +2377,7 @@ function handleRequest(req, res) {
     var artDir = String(u.query && u.query.dir || '');
     return artModule.next(function (r) {
       if (r.ok) {
-        r.image = '/api/art/image?id=' + encodeURIComponent(r.id) + (config.token ? '&k=' + encodeURIComponent(config.token) : '');
+        r.image = '/api/art/image?id=' + encodeURIComponent(r.id) + (config.token ? '&k=' + encodeURIComponent(tokenForPage(u.query, req)) : '');
       }
       send(res, 200, JSON.stringify(r));
     }, artDir === 'prev' ? 'prev' : 'next');
@@ -2896,6 +2964,8 @@ function handleRequest(req, res) {
       send(res, 400, JSON.stringify({ ok: false, error: 'unknown action' }));
     });
   }
+  if (pathname === '/api/pair' && devicesModule) return handlePairingOnTv(req, res);
+  if (pathname === '/api/devices' && devicesModule) return handleDevices(req, res, u);
   // Screen-time limits: GET for the Advanced tab, POST to change any of the settings.
   if (pathname === '/api/screentime' && screentimeModule) {
     if (req.method !== 'POST') {
@@ -3693,6 +3763,7 @@ function init(opts) {
   if (opts.screenColour) screenColourModule = opts.screenColour;
   if (opts.power) powerModule = opts.power;
   if (opts.sshKeys) sshKeysModule = opts.sshKeys;
+  if (opts.devices) devicesModule = opts.devices;
   if (opts.screentime) screentimeModule = opts.screentime;
   if (opts.backup) backupModule = opts.backup;
   if (opts.fromHomebrewChannel) fromHbcFn = opts.fromHomebrewChannel;

@@ -101,6 +101,7 @@ dismisses a Debloat-TV screen saver, as movement of the Magic Remote does.
 | Debloat-TV package updates | `/media/developer/temp/glasshouse-update`, deleted after success or failure; the release’s checksum is checked before replacing the installed app and restarting the server. The open Debloat-TV app closes; settings are kept, but no rollback copy is made | No automatic rollback |
 | Packages being installed | `/media/developer/temp/glasshouse-install`, deleted when the install ends or at the next start | Itself |
 | Watch time, while switched on in the Server tab | `/var/lib/tvweb/history`, a file for each month, kept for 13 months | **Clear history** in the Server tab, or uninstalling |
+| Paired devices | `/var/lib/tvweb/devices.json`, readable by root alone: each device's name, when it was paired and last used, and the SHA-256 of its token | **Remove** in the Server tab, or uninstalling |
 | Last dashboard port | `/var/lib/tvweb/last-port`: the port `config.json` last set, used while that file cannot be read, so the TV app and Debloat-TV Home still find the server | Uninstalling |
 | Daily backups, while switched on in the Server tab | `/var/lib/tvweb/backups`, one file a day, the last 7 kept | Uninstalling |
 | Install job and services run as root | `install-job.json` and `elevated.json` in `/var/lib/tvweb` | Uninstalling |

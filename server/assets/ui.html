@@ -2956,6 +2956,17 @@
           </div>
           <div class="prot-status"><button type="button" class="pill idle" id="srv-devtools" onclick="toggleNetworkDebugger()">&mdash;</button></div>
         </div>
+        <div class="prot-row" id="devices-row" hidden>
+          <div class="prot-main">
+            <div class="prot-title" data-t="server.devices.title">Paired devices</div>
+            <div class="prot-desc" data-t="server.devices.desc">The phones and computers paired from the TV app. Removing one ends its access at once and leaves the others alone. A browser opened with the access token from config.json is not listed.</div>
+            <div class="prot-desc" id="devices-none" hidden data-t="server.devices.none">None yet. On the TV, open the Debloat-TV app, then Settings, and choose Pair a phone.</div>
+          </div>
+          <div class="ssh-body">
+            <div id="devices-list"></div>
+            <div class="sub" id="devices-msg" hidden></div>
+          </div>
+        </div>
         <div class="prot-row" id="ssh-row">
           <div class="prot-main">
             <div class="prot-title" data-t="server.ssh.title">SSH keys</div>
@@ -3221,6 +3232,14 @@
     </div>
   </div>
 </div>
+<div id="pairpop" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pair-title">
+    <div class="prot-title" id="pair-title" data-t="pair.title">Pair with the TV</div>
+    <div class="pair-number" id="pair-number" translate="no" hidden></div>
+    <p class="prot-desc" id="pair-text" role="status"></p>
+    <button type="button" class="pill idle" id="pair-close" hidden onclick="q('pairpop').hidden=true" data-t="pair.close">Close</button>
+  </div>
+</div>
 <div id="updpop" class="modal-backdrop" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="updpop-title">
     <span class="updpop-st" data-t="server.popup.status">Update available</span>
@@ -3293,6 +3312,7 @@
 <script src="/assets/ui/system.js"></script>
 <script src="/assets/ui/history.js"></script>
 <script src="/assets/ui/ssh.js"></script>
+<script src="/assets/ui/pair.js"></script>
 <script src="/assets/ui/screentime.js"></script>
 <script src="/assets/ui/apps.js"></script>
 <script src="/assets/ui/install.js"></script>

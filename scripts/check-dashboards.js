@@ -4070,6 +4070,56 @@ async function visitTvDashboard(browser, base, problems) {
   }
 }
 
+/*
+ * Pairing a phone: the TV app's code opened as a phone would, the same number
+ * on both, OK on the remote, and the page starting again with its own token.
+ * The test server answers only on this computer, so the TV app is told it is
+ * open to the network.
+ */
+async function visitTvPairing(browser, base, problems) {
+  const tv = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const phone = await context.newPage();
+  for (const page of [tv, phone]) page.on('pageerror', e => problems.push('pairing: ' + e.message));
+  const patch = (url, extra) => tv.route(url, async route => {
+    const reply = await route.fetch();
+    await route.fulfill({ response: reply, json: Object.assign(await reply.json(), extra) });
+  });
+  await patch('**/api/setup', { network: true, token: true, address: '192.168.1.131:8080' });
+  await patch('**/api/caps*', { origin: 'http://192.168.1.131:8080' });
+  const selected = act => tv.evaluate(a => !!rows[sel] && rows[sel].act === a, act);
+  try {
+    await tv.goto(base + '/assets/dashboard.html?tab=settings');
+    await tv.waitForFunction(() => rows.some(r => r.act === 'pairStart'));
+    for (let i = 0; i < 8 && !(await selected('pairStart')); i++) await tv.keyboard.press('ArrowDown');
+    await tv.keyboard.press('Enter');
+    await tv.waitForFunction(() => pair.state === 'waiting' && document.getElementById('hintQr').className === 'h-qr on');
+    await phone.goto(base + '/?pair=' + await tv.evaluate(() => pair.code));
+    await phone.waitForFunction(() => /^\d{4}$/.test(document.getElementById('pair-number').textContent));
+    if (phone.url().includes('pair=')) problems.push('pairing: the code stayed in the address: ' + phone.url());
+    await tv.waitForFunction(() => pair.state === 'claimed' && Date.now() - pairClaimedAt > 700);
+    const shown = await tv.locator('.row.sel .val').innerText();
+    if (shown !== await phone.locator('#pair-number').innerText()) problems.push('pairing: the TV shows ' + shown + ', not the number on the phone');
+    if (!(await selected('pairAllow'))) problems.push('pairing: the TV does not go to the phone waiting');
+    await tv.keyboard.press('Enter');
+    // The page starts again once let in, so for a moment it has no elements.
+    await phone.waitForFunction(() => {
+      const box = document.getElementById('pairpop');
+      return (localStorage.getItem('tvweb_k') || '').length === 48 && !!box && box.hidden;
+    });
+    await phone.goto(base + '/?tab=server');
+    await phone.waitForFunction(() => document.querySelectorAll('#devices-list button').length === 1);
+    phone.on('dialog', d => d.accept());
+    await phone.evaluate(() => document.querySelector('#devices-list button').click());
+    await phone.waitForFunction(() => localStorage.getItem('tvweb_k') === null);
+  } catch (e) {
+    problems.push('pairing: ' + e.message.split('\n')[0]);
+  } finally {
+    await tv.close();
+    await context.close();
+  }
+}
+
 async function visitTvAudio(browser, base, problems) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('pageerror', e => problems.push('TV audio: ' + e.message));
@@ -5727,7 +5777,7 @@ function groups(web, tv) {
   return [
     { job: 'tabs', tabs: web.map(t => ({ path: '/?tab=' + t, label: 'web ' + t })), visits: [visitHomeAnimations, visitHuesyncSettings, visitInputsAndRemote, visitBrightnessKeySettings, visitRemoteFolding, visitAdblockCards, visitConnectivity, visitSaverEntitySlots, visitRemoteView, visitRemoteMotion] },
     { job: 'tabs', tabs: tv.map(t => ({ path: '/assets/dashboard.html?tab=' + t, label: 'TV ' + t })),
-      visits: [visitTvDashboard, visitTvAudio, visitTvPictureWrites, visitPictureUnavailable, visitTvNonOled, visitTvHuesync] },
+      visits: [visitTvDashboard, visitTvPairing, visitTvAudio, visitTvPictureWrites, visitPictureUnavailable, visitTvNonOled, visitTvHuesync] },
     { job: 'home', tabs: [], visits: [visitHomePicture, visitHomePreview, visitHomePreviewOptions, visitHomePreviewWebos4, visitHomePreviewSize, visitHomePreviewSizeDetails, visitInputBarBehindHome, visitInputBarSwitchOnOk, visitHomeBarPrewarm, visitHomeBarIconsReady, visitHomeBarTiles, visitHomeBarHaTile, visitHomeBarBesideHome, visitHomeBarScroll, visitHaBar, visitHomeHaRow, visitHomeUpDown, visitHomeFolderKeys, visitHomePointerOff, visitHomeOrder, visitHomeAvailability, visitHomeSearch, visitHomeWeather, visitHomeTopOrder, visitHomeTopOrderSetting, visitHomeWeatherSetting, visitHomeRemoteBattery, visitHomeRemoteBatterySetting] },
     { job: 'home', tabs: [], visits: [visitHomeArrangement, visitHomeVisibility, visitHomeColours, visitHomeInputsEditor, visitHomeEditor,
       visitHomeRecentsHidden, visitHomeSaverWake, visitHomeUploads, visitHomeShuffle, visitHomeLauncher, visitHomeReadiness, visitAudioOverride, visitAudioPollStill, visitHomeRecents, visitHomeGuide,

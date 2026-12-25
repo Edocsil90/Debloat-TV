@@ -9,14 +9,16 @@ it before exposing it more widely.
 > where they disagree:
 >
 > - **There is always a token.** A server with none makes one on first start
->   and writes it into `config.json`; `deploy.sh` prints the link with it and
->   the TV app's QR code carries it. Where it cannot be saved, the token lasts
->   until the next restart rather than the dashboard being left open.
+>   and writes it into `config.json`; `deploy.sh` prints the link with it.
+>   Where it cannot be saved, the token lasts until the next restart rather
+>   than the dashboard being left open.
 >   `"allowNoToken": true` keeps the old open dashboard.
 > - **A `config.json` that cannot be read is left as it is,** and the dashboard
 >   then answers only on the TV itself, on the port it was last on, since who
 >   may reach it is unknown.
 >   Correct the file, or remove it to start again, then restart Debloat-TV.
+> - **Phones and computers are paired, each with a token of its own.** See
+>   [Paired devices](#paired-devices).
 > - **The Host check covers every API route**, not only installs: a request
 >   whose `Host` is not an IP address, `localhost` or a name listed in
 >   `apps.hosts` (file-only) is refused, so a page that rebinds its name to the
@@ -239,6 +241,28 @@ Removing a playlist on the Home tab deletes its folder at once.
 `"host": "127.0.0.1"` is the one to use to keep the on-TV app while closing the port to everything else.
 
 The app runs on the same server, so switching the web server off entirely leaves its tile with nothing to open, so remove it from the **Server** tab first; a first install with the web server off does not add it.
+
+## Paired devices
+
+The TV app's **Pair a phone**, on its Settings tab, shows a QR code holding a
+code that works once, for two minutes, and only while it is on screen. The
+phone that opens it shows a number, the TV shows the same one, and **OK** on the
+remote lets it in, so a photo of the screen is not enough. Pairing can only be
+started and allowed on the TV, never over the network.
+
+Each device gets a random token of its own, which does what the one in
+`config.json` does. The TV keeps only its SHA-256, in
+`/var/lib/tvweb/devices.json`, readable by root alone. **Paired devices**, on the
+web dashboard's Server tab under Advanced, removes one at once and leaves the
+others alone.
+
+- The QR codes no longer carry the token in `config.json`. A browser that was
+  opened with it before still has it, and is not listed. To shut those out, delete
+  the `token` line from `config.json`, restart Debloat-TV, which makes a new
+  one, and pair them again.
+- The dashboard has no HTTPS, so on the network each token can be read by
+  whoever can watch the traffic. For use away from home, use a VPN into the home
+  network rather than opening a port.
 
 ## Moving from telnet to SSH
 

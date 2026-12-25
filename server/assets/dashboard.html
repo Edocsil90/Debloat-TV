@@ -439,7 +439,7 @@ var tab = 0, sel = 0, busy = false, ROW_VH = 7.6, TALL_VH = 10.2, HEAD_VH = 5.4;
 var initialSel = null;
 /* Where a phone can reach this server. Only the server knows it - the app is
    served from localhost - so it is asked for once and kept. */
-var lanOrigin = null, lanKey = null;
+var lanOrigin = null;
 // allowPower in config.json; without it the server refuses Power off and Reboot, so they are not offered.
 var allowPower = false;
 // 12-hour time on this clock, as the TV's own setting has it (the server's lib/clock).
@@ -469,7 +469,6 @@ function refreshCaps() {
         return location.replace('/assets/setup.html' + (d.setupNeeded ? '' : '?demo=1'));
       }
       lanOrigin = (d && d.origin) || null;
-      lanKey = (d && d.key) || null;
       var couldPower = allowPower;
       allowPower = !!(d && d.allowPower);
       renderHint();
@@ -2755,7 +2754,7 @@ function settingsRows(d) {
            press: d.network ? t('tv.press.switchItOff', 'Press OK to switch it off') : t('tv.press.switchItOn', 'Press OK to switch it on'),
            hint: WEB + (d.network
              ? (d.token
-               ? t('tv.settings.web.token', 'It is on for your home network, and needs the dashboard’s access token, which the code under Address includes.')
+               ? t('tv.settings.web.paired', 'It is on for your home network, for the phones and computers paired with this TV.')
                : t('tv.settings.web.open', 'It is on for your home network, with no password, so anyone on that network can use it.'))
              : t('tv.settings.web.off', 'It is off, so only this TV can reach the dashboard.')) });
   if (d.network && d.address) {
@@ -2765,6 +2764,7 @@ function settingsRows(d) {
     r.push({ label: t('tv.settings.address', 'Address'), value: addresses[0], sub: addresses.slice(1), web: '/',
              hint: t('tv.settings.address.hint', 'Where the web dashboard is, for a browser on a phone or computer on your home network.'),
              scan: t('tv.settings.address.scan', 'Scan to open it on your phone.') });
+    if (d.token) r = r.concat(pairRows());
   }
   var ha = d.homeAssistant || {};
   var haValue = !ha.configured ? t('tv.settings.ha.notSetUp', 'Not set up') :
@@ -2780,6 +2780,82 @@ function settingsRows(d) {
                ? t('tv.settings.ha.failing', 'The MQTT broker’s details are saved, but the TV cannot connect to it yet. Set it up again to check them.')
                : t('tv.settings.ha.none', 'Connects this TV to Home Assistant through an MQTT broker, such as Home Assistant’s Mosquitto add-on, so it can join your automations. The broker’s details are entered on your phone.') });
   return r.concat(appearanceRows());
+}
+
+/*
+ * Pairing a phone: a code to scan, then the number the phone shows, allowed
+ * with OK. The server is asked every second, which also tells it the code is
+ * still on screen: away from this tab, the pairing is over.
+ */
+var pair = { state: 'idle' }, pairTimer = null, pairClaimedAt = 0;
+
+function pairRows() {
+  var label = t('tv.pair', 'Pair a phone');
+  if (pair.state === 'waiting') {
+    return [{ label: label, value: t('tv.pair.left', '{n} s', { n: pair.left }), cls: 'act', act: 'pairCancel', pairCode: pair.code,
+              press: t('tv.pair.cancel', 'Press OK to cancel'),
+              hint: t('tv.pair.scan', 'Scan this code with the phone’s camera. It works once.') }];
+  }
+  if (pair.state === 'claimed') {
+    return [{ label: t('tv.pair.allow', 'Allow {name}', { name: pair.name }), value: pair.number, cls: 'act', act: 'pairAllow',
+              press: t('tv.pair.allow.press', 'Press OK to allow it'),
+              hint: t('tv.pair.allow.hint', 'Allow it only if the phone in your hand shows this number. It can then use the web dashboard until it is removed on the Server tab there.') },
+            { label: t('tv.pair.refuse', 'Refuse'), value: '', cls: 'act', act: 'pairRefuse',
+              press: t('tv.pair.refuse.press', 'Press OK to refuse it'),
+              hint: t('tv.pair.refuse.hint', 'Choose this if the numbers differ, or no phone of yours is showing one.') }];
+  }
+  return [{ label: label, value: t('tv.pair.show', 'Show code'), cls: 'act', act: 'pairStart',
+            press: t('tv.pair.show.press', 'Press OK to show a code to scan'),
+            hint: t('tv.pair.hint', 'Lets a phone or computer use the web dashboard, with access of its own that can be taken away later.') }];
+}
+
+function pairRequest(body) {
+  return fetch('/api/pair', body ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  } : { cache: 'no-store' }).then(function (r) { return r.json(); });
+}
+
+function pairSend(body) {
+  pairRequest(body).then(pairUpdate).catch(function () { flash(t('tv.failed', 'That did not work')); });
+}
+
+function pairUpdate(d) {
+  var was = pair.state, ended = d.ok === false ? d.error :
+    d.state === 'allowed' ? t('tv.pair.done', '{name} is paired', { name: d.name }) :
+    d.state === 'refused' ? t('tv.pair.refused', '{name} was refused', { name: d.name }) :
+    d.state === 'idle' && was === 'waiting' ? t('tv.pair.expired', 'The code has expired') :
+    d.state === 'idle' && was === 'claimed' ? t('tv.pair.noAnswer', 'The pairing has expired') : '';
+  if (d.state === 'claimed' && was !== 'claimed') pairClaimedAt = Date.now();
+  pair = d.state === 'waiting' || d.state === 'claimed' ? d : { state: 'idle' };
+  if (ended) flash(ended);
+  if (pairTimer) clearTimeout(pairTimer);
+  pairTimer = pair.state === 'idle' ? null : setTimeout(pairAsk, 1000);
+  if (T().key !== 'settings' || sub) return;
+  rows = settingsRows(data.settings || {});
+  if (d.state === 'claimed' && was !== 'claimed') sel = pairRowIndex();
+  if (sel >= rows.length || rows[sel].head) sel = firstSel();
+  render();
+}
+
+function pairRowIndex() {
+  for (var i = 0; i < rows.length; i++) if (/^pair/.test(rows[i].act || '')) return i;
+  return firstSel();
+}
+
+function pairAsk() {
+  if (T().key !== 'settings') {
+    pair = { state: 'idle' };
+    pairTimer = null;
+    return pairRequest({ action: 'cancel' }).catch(function () {});
+  }
+  // A missed answer is asked for again: the server ends a pairing it stops hearing about.
+  pairRequest().then(pairUpdate).catch(function () { pairTimer = setTimeout(pairAsk, 1000); });
+}
+
+// An OK meant for cancelling the code can land just as a phone takes it.
+function pairAnswer(action) {
+  if (Date.now() - pairClaimedAt < 700) return;
+  pairSend({ action: action, number: pair.number });
 }
 
 function svcRows(d) {
@@ -3386,15 +3462,15 @@ function renderHint() {
 }
 
 /* A row marked `web` can only be changed in a browser, so it offers a code to
-   scan rather than an address to type on a remote. Drawn as one path of dark
-   modules; an unreachable address or an over-long URL simply shows nothing. */
+   scan rather than an address to type on a remote; one with a pairCode lets the
+   phone in. Drawn as one path of dark modules; an unreachable address or an
+   over-long URL simply shows nothing. */
 function renderQr(r) {
   var box = document.getElementById('hintQr');
-  if (!r.web || !lanOrigin) { box.className = 'h-qr'; return false; }
-  var url = lanOrigin + (r.web === true ? '/' : r.web);
-  // The code carries the token so the phone can use the page; the address
-  // printed beneath it leaves it out.
-  var scan = lanKey ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'k=' + encodeURIComponent(lanKey) : url;
+  if (!(r.web || r.pairCode) || !lanOrigin) { box.className = 'h-qr'; return false; }
+  var url = lanOrigin + (typeof r.web === 'string' ? r.web : '/');
+  // The address printed beneath the code leaves the pairing code out.
+  var scan = r.pairCode ? url + '?pair=' + r.pairCode : url;
   if (!qrDraw(document.getElementById('hintQrSvg'), scan)) { box.className = 'h-qr'; return false; }
   document.getElementById('hintUrl').textContent = url.replace(/^https?:\/\//, '');
   box.className = 'h-qr on';
@@ -4106,6 +4182,15 @@ function activate() {
       return send({ action: 'serviceMenuOpen', value: { menu: r.key } }, t('tv.flash.opening', 'Opening…'));
     case 'net':
       return setNetwork(!r.on);
+    case 'pairStart':
+      return pairSend({ action: 'start' });
+    case 'pairCancel':
+      pair = { state: 'idle' };
+      return pairSend({ action: 'cancel' });
+    case 'pairAllow':
+      return pairAnswer('allow');
+    case 'pairRefuse':
+      return pairAnswer('refuse');
     case 'ha':
       return location.assign('/assets/setup.html#ha');
     case 'toggleTheme':

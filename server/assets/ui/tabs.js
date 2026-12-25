@@ -109,6 +109,7 @@ function showTab(name) {
   if (name === 'server') checkOnOpen();
   if (name === 'server') loadTvApp();
   if (name === 'server') loadSsh();
+  if (name === 'server') loadDevices();
   if (name === 'oledcare') loadOledCare();
   if (name === 'home') loadHome();
   if (name === 'control') loadControlBluetooth();
