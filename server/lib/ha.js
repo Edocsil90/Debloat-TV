@@ -118,6 +118,7 @@ var HA_ENTITIES = [
   { id: 'keyboard_backspace', type: 'button', name: 'Keyboard Backspace', cat: 'controls' },
   { id: 'remote_button', type: 'event', name: 'Remote Button', cat: 'controls' },
   { id: 'question_answer', type: 'event', name: 'Question Answer', cat: 'controls' },
+  { id: 'preferred_sound_output_restored', type: 'event', name: 'Preferred Sound Output Restored', cat: 'controls' },
   { id: 'play', type: 'button', name: 'Play', cat: 'controls' },
   { id: 'pause', type: 'button', name: 'Pause', cat: 'controls' },
   { id: 'play_pause', type: 'button', name: 'Play / Pause', cat: 'controls' },
@@ -1429,7 +1430,7 @@ function buildEntities(opts) {
         payload: {
           name: 'Ambient Light', state_topic: topic.telemetry,
           value_template: '{{ value_json.lightSensor.lux if value_json.lightSensor else none }}',
-          device_class: 'illuminance', state_class: 'measurement', icon: 'mdi:brightness-5'
+          device_class: 'illuminance', state_class: 'measurement', unit_of_measurement: 'lx', icon: 'mdi:brightness-5'
         }
       },
       {
@@ -1671,6 +1672,15 @@ function buildEntities(opts) {
           state_topic: topic.eventsAsk,
           event_types: askQuestion.EVENT_TYPES,
           icon: 'mdi:help-box-outline'
+        }
+      },
+      {
+        type: 'event', id: 'preferred_sound_output_restored',
+        payload: {
+          name: 'Preferred Sound Output Restored',
+          state_topic: topic.eventsSoundOutputRestored,
+          event_types: ['restored'],
+          icon: 'mdi:speaker'
         }
       },
       {

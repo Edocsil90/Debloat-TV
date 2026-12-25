@@ -138,6 +138,7 @@ var askModule = null;
 var updaterModule = null;
 /** @type {typeof import('./logs')} */
 var logsModule = null;
+var debugConfigured = false;
 var tvAppFn = null;
 var restartSelfFn = null;
 /** @type {typeof import('./repo')} */
@@ -172,6 +173,7 @@ var sshKeysModule = null;
 var devicesModule = null;
 /** @type {typeof import('./screentime')} */
 var screentimeModule = null;
+var idlePowerOffModule = null;
 /** @type {typeof import('./backup')} */
 var backupModule = null;
 var fromHbcFn = null;
@@ -2275,6 +2277,11 @@ function handleRequest(req, res) {
         lgSettingsModule.collect(['sound', 'hdmi'], function (ls) {
           r.lgSettings = ls.rows;
           r.inputs = telemetryModule.inputNameMap;
+          r.outputPreference = config.audioOutputPreference || '';
+          r.pauseHeadphones = config.audioPauseHeadphones === true;
+          r.outputPreferenceChoices = (telemetryModule && telemetryModule.getSoundOutputs ? telemetryModule.getSoundOutputs() : []).map(function (id) {
+            return { id: id, title: names.soundOutput(id).display };
+          });
           var target = config.sonos;
           if (u.query.sonos === '1' && target && target.id) {
             // Only the first read after pairing is waited for.
@@ -2293,9 +2300,15 @@ function handleRequest(req, res) {
     }
     if (req.method !== 'POST') return send(res, 405, JSON.stringify({ ok: false, error: 'method not allowed' }));
     if (!config.allowControl) return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
-    if (!hostAllowed(req)) return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.audio.hostRefused', 'Use the TV address to change the DTS override.') }));
     return readJsonBody(req, res, function (body) {
-      audioModule.setOverride(body.enabled, function (r) { send(res, r.ok ? 200 : 400, JSON.stringify(r)); });
+      if (body && (body.outputPreference !== undefined || body.pauseHeadphones !== undefined)) {
+        var pause = body.pauseHeadphones !== undefined;
+        return controlsModule.doControl(pause ? 'audioPauseHeadphones' : 'audioOutputPreference', pause ? body.pauseHeadphones : body.outputPreference, function (r) {
+          send(res, r.ok ? 200 : 400, JSON.stringify(r));
+        });
+      }
+      if (!hostAllowed(req)) return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.audio.hostRefused', 'Use the TV address to change the DTS override.') }));
+      audioModule.setOverride(body && body.enabled, function (r) { send(res, r.ok ? 200 : 400, JSON.stringify(r)); });
     });
   }
 
@@ -2749,6 +2762,15 @@ function handleRequest(req, res) {
     });
   }
 
+  if (pathname === '/api/logs/debug' && req.method === 'POST' && logsModule) {
+    if (!config.allowControl || debugConfigured) return send(res, 403, JSON.stringify({ ok: false }));
+    return readJsonBody(req, res, function (body) {
+      if (!body || !logsModule.setDebugMinutes(body.minutes, Date.now())) return send(res, 400, JSON.stringify({ ok: false }));
+      console.log('logs: temporary debug logging ' + (body.minutes ? 'on for ' + body.minutes + ' min' : 'off'));
+      send(res, 200, JSON.stringify({ ok: true, debugMs: logsModule.debugRemaining(Date.now()) }));
+    });
+  }
+
   if (pathname === '/api/logs') {
     if (!logsModule) return send(res, 503, JSON.stringify({ ok: false, error: 'logs module unavailable' }));
     var sourcesParam = u.query.sources ? String(u.query.sources).split(',') : null;
@@ -2763,6 +2785,9 @@ function handleRequest(req, res) {
       redact: redactParam
     }, function (err, result) {
       if (err) return send(res, 500, JSON.stringify({ ok: false, error: err.message }));
+      result.debugMs = logsModule.debugRemaining(Date.now());
+      result.debugConfigured = debugConfigured;
+      result.debugAllowed = !!config.allowControl;
       send(res, 200, JSON.stringify(result));
     });
   }
@@ -2991,6 +3016,32 @@ function handleRequest(req, res) {
     });
   }
 
+  // Power off when the remote isn't used (lib/idlepoweroff).
+  if (pathname === '/api/idlepoweroff' && idlePowerOffModule) {
+    if (req.method !== 'POST') {
+      var ipReply = idlePowerOffModule.status();
+      ipReply.ok = true;
+      ipReply.writable = !!config.allowControl;
+      return send(res, 200, JSON.stringify(ipReply));
+    }
+    if (!config.allowControl) {
+      return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
+    }
+    return readJsonBody(req, res, function (body) {
+      var ip = idlePowerOffModule.validate(body);
+      if (ip.error) return send(res, 400, JSON.stringify({ ok: false, error: ip.error }));
+      writeSettings({ idlePowerOff: ip.value }, function (err) {
+        if (err) return send(res, 500, JSON.stringify({ ok: false, error: 'could not save setting: ' + err.message }));
+        config.idlePowerOff = ip.value;
+        idlePowerOffModule.apply();
+        var ipSaved = idlePowerOffModule.status();
+        ipSaved.ok = true;
+        ipSaved.writable = true;
+        send(res, 200, JSON.stringify(ipSaved));
+      });
+    });
+  }
+
   // The Performance view's charts: the processor, memory, network and
   // temperature over the last 5 minutes, hour or day.
   // The System info view's fixed facts, and how the TV has been powered on.
@@ -3125,7 +3176,7 @@ function handleRequest(req, res) {
 
   if (pathname === '/api/local-connectivity') {
     var localCheck = localConnectivityModule;
-    if (!localCheck || !localCheck.supported) return send(res, req.method === 'GET' ? 200 : 405, '{"supported":false}');
+    if (!localCheck || !localCheck.supported) return send(res, req.method === 'GET' ? 200 : 405, JSON.stringify({ supported: false, dnsOnly: !!(localCheck && localCheck.dnsOnly) }));
     if (req.method === 'GET' && u.query.details === '1') {
       return localCheck.connectionDetails().then(function (service) {
         send(res, 200, JSON.stringify({service:service}));
@@ -3695,6 +3746,8 @@ function handleRequest(req, res) {
         return send(res, 400, JSON.stringify({ ok: false, error: 'malformed JSON' }));
       }
       if (SENSITIVE_ACTIONS.hasOwnProperty(String(j.action)) && !strongAuth(u.query, req)) return refuseStrong(res);
+      // A command from the dashboard is someone using the TV.
+      if (idlePowerOffModule) idlePowerOffModule.used();
       doControl(j.action, j.value, function (r) { send(res, 200, JSON.stringify(r)); });
     });
     return;
@@ -3743,6 +3796,7 @@ function init(opts) {
   if (opts.ask) askModule = opts.ask;
   if (opts.updater) updaterModule = opts.updater;
   if (opts.logs) logsModule = opts.logs;
+  debugConfigured = !!opts.debugConfigured;
   if (opts.tvApp) tvAppFn = opts.tvApp;
   if (opts.restartSelf) restartSelfFn = opts.restartSelf;
   if (opts.piccapStatus) piccapStatusFn = opts.piccapStatus;
@@ -3765,6 +3819,7 @@ function init(opts) {
   if (opts.sshKeys) sshKeysModule = opts.sshKeys;
   if (opts.devices) devicesModule = opts.devices;
   if (opts.screentime) screentimeModule = opts.screentime;
+  if (opts.idlePowerOff) idlePowerOffModule = opts.idlePowerOff;
   if (opts.backup) backupModule = opts.backup;
   if (opts.fromHomebrewChannel) fromHbcFn = opts.fromHomebrewChannel;
   if (opts.tileHidingOff) tileHidingOffMsg = opts.tileHidingOff;

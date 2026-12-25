@@ -80,4 +80,12 @@ assert.strictEqual(web.complete('vi'), true);
 assert.strictEqual(web.names.vi, 'Tiếng Việt');
 console.log('  ✓ the list knows which languages are partial');
 
+
+// A blank translation shows the English.
+var blanks = load({ browser: 'es-ES', page: WEB, file: JSON.stringify({
+  edit: { from: 'Edit', text: '' },
+  count: { from: '{n} items', text: ' \t\u00a0' }
+}) });
+assert.strictEqual(blanks.t('edit', 'Edit'), 'Edit');
+assert.strictEqual(blanks.t('count', '{n} items', { n: 3 }), '3 items');
 console.log('ALL test-i18n-pick.js assertions passed!');

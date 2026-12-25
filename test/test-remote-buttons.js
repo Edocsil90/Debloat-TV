@@ -11,6 +11,16 @@ var ha = require('../server/lib/ha');
 var tests = [];
 function test(name, fn) { tests.push([name, fn]); }
 
+test('only wheel notches become browser steps, with up negative', function () {
+  var steps = [];
+  remotebuttons.init({ onWheel: function (step) { steps.push(step); } });
+  remotebuttons.handleParsedEvent(2, 0, 4);
+  remotebuttons.handleParsedEvent(2, 8, 0);
+  remotebuttons.handleParsedEvent(2, 8, 1);
+  remotebuttons.handleParsedEvent(2, 8, -1);
+  assert.deepEqual(steps, [-1, 1]);
+});
+
 test('BUTTON_CODES maps 398-401 to red, green, yellow, blue', function () {
   assert.strictEqual(remotebuttons.BUTTON_CODES[398], 'red');
   assert.strictEqual(remotebuttons.BUTTON_CODES[399], 'green');
@@ -131,6 +141,36 @@ test('every key press reaches onAnyKey, through both local events and the worker
     assert.strictEqual(pointer, 2, 'pointer reports reach onPointer');
     assert.deepEqual(home, [true, false], 'Home hold/release handling is preserved');
     assert.deepEqual(colours, ['red', 'green', 'yellow', 'blue'], 'MQTT colour handling is preserved');
+  } finally {
+    remotebuttons.stop();
+    fs.existsSync = originalExists;
+    child.spawn = originalSpawn;
+  }
+});
+
+test('the Magic Remote hiding its pointer is not a key press', function () {
+  var keys = [];
+  remotebuttons.init({ onAnyKey: function (code) { keys.push(code); } });
+  remotebuttons.handleParsedEvent(1, 1199, 1);
+  remotebuttons.handleParsedEvent(1, 103, 1);
+  assert.deepEqual(keys, [103], 'KEY_LGE_CURSOR_HIDE, sent by the remote itself, is left out');
+
+  var fs = require('fs'), child = require('child_process'), EventEmitter = require('events').EventEmitter;
+  var originalExists = fs.existsSync, originalSpawn = child.spawn;
+  var worker = new EventEmitter();
+  worker.stdout = new EventEmitter();
+  worker.kill = function () {};
+  keys = [];
+  try {
+    fs.existsSync = function (p) {
+      if (p === '/proc/bus/input/devices') return false;
+      if (p === '/dev/input/event1') return true;
+      return originalExists(p);
+    };
+    child.spawn = function () { return worker; };
+    remotebuttons.start();
+    worker.stdout.emit('data', 'key 1199\nkey 103\n');
+    assert.deepEqual(keys, [103], 'and from the worker stream');
   } finally {
     remotebuttons.stop();
     fs.existsSync = originalExists;

@@ -1013,6 +1013,69 @@ step('opening an unstarred Internet TV channel accepts the lineup and refuses an
   });
 });
 
+step('a C1 lists a Sony receiver as both a tuner and an audio system on HDMI 2', function (done) {
+  start({ deviceNames: { 'hdmi2:str-an1000': 'Receiver' } });
+  var port = { id: 'HDMI_2', hdmiPlugIn: true, lastUniqueId: -1, subList: [
+    { id: 'SIMPLINK', depth: 1, physicalAddress: 8192, uniqueId: 3, osdName: 'STR-AN1000' },
+    { id: 'SIMPLINK', depth: 1, physicalAddress: 8192, uniqueId: 5, osdName: 'STR-AN1000' }
+  ] };
+  tv.devices = [port];
+  foreground('com.webos.app.hdmi2');
+  home.catalogue(function (c) {
+    var on = c.devices.filter(function (d) { return d.port === 2; });
+    assert.equal(on.length, 1, 'one tile for both CEC roles');
+    assert.equal(on[0].id, 'hdmi2:str-an1000');
+    assert.equal(home.portName('hdmi2', port), 'Receiver');
+    home.now(function (r) {
+      assert.equal(r.title, 'Receiver');
+      home.open({ kind: 'dev', id: on[0].id }, function (result) {
+        assert.ok(result.ok);
+        assert.deepEqual(tv.launches, [{ id: 'com.webos.app.hdmi2', params: { id: 'uniqueId', value: '5' } }]);
+        done();
+      });
+    });
+  });
+});
+
+step('either CEC role selects the receiver, leaving the player behind it separate', function (done) {
+  start({ deviceNames: { 'hdmi2:str-an1000': 'Receiver' } });
+  var port = { id: 'HDMI_2', hdmiPlugIn: true, lastUniqueId: 3, subList: [
+    { id: 'SIMPLINK', depth: 1, physicalAddress: 8192, uniqueId: 5, osdName: 'STR-AN1000' },
+    { id: 'SIMPLINK', depth: 1, physicalAddress: 8192, uniqueId: 3, osdName: ' STR-AN1000 ' },
+    { id: 'SIMPLINK', depth: 2, physicalAddress: 9216, uniqueId: 8, osdName: 'Player' }
+  ] };
+  tv.devices = [port];
+  foreground('com.webos.app.hdmi2');
+  var cases = [[3, 'Receiver', null], [5, 'Receiver', null], [8, 'Player', 'Receiver'], [-1, 'Receiver / Player', null]];
+  (function nextCase() {
+    var c = cases.shift();
+    if (!c) return done();
+    port.lastUniqueId = c[0];
+    home.now(function (r) {
+      assert.deepEqual([r.title, r.via], c.slice(1), 'selection ' + c[0]);
+      nextCase();
+    });
+  })();
+});
+
+step('a matching name alone does not identify a CEC device', function (done) {
+  start(null);
+  tv.devices = [{ id: 'HDMI_2', hdmiPlugIn: true, subList: [
+    { id: 'SIMPLINK', depth: 2, physicalAddress: 8704, uniqueId: 4, osdName: 'Player' },
+    { id: 'SIMPLINK', depth: 2, physicalAddress: 9216, uniqueId: 8, osdName: 'Player' },
+    { id: 'SIMPLINK', depth: 2, uniqueId: 3, osdName: 'Box' },
+    { id: 'SIMPLINK', depth: 2, uniqueId: 5, osdName: 'Box' },
+    { id: 'SIMPLINK', depth: 1, physicalAddress: 65535, uniqueId: 1, osdName: 'TV' },
+    { id: 'SIMPLINK', depth: 1, physicalAddress: 65535, uniqueId: 2, osdName: 'TV' },
+    { id: 'SIMPLINK', depth: 2, physicalAddress: 9216, uniqueId: 11, osdName: 'Player+' }
+  ] }];
+  home.catalogue(function (c) {
+    var on = c.devices.filter(function (d) { return d.port === 2; });
+    assert.deepEqual(on.map(function (d) { return d.uniqueId; }), [4, 8, 3, 5, 1, 2, 11]);
+    done();
+  });
+});
+
 step('last watched on a receiver\'s port is the device the TV last selected there', function (done) {
   start(null);
   var hdmi2 = { id: 'HDMI_2', hdmiPlugIn: true, subList: [
@@ -4794,6 +4857,45 @@ step('media servers, USB drives, AirPlay, Screen Share and All Inputs appear in 
               });
             });
           });
+        });
+      });
+    });
+  });
+});
+
+step('USB drives with long deviceIds stay under 200 chars so reorder, hide, rename and open work', function (done) {
+  start(null);
+  var longA = 'USB_' + new Array(241).join('a');
+  var longB = 'USB_' + new Array(240).join('a') + 'b';
+  tv.extraInputApps = { 'com.webos.app.mediadiscovery': { id: 'com.webos.app.mediadiscovery', title: 'Media' } };
+  tv.attachedDevices = [
+    { deviceId: longA, deviceName: 'SanDisk 3.2Gen1', deviceType: 'usb' },
+    { deviceId: longB, deviceName: 'SanDisk 3.2Gen1 B', deviceType: 'usb' }
+  ];
+  home.catalogue(function (c0) {
+    var usbA = c0.devices.filter(function (d) { return d.deviceId === longA; })[0];
+    var usbB = c0.devices.filter(function (d) { return d.deviceId === longB; })[0];
+    assert.ok(usbA && usbB, 'both USB drives listed');
+    assert.strictEqual(usbA.id.indexOf('usb:'), 0);
+    assert.ok(usbA.id.length <= 200 && usbB.id.length <= 200, 'ids fit saved list limit');
+    assert.notStrictEqual(usbA.id, usbB.id, 'different long suffixes hash distinctly');
+    var namesMap = {};
+    namesMap[usbA.id] = 'My Flash Drive';
+    var nextOrder = [usbA.id].concat(c0.order.dev.filter(function (id) { return id !== usbA.id; }));
+    home.setLayout({ order: { dev: nextOrder }, hidden: { dev: [usbA.id] }, deviceNames: namesMap }, function (lr) {
+      assert.ok(lr.ok);
+      assert.strictEqual(lr.layout.order.dev[0], usbA.id, 'saved order keeps USB drive first');
+      assert.deepEqual(lr.layout.hidden.dev, [usbA.id], 'hidden USB id is kept');
+      assert.strictEqual(lr.layout.deviceNames[usbA.id], 'My Flash Drive', 'custom name is kept');
+      home.catalogue(function (c1) {
+        assert.strictEqual(c1.order.dev[0], usbA.id, 'catalogue returns reordered USB drive first');
+        var renamed = c1.devices.filter(function (d) { return d.id === usbA.id; })[0];
+        assert.strictEqual(renamed.name, 'My Flash Drive');
+        assert.strictEqual(renamed.defaultName, 'SanDisk 3.2Gen1');
+        home.open({ kind: 'dev', id: usbA.id }, function (or) {
+          assert.ok(or.ok);
+          assert.deepEqual(tv.launches.pop(), { id: 'com.webos.app.mediadiscovery', params: { requestDevice: longA } });
+          done();
         });
       });
     });

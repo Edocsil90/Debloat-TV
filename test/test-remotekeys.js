@@ -629,6 +629,35 @@ step(function (next) {
   }));
 });
 
+// A key can open LG's signal info overlay (tvhotkey, "freesync-info"), once on the press.
+step(function (next) {
+  // Not offered where the hotkey app has no signal info, as on webOS 4.
+  rk.init({ luna: luna, inputNames: { hdmi1: 'HDMI 1' }, stateDir: stateDir, filtersDir: filtersDir, signalInfo: function () { return false; } });
+  rk.getRemoteKeys(guard(function (r) {
+    assert.ok(!r.choices.some(function (c) { return c.id === 'action:signalInfo'; }), 'not offered without the overlay');
+  rk.init({ luna: luna, inputNames: { hdmi1: 'HDMI 1' }, stateDir: stateDir, filtersDir: filtersDir, signalInfo: function () { return true; } });
+  rk.getRemoteKeys(guard(function (r2) {
+    assert.ok(r2.choices.some(function (c) { return c.id === 'action:signalInfo'; }), 'offered with it');
+  rk.setRemoteKey('red', 'open', 'action:signalInfo', guard(function (s) {
+    assert.strictEqual(s.ok, true);
+    var f = loadFilter();
+    var before = f.launched.length;
+    assert.strictEqual(f.handle(1004, true, false), 'accepted');
+    assert.strictEqual(f.handle(1004, true, true), 'accepted');
+    assert.strictEqual(f.handle(1004, false, false), 'accepted');
+    assert.strictEqual(f.launched.length, before + 1, 'once, on the press');
+    var last = f.launched[before];
+    assert.strictEqual(last.id, 'com.webos.app.tvhotkey');
+    assert.deepEqual(JSON.parse(last.params), { activateType: 'freesync-info' });
+    rk.setRemoteKey('red', 'lg', '', guard(function () {
+      console.log('  ✓ a key can open LG\'s signal info overlay, offered only where the TV has it');
+      next();
+    }));
+  }));
+  }));
+  }));
+});
+
 // The Guide key can open Debloat-TV Home's Internet TV guide, where Home is on
 // with a playlist: Home opens as the Home key opens it, asked for its guide.
 step(function (next) {
@@ -1744,13 +1773,13 @@ step(function (next) {
 // them; one that is set is taken and opens what it is set to.
 step(function (next) {
   var plugin = path.join(stateDir, 'libwebosglobalplugin.so');
-  var KEYS_SRC = ['Teletext', 'TextOption', 'LiveZoom', 'AudioDescription', 'ScreenRemote'];
+  var KEYS_SRC = ['Teletext', 'TextOption', 'LiveZoom', 'AudioDescription', 'ScreenRemote', 'ProgramList'];
   fs.writeFileSync(plugin, 'x\u0000' + KEYS_SRC.map(function (n) { return 'Key_webOS_' + n; }).join('\u0000') + '\u0000');
   var numbers = path.join(filtersDir, 'numbers.js');
   rk.init({ luna: luna, stateDir: stateDir, filtersDir: filtersDir, webosPlugin: plugin });
   rk.getRemoteKeys(guard(function (r) {
     var keys = r.keys.map(function (k) { return k.key; });
-    ['teletext', 'textoption', 'livezoom', 'ad', 'screenremote'].forEach(function (k) { assert.ok(keys.indexOf(k) !== -1, k + ' offered from the module'); });
+    ['teletext', 'textoption', 'livezoom', 'ad', 'screenremote', 'programlist'].forEach(function (k) { assert.ok(keys.indexOf(k) !== -1, k + ' offered from the module'); });
     assert.ok(keys.indexOf('num1') === -1, 'no number keys where LG\'s filters do not handle them');
     fs.writeFileSync(numbers, 'if (key >= Qt.Key_1 && key <= Qt.Key_9 || key === Qt.Key_0) {}');
     rk.init({ luna: luna, stateDir: stateDir, filtersDir: filtersDir, webosPlugin: plugin });

@@ -27,6 +27,7 @@ var fs = require('fs');
 var path = require('path');
 var util = require('./util');
 var screentime = require('./screentime');
+var idlePowerOff = require('./idlepoweroff');
 
 var msg = require('./say').msg;
 
@@ -61,6 +62,7 @@ var GLASSHOUSE = {
   backup: { daily: isBool },
   inputs: { closeBanner: isBool, hideBanner: isBool },
   screenTime: screentime.VALID,
+  idlePowerOff: idlePowerOff.VALID,
   prometheus: { enabled: isBool },
   update: { check: isBool, askOnTv: isBool }
 };

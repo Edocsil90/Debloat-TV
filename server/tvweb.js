@@ -155,6 +155,7 @@ var sshKeys = require('./lib/sshkeys');
 var devices = require('./lib/devices');
 var screentime = require('./lib/screentime');
 var saverPowerOff = require('./lib/saverpoweroff');
+var idlePowerOff = require('./lib/idlepoweroff');
 var remoteBattery = require('./lib/remotebattery');
 var backup = require('./lib/backup');
 var backupParts = require('./lib/backup-parts');
@@ -178,7 +179,7 @@ function getActiveLogLevel() {
 }
 
 function logStamp(fn, levelTag, args) {
-  var activeLevel = getActiveLogLevel();
+  var activeLevel = levelTag === 'DBG' && logsModule.debugRemaining(Date.now()) ? 'debug' : getActiveLogLevel();
   if (!logsModule.shouldLog(levelTag, activeLevel)) {
     return;
   }
@@ -590,7 +591,7 @@ devices.init({ dir: path.dirname(CONFIG_FILE), onRemoved: function () { pointer.
 })();
 // At the debug level each luna call is logged as it starts and ends, flushed
 // to disk, for a TV that restarts itself (#746).
-lunaTransport.setDebug(getActiveLogLevel() === 'debug');
+lunaTransport.setDebug(getActiveLogLevel() === 'debug', logsModule.sampleDebugCall);
 // What the Server tab shows of it, with the links to report how it went where it is untried.
 function palmbusInfo() {
   var st = lunaTransport.palmbusStatus();
@@ -1005,6 +1006,10 @@ remotebuttons.init({
   onAnyKey: function (code) {
     screensavers.keyPressed(code);
     require('./lib/art').keyPressed(code);
+    idlePowerOff.keyPressed(code);
+  },
+  onWheel: function () {
+    idlePowerOff.used();
   },
   onPointer: function () {
     screensavers.pointerUsed();
@@ -1024,6 +1029,7 @@ controls.init({
   clearLunaCache: clearLunaCache,
   config: CONFIG,
   pointerChanged: function () { if (!pointer.isEnabled()) pointer.stop(); },
+  outputPreferenceChanged: audioCapabilities.refreshOutputPreference,
   telemetry: telemetry,
   oled: oled,
   privacy: privacy,
@@ -1058,6 +1064,15 @@ controls.init({
 });
 
 var doControl = controls.doControl;
+if (!CLI_MODE) audioCapabilities.initOutputPreference({
+  config: CONFIG,
+  state: liveState,
+  control: doControl,
+  onRestored: function (event) {
+    if (!activeMqttClient || !activeMqttClient.connected) return;
+    activeMqttClient.publish(activeMqttTopics.eventsSoundOutputRestored, JSON.stringify(event), false);
+  }
+});
 
 
 
@@ -1389,6 +1404,7 @@ routes.init({
   sshKeys: sshKeys,
   devices: devices,
   screentime: screentime,
+  idlePowerOff: idlePowerOff,
   backup: backup,
   configFile: CONFIG_FILE,
   controls: controls,
@@ -1433,6 +1449,7 @@ routes.init({
   },
   appsChanged: appsChanged,
   logs: logsModule,
+  debugConfigured: getActiveLogLevel() === 'debug',
   version: TVWEB_VERSION,
   displayVersion: TVWEB_DISPLAY_VERSION
 });
@@ -1604,6 +1621,7 @@ var MQTT_STATUS = {
   lastPublish: 0
 };
 var activeMqttClient = null;
+var activeMqttTopics = null;
 
 function mqttStatus(state, detail) {
   if (MQTT_STATUS.state !== state) MQTT_STATUS.since = Date.now();
@@ -1659,6 +1677,7 @@ function setupHomeAssistant() {
     }
   });
   activeMqttClient = mqttClient;
+  activeMqttTopics = mqttTopics;
   piccap.attachMqtt({ client: mqttClient, prefix: pfx, allowControl: CONFIG.allowControl });
   huesync.attachMqtt({ client: mqttClient, prefix: pfx, allowControl: CONFIG.allowControl });
   piccapChanged = function () {
@@ -2236,6 +2255,8 @@ function setupHomeAssistant() {
 
   mqttClient.on('message', function(topic, payload) {
     if (topic.indexOf(mqttTopics.commands) !== 0) return;
+    // A command from Home Assistant is someone using the TV.
+    idlePowerOff.used();
     var action = topic.substring(mqttTopics.commands.length);
     var val = payload ? payload.trim() : '';
     // Typed text can be a password, so only its length is logged.
@@ -2710,6 +2731,11 @@ if (!CLI_MODE) {
     launchedShowing: screensavers.launchedShowing, launchedRunning: screensavers.launchedRunning });
   screensavers.onLaunchedChange(saverPowerOff.launchedChanged);
   saverPowerOff.start();
+  idlePowerOff.init({ config: CONFIG, liveState: liveState, control: controls.doControl,
+    translate: function (text) { return say.forLocale(text, clockFormat.qtLocale()); },
+    supported: remotebuttons.isSupported,
+    watchKeys: function (on) { remotebuttons.want('idlePowerOff', on); } });
+  idlePowerOff.start();
 
   if (glasshouseHome && homePicture) startGlasshouseHome();
   else releaseUnloadedHome();

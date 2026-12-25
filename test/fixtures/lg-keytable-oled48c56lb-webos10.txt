@@ -37,3 +37,5 @@
     <IR_KEY_AD>               =  837; // Qt::Key_webOS_AudioDescription=0x01200040
     <IR_KEY_TELETEXT>         =  787; // Qt::Key_webOS_Teletext=0x01200042
     <IR_KEY_TEXTOPTION>       =  788; // Qt::Key_webOS_TextOption=0x01200043
+# Read on an OLED65B8SLC (webOS 4.4.3) and an OLED42C24LA (webOS 9.2.2) on 20 December 2026 (#2358).
+    <IR_KEY_PRLIST>           =  795; // Qt::Key_webOS_ProgramList=0x01200056

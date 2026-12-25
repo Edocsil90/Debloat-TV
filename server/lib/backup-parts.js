@@ -403,6 +403,20 @@ var PARTS = [
     write: function (v, cb) { control('screensaverMode', v, cb); }
   },
   {
+    id: 'audioPauseHeadphones',
+    action: 'audioPauseHeadphones',
+    valid: isBool,
+    read: function (cb) { cb(!!config && config.audioPauseHeadphones === true); },
+    write: function (v, cb) { control('audioPauseHeadphones', v, cb); }
+  },
+  {
+    id: 'audioOutputPreference',
+    action: 'audioOutputPreference',
+    valid: function (v) { return typeof v === 'string' && (v === '' || /^[a-z0-9_]{1,80}$/.test(v)); },
+    read: function (cb) { cb(config ? config.audioOutputPreference : undefined); },
+    write: function (v, cb) { control('audioOutputPreference', v, cb); }
+  },
+  {
     // Minutes of screen saver before the TV switches off, 0 for never.
     id: 'screensaverPowerOff',
     action: 'screensaverPowerOff',
@@ -433,7 +447,7 @@ var PARTS = [
  * each TV; 'carried' is in a backup another way.
  */
 var NOT_CARRIED = {
-  volume: 'action', volumeStep: 'action', mute: 'action', screenOff: 'action', screenOn: 'action',
+  volume: 'action', volumeStep: 'action', mute: 'action', screenOff: 'action', screenOn: 'action', signalInfo: 'action',
   input: 'action', sendText: 'action', launch_app: 'action', launchApp: 'action', launch_url: 'action',
   launchUrl: 'action', close_app: 'action', closeApp: 'action', playback: 'action', media: 'action',
   resetAdId: 'action', clearAdCookies: 'action', privacyAllOff: 'action', sleepTimer: 'action',

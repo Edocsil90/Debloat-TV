@@ -310,6 +310,26 @@ html.resting #wall .layer{-webkit-animation-play-state:paused;animation-play-sta
 .clock-center #wxLine{max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .clock-center #now #preview,.clock-center #now #preview.info{max-width:492px;margin-left:56px}
 .clock-center #preview.info #pvInfo{display:none}
+/* Small preview: the source occupies the top of the picture's 200px height.
+   Leave the bottom clear for signal details, even when they arrive late. */
+.pv-small #now.previewing #source{height:200px;min-width:380px;padding:0;border:0;text-align:right}
+.pv-small #now.previewing #preview:not(.full){margin-left:26px}
+.pv-small #now.previewing #srcKind,.pv-small #now.previewing #srcVia{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-small #now.previewing #srcKind{font-size:20px;line-height:28px;font-weight:600;color:#ece7df}
+.pv-small #now.previewing #srcKind.live:before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#5af4a9;margin-right:12px;vertical-align:2px}
+.pv-small #now.previewing #srcTitle{font-size:50px;line-height:58px;margin:0;padding:6px 0 4px}
+.pv-small #now.previewing #srcVia{font-size:21px;line-height:30px;color:#ddd9d3}
+.pv-small #now.previewing #pvInfo{width:380px;margin-right:26px}
+.pv-small #now.previewing #pvMode{font-size:23px}
+.pv-small #now.previewing #pvLight,.pv-small #now.previewing #pvSig,.pv-small #now.previewing #pvLight b{color:#ddd9d3}
+.pv-small #now.previewing #info,.pv-small #now.previewing #board{-webkit-flex-shrink:1;flex-shrink:1;min-width:0;overflow:hidden}
+.pv-small #now.previewing #wxLine{max-width:320px;overflow:hidden;text-overflow:ellipsis}
+/* Leave room for a negative temperature and both Home Assistant panels. */
+.pv-small:not(.alternative) #now.previewing #wxTemp{font-size:120px}
+.pv-small:not(.alternative) #now.previewing #wxIcon,.pv-small:not(.alternative) #now.previewing #wxIcon svg{width:80px;height:80px}
+.pv-small:not(.alternative) #now.previewing #weather,.pv-small:not(.alternative) #now.previewing #info,
+.pv-small:not(.alternative) #now.previewing #board{margin-left:24px}
+
 /* Centred rows: the room left in a row that fits is shared on both sides. A
    row longer than the screen starts at the left and scrolls as before, as an
    auto margin takes nothing when there is no room left. */
@@ -384,18 +404,20 @@ html.resting #wall .layer{-webkit-animation-play-state:paused;animation-play-sta
    from the card icon folder, or its own icon centred where it has none. The
    ring and the lift are on the card; the name shows under the one in focus. */
 .cards .app{width:300px;padding:12px 12px 10px}
-.cards .tile.app,.cards .tile.app.focus{background:none;outline-color:transparent}
+.cards .row .tile.app,.cards .row .tile.app.focus{background:none;outline-color:transparent}
 .cards .app .card{position:relative;width:276px;height:155px;margin:0 auto;border-radius:18px;background:#000;
   display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
   -webkit-transition:-webkit-transform .15s;transition:transform .15s}
 /* The ring is a rounded border on a layer just outside the card, not an
    outline: an outline's offset corner is tighter than the card's and drew
    rough on a G3 (webOS 10.3). 24px is the card's 18px plus the 6px gap. */
-.cards .app .card:after{content:'';position:absolute;top:-6px;left:-6px;right:-6px;bottom:-6px;border:3px solid transparent;
+.cards .app .card:after{content:'';position:absolute;top:-6px;left:-6px;right:-6px;bottom:-6px;border:4px solid transparent;
   border-radius:24px;pointer-events:none;-webkit-transition:border-color .12s;transition:border-color .12s}
 .cards .app .card img.logo{width:100%;height:100%;margin:0;border-radius:18px;object-fit:contain}
-.cards .app .card img,.cards .app .card .mono{width:92px;height:92px;line-height:92px;font-size:38px}
-.cards .app.focus .card{-webkit-transform:scale(1.06);transform:scale(1.06)}
+/* Wide artwork can be transparent and is composed for a black card. */
+.cards .app .card.fallback{background:linear-gradient(145deg,#303c49,#101822);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.cards .app .card>img:not(.logo),.cards .app .card>.mono{width:104px;height:104px;border-radius:22px;line-height:104px;font-size:42px}
+.cards .app.focus .card{-webkit-transform:scale(1.04);transform:scale(1.04)}
 .cards .app.focus .card:after{border-color:#ece7df}
 /* Room for the focus glow above and below the cards: the row's box hides what
    is outside it, which cut the glow off square. The negative margin keeps the
@@ -411,7 +433,7 @@ html.resting #wall .layer{-webkit-animation-play-state:paused;animation-play-sta
 .cards .row[data-key="app"] .wrap .edge.r{background:radial-gradient(ellipse 50% 40% at 50% 50%,rgba(0,0,0,.6),rgba(0,0,0,.3) 50%,rgba(0,0,0,.08) 80%,rgba(0,0,0,0))}
 .cards .row[data-key="app"] .wrap .edge.l:after{left:76px}
 .cards .row[data-key="app"] .wrap .edge.r:after{right:76px}
-.cards .app .nm{font-size:24px;margin-top:14px;opacity:0;-webkit-transition:opacity .12s;transition:opacity .12s}
+.cards .app .nm{font-size:22px;margin-top:17px;opacity:0;-webkit-transition:opacity .12s;transition:opacity .12s}
 .cards .app.focus .nm,.arranging.cards .app .nm{opacity:1}
 .no-app-labels.cards .app{width:300px}
 .alternative.cards .app{width:268px}
@@ -995,6 +1017,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
    * to 5 s after the screen saver ended (a C4, webOS 10.3).
    */
   var SAVER_BEAT_MS = 1000;
+  var RETURN_BEAT_MS = 250;
   var beatTimer = null;
   var CLOSE_BEHIND_MS = 120000;
   var coveredSince = 0;
@@ -1451,7 +1474,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
     var p = el.parentNode;
     if (!p) return false;
     var c = p.className || '';
-    if (/(^| )app( |$)|(^| )chip( |$)/.test(c)) return true;
+    if (/(^| )(app|chip|fallback)( |$)/.test(c)) return true;
     return !!(p.parentNode && /(^| )fold( |$)/.test(p.parentNode.className || ''));
   }
   document.addEventListener('load', function (e) {
@@ -1475,7 +1498,8 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
   // As a card, its logo from the card icon folder, or its own icon on the card.
   function appArt(a) {
     if (!cardsOn()) return appIcon(a);
-    return '<div class="card">' + (a.card ? '<img class="logo" src="' + esc(a.card) + '" alt="">' : appIcon(a)) + '</div>';
+    if (a.card) return '<div class="card"><img class="logo" src="' + esc(a.card) + '" alt=""></div>';
+    return '<div class="card fallback">' + appIcon(a) + '</div>';
   }
   // The first four of the folder's icons, as the tile that opens it.
   function folderIcon(inside) {
@@ -1510,7 +1534,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
     app: function (a, i) {
       if (a.folder) {
         var fold = folderIcon(a.folder);
-        return '<div class="tile app" data-c="' + i + '">' + (cardsOn() ? '<div class="card">' + fold + '</div>' : fold) +
+        return '<div class="tile app" data-c="' + i + '">' + (cardsOn() ? '<div class="card fallback">' + fold + '</div>' : fold) +
           '<div class="nm">' + esc(a.title) + '</div></div>';
       }
       var cls = 'tile app' + (hidden('app', a.id) ? ' hidden' : inFolder('app', a.id) ? ' folded' : '');
@@ -2268,6 +2292,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
     // A Medium or Large preview names what it shows under itself (#1210).
     $('pvNameTitle').textContent = pv ? title : '';
     $('pvNameVia').textContent = pv ? via : '';
+    $('srcKind').className = pv && tilePreview.playing && !tilePreview.blank ? 'live' : '';
     $('srcKind').textContent = kind || ' ';
     $('srcTitle').textContent = title || ' ';
     $('srcVia').textContent = via || ' ';
@@ -3064,7 +3089,9 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
   // Medium or Large beside the clock; in the tile, the tile sets its size.
   function previewSizeClass() {
     if (!layout || layout.livePreview !== true || layout.previewInTile === true) return '';
-    return layout.previewSize === 'medium' ? ' pv-medium' : layout.previewSize === 'large' ? ' pv-large' : '';
+    if (layout.previewSize === 'medium') return ' pv-medium';
+    if (layout.previewSize === 'large') return ' pv-large';
+    return layout.clockPosition === 'center' || guide.open || player.open ? '' : ' pv-small';
   }
 
   function clockPositionClass() {
@@ -3413,6 +3440,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
       if (gen !== tilePreview.gen) return;
       if (st === 'playing' || st === 'format') {
         tilePreview.playing = true;
+        if (!tilePreview.inTile) $('srcKind').className = 'live';
         renderTvPreviewInfo();
       } else if (st === 'nopicture' || st === 'failed' || st === 'stopped') blankPreview();
     };
@@ -3471,6 +3499,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
       v.onplaying = function () {
         if (!current() || tilePreview.playing) return;
         tilePreview.playing = true;
+        if (!tilePreview.inTile) $('srcKind').className = 'live';
         if (target.port) checkSignal(target.port, gen, PREVIEW_SIGNAL_TRIES);
         // The decoder reports the channel's format a moment after it plays.
         else setTimeout(function () { if (current()) loadPreviewInfo(target, gen); }, PREVIEW_CHANNEL_INFO_MS);
@@ -7443,7 +7472,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
     beatTimer = setTimeout(beat, ms);
   }
 
-  function beat() {
+  function beat(onReturn) {
     scheduleBeat(BEAT_MS);
     // With no usable catalogue, let the server's ten-second watchdog recover Home.
     if (!data || !layout) return;
@@ -7467,6 +7496,9 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
         rest(!!r.covered);
         saverUp = !!(r.covered && r.saver);
         if (r.saver) scheduleBeat(SAVER_BEAT_MS);
+        // On a CX the first beat back can still name the app just left.
+        // Recheck once so the wallpaper need not rest for the full five seconds.
+        else if (onReturn && r.covered && !r.screenOff && !document.hidden) scheduleBeat(RETURN_BEAT_MS);
         renderWeather(r.weather || null);
         renderInfo(r.info || null);
         renderBoard(r.board || null);
@@ -7579,7 +7611,7 @@ html[lang="vi"] #srcTitle,html[lang="vi"] #plMode,html[lang="vi"] #pvMode,html[l
       tracks[key].v = 0;
     }
     if (state.arranging) setArranging(false);
-    beat();
+    beat(true);
     if (!dark) return load(null, false, null, sentBefore);
     // In once both the rows and what was last on have come back, or before long.
     var waiting = 2, shown = false;

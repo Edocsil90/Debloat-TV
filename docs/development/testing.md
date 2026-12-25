@@ -7,6 +7,11 @@ something is wrong, and Home Assistant and the TV's own browser fail quietly.
 
 ## On every pull request
 
+`test-process-owners.js` checks WebAppMgr renderer IDs, shared processes,
+reused PIDs and missing running-app data. The dashboard check
+`visitProcessOwners` checks app labels in both Performance lists and
+a redacted diagnostics download when the memory sample fails.
+
 `test-soundbar.js` uses a simulated LG speaker to check fragmented replies, pairing by model name and device identifier, a bar that rejects some views, Connect reading through the selected bar's open connection, stream cleanup after a dashboard disconnect, supported controls, level offsets, delayed write confirmations, live volume changes with and without a notification, and that a viewer joining is not sent the same state twice. `test-soundbar-ui.js` checks that volume and mute stay tied to the bar and a differing ARC volume from the TV appears separately.
 
 `test-apphosts.js` checks old jail copies, launch resets, new jails and
@@ -113,12 +118,16 @@ against its markup on Node 16 and later, checking that the card is hidden when
 no reading is available, shows the percentage and last-read time when present,
 and renders 0% and standby/connected states.
 
+`test-audio-output-preference.js` advances a fake clock to check that a brief output change is ignored and that a stable mismatch restores the preference after two seconds. Unknown output and standby are ignored. The suite checks default Bluetooth behaviour, wired and mixed routes, a route change just before the write, restoring after a pause, manual switching and backup of the opt-in setting. The restore event carries the previous output and fires only when the audio service confirms the preferred route.
+
 `test-audio.js` exercises the public audio endpoint with captured G3/Marantz
 declarations: receiver formats remain separate from TV capabilities, an eARC
 EDID flag does not promote ARC, stale driver values do not become live audio,
 and corrupt or missing evidence remains unknown. LG capability aliases and
 DTS:X Profile 1 declarations are checked in advanced and basic receiver lists,
 SAD strings and full EDIDs, including DTS-HD without the DTS:X bit.
+Decoder tests distinguish the source count from Dolby processing and DTS
+transport widths while retaining sample rate and estimated bitrate.
 Live channel counts carry no HDMI port name and no downmix flag; speakers come
 only from an InfoFrame allocation that agrees with the live count; the TV audio
 delay is read from the `Delay` line under the B8's `Speaker` or `Headphone`
@@ -185,8 +194,8 @@ shows the Picture tab.
 | [`Modules parse`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L30-L31) | A syntax error in `tvweb.js` or a server module. |
 | [`check-ui-ids.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L33-L34) | An element the dashboard's script reaches for that the page no longer has. |
 | [`check-module-calls.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L38-L39) | A call to something a server module no longer exports, such as a caller left behind by a rename. TypeScript reads it as `any` in JavaScript, so only this finds it. |
-| [`check-strings.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L41-L42) | Dashboard text without a translation key, English joined from pieces with `+`, and translations made from English that has since changed. [Translating the dashboards](../STRINGS.md) has the rules. |
-| [`check-screensavers.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L44-L45) | Screen saver QML that the TV's QtQuick version cannot load, `entityList` manifest bounds, and placeholders (`level`, `stats`, `choice`, `ha`, `ha-list`, `color`) a folder's `uses` does not name. |
+| [`check-strings.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L41-L42) | Rejects blank translations, dashboard text without a key and English joined from pieces with `+`. Lists outdated translations and counts blank ones as missing. [Translating the dashboards](../STRINGS.md) has the rules. |
+| [`check-screensavers.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L44-L45) | Blank translations in screen saver names, descriptions or choices, QML that the TV's QtQuick version cannot load, `entityList` manifest bounds, and placeholders (`level`, `stats`, `choice`, `ha`, `ha-list`, `color`) a folder's `uses` does not name. |
 | [`check-drift.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L47-L48) | The [entity reference](../HOME-ASSISTANT-ENTITIES.md) out of step with the entities the server publishes, a dashboard file missing from `deploy.sh`'s list, which would never be installed, and [the remotes page](remotes.md) that is not what the remote catalogue makes. [The remote keys page](remote-keys.md) is checked by `test/test-remote-keys-doc.js` instead, with each key's LG button name against a TV's key table. |
 | [`check-entity-stability.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L51-L52) | A Home Assistant entity from the last release that has gone, been renamed or changed domain, which leaves it unavailable and stops every automation that used it. A deliberate removal is listed in [`scripts/retired-entities.txt`](https://github.com/Edocsil90/Debloat-TV/blob/main/scripts/retired-entities.txt) with the reason. |
 | [`shellcheck`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L55-L56) | Mistakes in `deploy.sh`, `tvwebctl`, the boot script, `check-all.sh`, `tv.sh` and `upstream-watch.sh`. |
@@ -194,7 +203,7 @@ shows the Picture tab.
 | [`check-entities.py`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L61-L62) | A Home Assistant entity reading a field the TV's telemetry does not have, checked against a B8's real telemetry. A field read with a fallback (`else`, or `or` another field) may be absent. |
 | [`check-upgrade.js`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L65-L66) | A release the updater already installed on a TV would refuse. The updaters of the latest release and the oldest still in use install the change in place, from a local copy, as a TV does when it updates; 0.82.0 and 0.82.1 could not be installed that way (#586). |
 | [`Package build`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L69-L81) | The Homebrew Channel `.ipk` still builds, and passes the Homebrew Channel's own compatibility check for webOS 2.2 and later, the oldest confirmed (a 49LF632V). |
-| [`Unit tests`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L85-L150) | Each part of the server, and one suite that starts the whole server against a fake TV and MQTT broker, with a TV that answers, one that answers late, wrongly or not at all, MQTT disabled, and a Debloat-TV Home file missing, and checking the dashboard keeps answering and telemetry keeps flowing. Another starts it with no token, one that cannot be saved, one written as a number and a `config.json` that cannot be read, and asks from the computer's own network address, as only requests from the TV itself need no token. |
+| [`Unit tests`](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L85-L136) | Each part of the server, and one suite that starts the whole server against a fake TV and MQTT broker, with a TV that answers, one that answers late, wrongly or not at all, MQTT disabled, and a Debloat-TV Home file missing, and checking the dashboard keeps answering and telemetry keeps flowing. Another starts it with no token, one that cannot be saved, one written as a number and a `config.json` that cannot be read, and asks from the computer's own network address, as only requests from the TV itself need no token. |
 
 No unit test runs a TV's own commands on the computer it runs on. A module
 that restarts LG's services, such as `apps.js` and `samrescan.js`, takes the
@@ -205,10 +214,10 @@ Linux computer for a password and could end a Mac's own processes (#918).
 ## On each supported TV's node
 
 The unit tests run on node 0.10 (webOS 2, a 49LF632V), 0.12 (webOS 4, the B8), 8.12 (webOS 6), 16
-(webOS 9, the C2), 20 and 24, each in parallel in the [`tv-node` job](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L85-L150). A computer's node
+(webOS 9, the C2), 20 and 24, each in parallel in the [`tv-node` job](https://github.com/Edocsil90/Debloat-TV/blob/main/.github/workflows/checks.yml#L85-L136). A computer's node
 accepts calls an older one lacks.
 
-Now and then a unit-test job's runner stops answering: the job is cancelled at 10 minutes and GitHub keeps no log of it. So while the tests run, `scripts/ci-heartbeat.sh` copies run-all's status line, which run-all writes to `RUN_ALL_STATUS` at each suite's start and finish, into a check run of its own on the commit, "Test heartbeat (Node …)", at most every 10 s, which keeps it to about 35 API calls a run. It is created finished, as neutral, so it never shows as pending, and its title is the last status posted, with the machine's process count, load and free memory, and the time and a link to the run in its summary. For a job that froze, that names the suites running when it did. A pull request from a fork has no token to post it with, and runs without. The heartbeats of the runners that froze last showed `tvwebctl` running, beside `server-boot` or on its own. That suite drives the real watchdog, which finds what to stop by pid file and by pattern across every process it can see, so CI leaves it out of run-all (`TEST_SKIP=tvwebctl`) and runs it in a step of its own, in a process namespace (`unshare --pid --mount-proc`) where it sees and can stop only its own processes. Its release of LG's Home is a stub there (`TVWEB_RELEASE`), so the runner never runs the TV's. The step runs as root, which the runner cannot stop at the job's time limit, so `timeout` ends the suite after 150 s and lists the processes left with what each waits on, and each `tvwebctl` command it runs fails it after 30 s.
+Now and then a unit-test job's runner used to stop answering: the job was cancelled at 10 minutes and GitHub kept no log of it. The last of those runners showed `tvwebctl` running, beside `server-boot` or on its own. That suite drives the real watchdog, which finds what to stop by pid file and by pattern across every process it can see, so CI leaves it out of run-all (`TEST_SKIP=tvwebctl`) and runs it in a step of its own, in a process namespace (`unshare --pid --mount-proc`) where it sees and can stop only its own processes. Its release of LG's Home is a stub there (`TVWEB_RELEASE`), so the runner never runs the TV's. The step runs as root, which the runner cannot stop at the job's time limit, so `timeout` ends the suite after 150 s and lists the processes left with what each waits on, and each `tvwebctl` command it runs fails it after 30 s.
 
 So the tests run on node 0.10 as well, and use none of what it lacks: no
 `execSync`, `spawnSync`, `fs.mkdtempSync`, zlib's sync calls or `Buffer#equals`
@@ -218,6 +227,11 @@ gzips without `zlib.gzipSync`. The suites that run the repository's own scripts
 through `execSync`, `test-module-calls.js`, `test-tvwebctl.js` and
 `test-remote-worker.js`, skip on node 0.10.
 
+For temporary debug logging, `test-logs.js` checks expiry, early stop and
+the service log rate limit. `test-routes.js` checks write permissions and
+durations. `test-luna-debug.js` checks that only persistent debug logging
+flushes each service line to disk.
+
 Some of what node 0.10 lacks only fails when the call is made, on a TV. It
 takes `'inherit'` only as a child's whole `stdio`, not in the list, which kept
 the remote's buttons from reaching Home Assistant on webOS 2;
@@ -225,6 +239,9 @@ the remote's buttons from reaching Home Assistant on webOS 2;
 
 `test-installer.js` checks that Debloat-TV's own package install holds the
 restart and install guards, then releases both before reporting success or failure.
+`test-hbc-install.js` runs the Homebrew Channel installer in temporary folders.
+It checks concurrent installs, stale locks, incomplete copies and that a leftover
+`config.json` in the package cannot replace saved settings or skip first-time setup.
 
 `test-remote-worker.js` runs the remote-button worker's Python tests
 (`test/test_remote_buttons.py`) under Python 3: a disconnected device and one at
@@ -249,7 +266,7 @@ before its first read.
 
 `test-remote-buttons.js` checks the codes of the buttons reported to Home Assistant, that the Python worker that reads the devices has the same codes as `remotebuttons.js`, and that the Remote Button entity declares every reported button as an event type. `test-remotekeys.js` also checks that Power off requests standby once on release, works with the panel blank, and does not switch off after a press that wakes the TV; `test-remotekeys-webos11.js` checks that native filters neither offer nor accept it. `test-inputbanner.js` checks **Hide the input launch banner** (patching `InputBanner.qml` only where `onVisibleChanged: {` appears once, leaving Live TV and manual OK banners intact, bind-mounting, gracefully closing stale background HDMI inputs via `closeByAppId` while deferring the foreground HDMI input until switched away and never closing shared-PID processes, skipping `Back` while hidden, and unmounting cleanly) and **Close the input banner at once**: Back is sent once, a moment after an HDMI input with a player on SIMPLINK comes to the front, and not for an input with nothing on SIMPLINK or only a sound bar, another app, an input left before it was due, the state at start, or with the switch off.
 
-`test-remotekeys.js` checks that the Home Assistant choice is offered only with MQTT on and for those buttons, and that the filter keeps a key set to it from the TV. `test-remotekeys-webos11.js` also checks active regional streaming buttons (Ivi, Okko, Kinopoisk and LG Shop), app assignment, disabling and restoring each original entry without changing other buttons.
+`test-remotekeys.js` checks that the Home Assistant choice is offered only with MQTT on and for those buttons, and that the filter keeps a key set to it from the TV. It also checks that the signal info choice is offered, and that its key launches LG's `com.webos.app.tvhotkey` with `freesync-info` once, on the press and not on the release or auto-repeat. `test-remotekeys-webos11.js` also checks active regional streaming buttons (Ivi, Okko, Kinopoisk and LG Shop), app assignment, disabling and restoring each original entry without changing other buttons.
 
 `test-screensaver-dropped.js` covers a refused request's fallback, remote dismissal and restart recovery, failed closes, delayed replies, and playback or source changes that must prevent a launch, that a video screen saver the TV ends within 6 s of starting it, with no key since, is launched again directly where LG's screen saver is Flutter, and not after a key, after longer, for one without video or on the QML runner, and that the pointer moving or clicking ends a Debloat-TV screen saver the TV started, once for a stream of movement, while LG's own is left to end itself. `test-remote-buttons.js` checks that Home, coloured buttons and ordinary keys reach the dismissal handler through both parsed events and the worker stream, including split lines, and that pointer reports reach their handler.
 
@@ -320,7 +337,7 @@ broadcast's HDR context being ignored. `test-home.js` checks that Live preview
 defaults to off and saves its choice. The browser check changes Picture details
 during HDMI and channel previews, without restarting playback, rejects a late
 reply after the details are disabled, and checks that switching Live preview
-off releases its media source. Desktop media methods are stubbed; webOS
+off releases its media source. Both Home layouts are checked for the source and details beside a small preview and below medium and large previews. Desktop media methods are stubbed; webOS
 decoding, sound and CEC still need a real TV.
 Delayed guide and catalogue replies cannot reopen a preview after **OK**;
 a refused launch or returning to Home allows it again.
@@ -512,12 +529,22 @@ npm install --no-save playwright && npx playwright install chromium
 node scripts/check-dashboards.js
 ```
 
+
+The App Cards checks cover dark transparent icons, custom artwork on black, hidden labels and visible focus inside More apps.
+
+The Home return check simulates the previous app still covering Home on the first heartbeat. The page must leave its resting state promptly whether webOS shows the page or sends the relaunch first.
 Run `node test/test-local-connectivity.js` on Node 16.20 or newer to test the
 ConnMan responder with simulated DNS, HTTPS and firewall operations.
 On Node 0.10, 0.12 and 8 the test checks that the module loads and stays
 inactive without calling Luna or modifying firewall rules. On the TV, support
 depends on the DNS resolver, the ConnMan probe URL, the relay port range and
-the installed system tools. Checking a custom site also requires URL parsing
+the installed system tools. The test covers both the `/usr/bin/pidof` and
+`/bin/pidof` layouts, including process lookup and missing executables.
+It also checks the system bus socket layout, including ConnMan queries when
+the socket is only present under `/var/run/dbus`.
+The status checks cover firmware that lacks the HTTP-specific connectivity
+field, and require a local probe response even if webOS already reports online.
+Checking a custom site also requires URL parsing
 and request cancellation. Verify the actual network response on hardware.
 `CHECK_JOB=connectivity node scripts/check-dashboards.js` exercises both
 privacy panels in all dashboard languages. The regular tabs job runs the
@@ -632,7 +659,9 @@ console on the same port select their own device IDs, a direct source selects
 its ID, and missing or unusable IDs and non-CEC inputs open the port alone.
 Last watched on that port names the device the TV last selected there, read
 fresh past the cached device list, and every device on the port when the TV
-has not recorded one.
+has not recorded one. The C1's STR-AN1000 appears once with either CEC role
+selected, keeps its custom name and opens through the audio system ID.
+Players with matching names and different or missing addresses stay separate.
 
 `test-home-wallpaper-upload.js` exercises the real HTTP boundary: rejected and interrupted uploads preserve the previous image, concurrent uploads are refused, the lock is released after an abort, an uploaded JPEG survives reinitialisation and is served with its image type, and one time of day's picture is removed alone, an unknown one refused. With the download stubbed, a chosen set is fetched from its tag and not again once on the TV, the owner's own pictures are kept while it shows, a picture that fails its checksum or download is not kept and leaves the choice as it was, and an older install's four example pictures become the landscape set while other uploads become the owner's own. The dashboard check chooses **Your own**, then Morning and uploads to it, preparing a PNG as JPEG, shows the pending upload in a second tab and the picture once done, drops an image on Evening, removes Morning alone and then all of them. The same test adds pictures to the shuffled collection, which the first chooses, each under a name made on the TV and served by it, an id that is a path refused; it fills the collection to its limit, has the next upload refused, and removes one picture and then all of them; `test-home.js` checks the interval's default and that only the offered ones are kept. A second dashboard check, `visitHomeShuffle`, chooses **Your own, shuffled**, uploads three images chosen at once one after another, saves an interval, removes one picture and then the rest, and on the view, with its clock moved on a minute at a time, sees each of four pictures once in four minutes.
 

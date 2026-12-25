@@ -5,6 +5,10 @@ report about audio formats, and, on the few TVs it is offered on, the
 experimental DTS forwarding switch. The TV app has the same tab, with the
 same rows in the same order.
 
+**Preferred sound output** can restore an output such as HDMI ARC. It is off by default. If the TV switches output, Debloat-TV waits two seconds and checks again before restoring the preference. Select **Off** when you want to switch freely between outputs.
+
+**Pause while using headphones** is off by default. Choose a preferred output to enable the switch. While sound goes to wired headphones or Bluetooth audio, including speakers and combined TV outputs, Debloat-TV leaves the route alone. Pairing a device has no effect. When that route ends, Debloat-TV waits two seconds before restoring the preferred output if needed. Home Assistant can trigger on **Preferred Sound Output Restored** after Debloat-TV confirms the output has changed. The event includes the previous and restored output.
+
 ## Sound
 
 ![Audio tab on a G3: sound output, digital format, balance, automatic volume and eARC](../screenshots/audio-g3-sound.png)
@@ -66,6 +70,10 @@ Some older TVs, such as a C9, cannot say which return channel they use. When
 one soundbar or receiver is connected over HDMI, the tab then shows **HDMI
 audio device detected**, with its name and HDMI port. That says it is plugged
 in, not that ARC or eARC is working or which formats it takes.
+
+For Dolby and DTS playback, **Incoming audio** can show the format without
+a channel count. Some TVs report only how many channels they use internally
+or for the connection to the receiver.
 
 **No audio** means nothing is playing that the TV can see. **Playing (format
 not reported)** means an audio pipeline is active but the TV did not report a

@@ -1474,12 +1474,11 @@ async function visitHomePreviewSize(browser, base, problems) {
   }
 }
 
-// A Medium or Large preview has what it shows named under it on the left, in
-// place of Last watched, and the picture details on the right, rather than
-// beside it, where the strip had no room for them all.
+// Small stacks the source and details beside the picture. Larger previews
+// put them underneath because the strip has no room left beside them.
 async function visitHomePreviewSizeDetails(browser, base, problems) {
   for (const view of ['standard', 'alternative']) {
-    for (const size of ['medium', 'large']) {
+    for (const size of ['small', 'medium', 'large']) {
       const name = 'Home preview details, ' + view + ' ' + size + ': ';
       const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
       page.on('pageerror', e => problems.push(name + e.message));
@@ -1515,12 +1514,19 @@ async function visitHomePreviewSizeDetails(browser, base, problems) {
         const box = await page.evaluate(() => {
           const r = id => document.getElementById(id).getBoundingClientRect();
           const pv = document.getElementById('preview');
-          return { cls: pv.className, pv: r('preview'), info: r('pvInfo'), name: r('pvName'), rows: r('rows').top,
+          return { source: r('source'), via: r('srcVia'), live: document.getElementById('srcKind').classList.contains('live'),
+            cls: pv.className, pv: r('preview'), info: r('pvInfo'), name: r('pvName'), rows: r('rows').top,
             title: document.getElementById('pvNameTitle').textContent,
             sourceShown: getComputedStyle(document.getElementById('source')).visibility !== 'hidden',
             infoShown: getComputedStyle(document.getElementById('pvInfo')).display !== 'none' };
         });
         if (!/\binfo\b/.test(box.cls) || !box.infoShown) { problems.push(name + 'the picture details did not show (' + box.cls + ')'); continue; }
+        if (size === 'small') {
+          if (!box.sourceShown || !box.live || box.via.bottom > box.info.top || box.source.top < box.pv.top ||
+              box.info.bottom > box.pv.bottom || box.source.right !== box.info.right || box.source.right >= box.pv.left ||
+              box.pv.left - box.source.right > 32) problems.push(name + 'source and details should line up beside the picture');
+          continue;
+        }
         if (box.info.top < box.pv.bottom) problems.push(name + 'the details are not under the preview');
         if (box.info.left < box.pv.left - 1 || box.info.right > box.pv.right + 1) problems.push(name + 'the details reach past the preview');
         if (box.title !== 'A long player name for the strip') problems.push(name + 'the preview is not named under it, ' + JSON.stringify(box.title));
@@ -1883,7 +1889,7 @@ async function visitHomeVisibility(browser, base, problems) {
     if (pathname === '/api/home/catalogue') {
       const body = { ok: true, layout, layoutVersion: String(version),
         apps: [{ id: 'airplay', title: 'AirPlay', icon: '/api/home/icon?id=airplay' },
-          { id: 'opaque', title: 'Opaque', icon: '/api/home/icon?id=opaque' }],
+          { id: 'opaque', title: 'Opaque', icon: '/api/home/icon?id=opaque', card: '/api/home/icon?id=wide' }],
         devices: [{ id: 'player', name: 'Player', port: 1, address: '1.0.0.0' }], channels: [],
         sources: { channels: 0 }, order: { app: ['airplay', 'opaque', 'lg-home'], dev: ['player'], ch: [] } };
       const snapshot = JSON.parse(JSON.stringify(body));
@@ -2002,6 +2008,19 @@ async function visitHomeVisibility(browser, base, problems) {
       return { cls: stage.classList.contains('no-app-labels'), h: nm ? nm.offsetHeight : -1 };
     });
     if (!labelBox.cls || labelBox.h !== 0) problems.push('Home visibility: App labels off left app titles visible: ' + JSON.stringify(labelBox));
+    layout.appCards = true;
+    version++;
+    await page.clock.fastForward(5000);
+    await release();
+    await page.waitForSelector('.card img.dark-ico');
+    const cards = await page.evaluate(() => {
+      const icon = document.querySelector('.card img.dark-ico'), logo = document.querySelector('.card img.logo');
+      const card = getComputedStyle(logo.parentNode);
+      return icon.offsetWidth === 104 && getComputedStyle(icon.parentNode).backgroundImage.includes('gradient') &&
+        card.backgroundImage === 'none' && card.backgroundColor === 'rgb(0, 0, 0)' &&
+        logo.offsetWidth === logo.parentNode.offsetWidth && !document.querySelector('.tile.app .nm').offsetHeight;
+    });
+    if (!cards) problems.push('Home visibility: fallback icons, wide artwork or hidden labels changed in card view');
   } finally { await page.close(); }
 }
 
@@ -2235,10 +2254,12 @@ async function visitHomeReturnOnce(browser, base, problems) {
   page.on('pageerror', e => problems.push('Home return: ' + e.message));
   const layout = { rows: ['app', 'dev', 'ch'], order: { app: [], dev: [], ch: [] },
     hidden: { app: [], dev: [], ch: [] }, channels: [], hintSeen: true, searchHintSeen: true };
+  let covered = false;
   const asked = { catalogue: 0, now: 0 };
   await page.route('**/api/home/**', route => {
     const url = new URL(route.request().url());
     const reply = body => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname.endsWith('/beat')) return reply({ ok: true, covered, build: 'one' });
     if (url.pathname.endsWith('/catalogue')) {
       asked.catalogue++;
       return reply({ ok: true, rev: 'r1', layoutVersion: '1', layout, apps: [{ id: 'app0', title: 'App 0' }], devices: [], channels: [],
@@ -2261,6 +2282,8 @@ async function visitHomeReturnOnce(browser, base, problems) {
     });
     for (const order of [['shown', 'relaunch'], ['relaunch', 'shown']]) {
       await page.evaluate(() => { window.__hidden = true; document.dispatchEvent(new Event('visibilitychange')); });
+      // The CX still names the previous app when the first beat reaches the server.
+      covered = true;
       const before = Object.assign({}, asked);
       const replies = Promise.all([homeResponse('catalogue'), homeResponse('now')]);
       await page.evaluate(steps => {
@@ -2269,7 +2292,10 @@ async function visitHomeReturnOnce(browser, base, problems) {
           else { window.__hidden = false; document.dispatchEvent(new Event('visibilitychange')); }
         }
       }, order);
+      await page.waitForFunction(() => document.documentElement.classList.contains('resting'), null, { timeout: 1500 });
+      covered = false;
       await replies;
+      await page.waitForFunction(() => !document.documentElement.classList.contains('resting'), null, { timeout: 1500 });
       // Leave time for a duplicate request queued behind the first reply.
       await page.waitForTimeout(300);
       const what = order.join(' then ');
@@ -2853,6 +2879,9 @@ async function visitHomeFolderKeys(browser, base, problems) {
     await page.waitForSelector('#rows .tile.focus');
     await press('Enter');
     await page.waitForSelector('#folderGrid .tile.focus');
+    if (!await waitUntil(page, () => page.locator('#folderGrid .tile.focus').evaluate(t => getComputedStyle(t).outlineColor !== 'rgba(0, 0, 0, 0)'))) {
+      problems.push('Home More apps keys: focus disappeared inside the folder in card view');
+    }
     await press('ArrowRight');
     const above = await focused();
     await press('ArrowDown');
@@ -5469,6 +5498,15 @@ async function checkConnectionLanguage(browser, base, problems, lang) {
     await page.locator('#local-check-info').filter({ hasText: 'HTTP 200' }).waitFor();
     assert.deepStrictEqual(writes.shift(), { enabled: true });
     assert(!await page.locator('#local-check-dns-warning').isVisible());
+    Object.assign(state, { last: false, network: { state: 'online', http: null, internet: true } });
+    await page.evaluate(() => loadLocalCheck());
+    assert(!/OK/.test(await page.locator('#local-check-result').innerText()), 'online without a local response is not confirmed');
+    state.last = true;
+    await page.evaluate(() => loadLocalCheck());
+    assert(/OK/.test(await page.locator('#local-check-result').innerText()), 'general internet status can confirm a local response');
+    state.network.http = false;
+    await page.evaluate(() => loadLocalCheck());
+    assert(!/OK/.test(await page.locator('#local-check-result').innerText()), 'explicit HTTP failure takes precedence');
     Object.assign(state, { ready: false, last: false, starting: true, network: { state: 'ready', http: false } });
     await page.evaluate(() => loadLocalCheck());
     const preparing = lang === 'en' ? 'Preparing simulation'
@@ -5493,6 +5531,16 @@ async function checkConnectionLanguage(browser, base, problems, lang) {
     }
     await select('tvCheckNow');
     assert.deepStrictEqual(writes.shift(), { check: true });
+    state.network = { state: 'online', http: null, internet: true };
+    state.last = false;
+    await page.evaluate(() => refreshTvCheck());
+    assert.notStrictEqual(await page.evaluate(() => tvCheckRows()[1].cls), 'st good');
+    state.last = true;
+    await page.evaluate(() => refreshTvCheck());
+    assert.strictEqual(await page.evaluate(() => tvCheckRows()[1].cls), 'st good');
+    state.network.http = false;
+    await page.evaluate(() => refreshTvCheck());
+    assert.notStrictEqual(await page.evaluate(() => tvCheckRows()[1].cls), 'st good');
     state.writable = false;
     await page.evaluate(() => refreshTvCheck());
     assert(!await page.evaluate(() => rows.some(r => r.act === 'tvCheckMode' || r.act === 'tvCheckNow')));
@@ -5770,12 +5818,45 @@ async function visitRemoteView(browser, base, problems) {
   }
 }
 
+async function visitProcessOwners(browser, base, problems) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const top = [
+    { pid: 4346, name: 'WebAppMgr (renderer)', appName: 'A <b>TV</b> 192.168.1.20', mb: 26, pct: 12 },
+    { pid: 3623, name: 'WebAppMgr (browser)', shared: true, mb: 18, pct: 5 }
+  ];
+  try {
+    await page.route('**/api/cpu*', r => r.fulfill({ json: { ok: true, busy: 17, active: 2, top } }));
+    await page.route('**/api/processes*', r => r.fulfill({ json: { ok: true, count: 2, totalMb: 44, top } }));
+    await page.goto(base + '/?tab=metrics');
+    await page.click('#metrics-subnav [data-metrics-view="performance"]');
+    for (const list of ['#cpu-list', '#proc-list']) {
+      await page.waitForSelector(list + ' .p-name strong');
+      const names = await page.locator(list + ' .p-name').allTextContents();
+      if (!names[0].includes(top[0].appName) || !names[0].includes('4346') ||
+          !names[1].includes('Shared system process') || !names[1].includes('WebAppMgr (browser)'))
+        problems.push('Process ownership: incorrect or unescaped labels in ' + list);
+    }
+    await page.route('**/api/logs?*', r => r.fulfill({ json: { ok: true, entries: [
+      { source: 'glasshouse', level: 'info', proc: 'node', msg: 'test 192.168.1.30' }
+    ] } }));
+    await page.route('**/api/processes*', r => r.fulfill({ json: { ok: false } }));
+    const download = page.waitForEvent('download');
+    await page.evaluate(() => downloadDiagnostics());
+    const text = fs.readFileSync(await (await download).path(), 'utf8');
+    if (!text.includes('test <IP>') || !text.includes('A <b>TV</b> <IP>') ||
+        !text.includes('12%') || text.includes('192.168.') || text.includes('# RAM'))
+      problems.push('Process ownership: incomplete or unredacted diagnostic download');
+  } finally {
+    await page.close();
+  }
+}
+
 function groups(web, tv) {
   if (process.env.CHECK_JOB === 'connectivity') {
     return [{ job: 'connectivity', tabs: [], visits: [visitConnectivity] }];
   }
   return [
-    { job: 'tabs', tabs: web.map(t => ({ path: '/?tab=' + t, label: 'web ' + t })), visits: [visitHomeAnimations, visitHuesyncSettings, visitInputsAndRemote, visitBrightnessKeySettings, visitRemoteFolding, visitAdblockCards, visitConnectivity, visitSaverEntitySlots, visitRemoteView, visitRemoteMotion] },
+    { job: 'tabs', tabs: web.map(t => ({ path: '/?tab=' + t, label: 'web ' + t })), visits: [visitProcessOwners, visitHomeAnimations, visitHuesyncSettings, visitInputsAndRemote, visitBrightnessKeySettings, visitRemoteFolding, visitAdblockCards, visitConnectivity, visitSaverEntitySlots, visitRemoteView, visitRemoteMotion] },
     { job: 'tabs', tabs: tv.map(t => ({ path: '/assets/dashboard.html?tab=' + t, label: 'TV ' + t })),
       visits: [visitTvDashboard, visitTvPairing, visitTvAudio, visitTvPictureWrites, visitPictureUnavailable, visitTvNonOled, visitTvHuesync] },
     { job: 'home', tabs: [], visits: [visitHomePicture, visitHomePreview, visitHomePreviewOptions, visitHomePreviewWebos4, visitHomePreviewSize, visitHomePreviewSizeDetails, visitInputBarBehindHome, visitInputBarSwitchOnOk, visitHomeBarPrewarm, visitHomeBarIconsReady, visitHomeBarTiles, visitHomeBarHaTile, visitHomeBarBesideHome, visitHomeBarScroll, visitHaBar, visitHomeHaRow, visitHomeUpDown, visitHomeFolderKeys, visitHomePointerOff, visitHomeOrder, visitHomeAvailability, visitHomeSearch, visitHomeWeather, visitHomeTopOrder, visitHomeTopOrderSetting, visitHomeWeatherSetting, visitHomeRemoteBattery, visitHomeRemoteBatterySetting] },

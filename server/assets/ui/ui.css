@@ -534,6 +534,11 @@ html.nav-hidden body.nav-open{overflow:hidden}
 /* ---- controls ---- */
 .set{margin-top:22px}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:11px}
+/* A row whose labels are single long words (Screensaver, and longer in some
+   languages): each button as wide as its label, wrapping to a new line rather
+   than letting a word run past its edges. */
+.btns.btns-fit{display:flex;flex-wrap:wrap}
+.btns.btns-fit button{flex:1 1 auto}
 .vol-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px;align-items:stretch}
 .vol-wrap{
   grid-column:span 2;position:relative;display:flex;align-items:center;
@@ -1415,13 +1420,14 @@ button.pill.flash.idle[disabled]:hover{color:var(--w60);border-color:var(--edge)
 .mqtt-net.error .mqtt-net-metric{color:var(--red)}
 .proc{display:grid;grid-template-columns:1fr auto;gap:14px;padding:9px 0;
   border-bottom:1px solid var(--w06);font-size:14px}
-.proc .p-name{color:var(--w80);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proc .p-name{color:var(--w80);min-width:0;overflow-wrap:anywhere}
+.proc .p-name strong{display:block;color:var(--w100);font-weight:600}
 .proc .p-mb{color:var(--w100);font-variant-numeric:tabular-nums}
 .proc .p-mb.good,.proc .p-pct.good{color:var(--green)}
 .proc .p-mb.warn,.proc .p-pct.warn{color:var(--cand)}
 .proc .p-mb.bad,.proc .p-pct.bad{color:var(--red)}
 .proc .p-pct{margin-left:8px;font-weight:500}
-.proc .p-pid{color:var(--w50);margin-left:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.proc .p-pid{margin-inline-start:6px;font-variant-numeric:tabular-nums}
 /* ---- Watch time ----
    Distinct palette for the five most watched over 30 days, plus muted Other.
    Each day's bar stacks them from the bottom. */
@@ -1614,7 +1620,7 @@ button.pill.flash.idle[disabled]:hover{color:var(--w60);border-color:var(--edge)
 .metrics-adv-cols{display:grid;grid-template-columns:1fr;gap:32px clamp(30px,4vw,52px);align-items:start}
 @media (min-width:860px){.metrics-adv-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .metrics-adv-sec .grp{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.metrics-adv-sec .grp .cur{font-size:13px;font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--w60)}
+.metrics-adv-sec .grp .cur{font-size:14px;font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--w80)}
 /* System info: values as plain text, which a long address or MAC needs;
    pills only for the settings that are on or off. */
 .si-cols .grp{margin-top:0}
@@ -1852,6 +1858,14 @@ footer{margin-top:38px;font-size:13px;letter-spacing:.08em;text-transform:upperc
 /* ---------------------------------------------------------------
    Tools tab: System logs and diagnostic terminal.
    --------------------------------------------------------------- */
+#tools-debug{flex-wrap:wrap}
+#tools-debug .prot-main{flex:1 1 300px}
+#tools-debug .prot-desc,#tools-debug-left,#tools-debug select{color:var(--w90);font-size:14px}
+#tools-debug select{width:auto}
+#tools-debug-switch{color:var(--w90)}
+#tools-debug-switch.good::before{background:var(--green)}
+#tools-debug-download{white-space:normal;height:auto;min-height:32px;padding-block:6px;max-width:100%}
+#tools-debug-left{font-variant-numeric:tabular-nums}
 .tools-toolbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:20px 0 14px}
 .tools-toolbar-grp{display:flex;align-items:center;gap:10px;min-width:0}
 .tools-toolbar-lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--w60);font-weight:500}
@@ -2038,7 +2052,8 @@ button.tools-jump:active{background:var(--w80)}
 .home-card-btn:hover,.home-card-btn:focus-visible{border-color:var(--w80)}
 .home-card-btn:disabled{cursor:default}
 .home-card-btn img{width:100%;height:100%;object-fit:contain}
-.home-card-btn img.home-card-own,.home-card-modal-preview img.home-card-own{width:44%;height:auto;max-height:70%}
+.home-card-btn:has(.home-card-own),.home-card-modal-preview:has(.home-card-own){background:linear-gradient(145deg,#303c49,#101822)}
+.home-card-btn img.home-card-own,.home-card-modal-preview img.home-card-own{height:67%;width:auto;max-width:100%;border-radius:21%}
 .home-card-modal{max-width:520px;border-color:var(--w25)}
 .home-card-modal-title{font-size:20px;font-weight:500;color:var(--w100)}
 .home-card-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
