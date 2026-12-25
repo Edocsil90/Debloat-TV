@@ -38,6 +38,13 @@ var onRemoved = function () {};
 
 function random(bytes) { return crypto.randomBytes(bytes).toString('hex'); }
 
+// 1000 to 9999, each as likely: 14 random bits, drawn again where they are past the range.
+function fourDigits() {
+  var n;
+  do { n = crypto.randomBytes(2).readUInt16BE(0) & 16383; } while (n >= 9000);
+  return String(1000 + n);
+}
+
 function hashOf(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
 
 function valid(d) {
@@ -190,7 +197,7 @@ function claim(code, agent, replaces) {
   p.state = 'claimed';
   p.claim = random(16);
   p.name = nameFor(agent);
-  p.number = String(1000 + crypto.randomBytes(4).readUInt32BE(0) % 9000);
+  p.number = fourDigits();
   p.replaces = replaces ? replaces.id : '';
   p.until = tick() + CODE_MS;
   return { ok: true, claim: p.claim, number: p.number };
