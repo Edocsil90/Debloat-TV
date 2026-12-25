@@ -65,6 +65,7 @@ var onHomeKeyFn = null;
 var onAnyKeyFn = null;
 // The Magic Remote's pointer moving, at most once a second (the Python worker only).
 var onPointerFn = null;
+var onWheelFn = null;
 // Who wants the worker running: MQTT for the coloured buttons, Debloat-TV Home
 // for the Home button, the screen saver while one it launched shows. It runs
 // while any do.
@@ -107,6 +108,14 @@ function findRcuDevices() {
 }
 
 function handleParsedEvent(type, code, val) {
+  // Linux REL_WHEEL is positive upwards, opposite to the browser's deltaY.
+  if (type === 2 && code === 8 && val) {
+    var step = val > 0 ? -1 : 1;
+    if (process.argv.indexOf('--worker') !== -1) {
+      try { process.stdout.write('wheel ' + step + '\n'); } catch (e) {}
+    } else if (onWheelFn) onWheelFn(step);
+    return;
+  }
   if (type === EV_KEY && val === KEY_PRESS && process.argv.indexOf('--worker') === -1 && onAnyKeyFn) {
     onAnyKeyFn(code);
   }
@@ -292,6 +301,10 @@ function start() {
           if (onAnyKeyFn) onAnyKeyFn(parseInt(parts[1], 10));
           continue;
         }
+        if (parts[0] === 'wheel') {
+          if (onWheelFn) onWheelFn(Number(parts[1]));
+          continue;
+        }
         if (parts[0] === 'pointer') {
           if (onPointerFn) onPointerFn();
           continue;
@@ -333,6 +346,7 @@ function init(opts) {
   onButtonFn = opts.onButton;
   onHomeKeyFn = opts.onHomeKey || null;
   onAnyKeyFn = opts.onAnyKey || null;
+  onWheelFn = opts.onWheel || null;
   onPointerFn = opts.onPointer || null;
 }
 

@@ -1004,9 +1004,8 @@ remotebuttons.init({
     require('./lib/art').keyPressed(code);
     idlePowerOff.keyPressed(code);
   },
-  onWheel: function (step) {
+  onWheel: function () {
     idlePowerOff.used();
-    routes.homeWheel(step);
   },
   onPointer: function () {
     screensavers.pointerUsed();
