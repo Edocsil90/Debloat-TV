@@ -4,8 +4,8 @@
  * Hardening (fork): with no token, anyone on the network could uninstall apps,
  * switch LG's services off, upload a launcher that runs as the Home app, or
  * point an app's DNS elsewhere. So on start, a server with no token makes one
- * and writes it into config.json. The TV app's QR code carries it, and
- * deploy.sh prints the link with it. "allowNoToken": true in config.json
+ * and writes it into config.json. deploy.sh prints the link with it, and
+ * phones paired from the TV app get tokens of their own (lib/devices.js). "allowNoToken": true in config.json
  * (file-only) keeps the old open dashboard.
  *
  * Strict ES5 for node 0.12 on webOS 4.

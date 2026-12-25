@@ -152,6 +152,7 @@ var storageScan = require('./lib/storagescan');
 var sysinfo = require('./lib/sysinfo');
 var screenColour = require('./lib/screencolour');
 var sshKeys = require('./lib/sshkeys');
+var devices = require('./lib/devices');
 var screentime = require('./lib/screentime');
 var saverPowerOff = require('./lib/saverpoweroff');
 var remoteBattery = require('./lib/remotebattery');
@@ -545,11 +546,14 @@ if (!CONFIG_UNREADABLE) lastPort.save(CONFIG_FILE, CONFIG.port);
   } catch (e) {}
 })();
 
+// Phones and computers paired from the TV's screen, each with a token of its own.
+devices.init({ dir: path.dirname(CONFIG_FILE), onRemoved: function () { pointer.dropClients(); } });
+
 // Hardening (fork): a server with no token makes one (lib/tokengen.js).
 (function ensureDashboardToken() {
   var made = require('./lib/tokengen').ensureToken(CONFIG, CONFIG_FILE, readJson, writeJsonAtomic, CONFIG_UNREADABLE);
-  if (made === 'made') console.log('config: made an access token for the dashboard; it is in ' + CONFIG_FILE + ' and in the TV app\'s QR code');
-  else if (made === 'temporary') console.warn('config: made an access token that lasts until the next restart, as none could be saved to ' + CONFIG_FILE + '; it is in the TV app\'s QR code');
+  if (made === 'made') console.log('config: made an access token for the dashboard; it is in ' + CONFIG_FILE);
+  else if (made === 'temporary') console.warn('config: made an access token that lasts until the next restart, as none could be saved to ' + CONFIG_FILE + '; phones can be paired from the TV app');
   else if (made === 'optedOut') console.warn('config: allowNoToken is set, so anyone on the network can use the dashboard');
 })();
 
@@ -1383,6 +1387,7 @@ routes.init({
   screenColour: screenColour,
   power: power,
   sshKeys: sshKeys,
+  devices: devices,
   screentime: screentime,
   backup: backup,
   configFile: CONFIG_FILE,

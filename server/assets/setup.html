@@ -146,7 +146,7 @@ html[lang="vi"] .title,html[lang="vi"] .row .val,html[lang="vi"] #hint .ht{font-
       rows = [
         { id: 'open', label: t('setup.net.open', 'Yes, on phones and computers at home'),
           hint: t('setup.net.open.hint', 'A fuller version of this dashboard, with more controls, that opens in a browser on any phone or computer on your home network.') + ' ' +
-            (state.token ? t('setup.net.token', 'Using it needs the dashboard’s access token.') : t('setup.net.noPassword', 'There is no password, so anyone on that network can use it.')) },
+            (state.token ? t('setup.net.pair', 'Each phone or computer is paired once, from this app’s Settings.') : t('setup.net.noPassword', 'There is no password, so anyone on that network can use it.')) },
         { id: 'closed', label: t('setup.net.closed', 'No, only on this TV'),
           hint: t('setup.net.closed.hint', 'Nothing else on your network can reach the dashboard. The safest choice, and it can be switched on later in Settings.') }
       ];

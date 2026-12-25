@@ -72,11 +72,19 @@ All choices made during setup can be changed at any time from the TV app's **Set
 
 Its **Settings** tab gives the web dashboard's address, with a QR code to scan on a phone: the TV's DNS name where the home network's DNS has one, with its IPv4 and IPv6 local addresses under it.
 
-Scanning the code automatically pairs the phone with the TV, passing the access token if one is configured, allowing the dashboard to be opened without typing an IP address with the remote.
+A phone or computer is paired once before it can use the dashboard. Choose **Pair a phone**, scan the code with the phone's camera, check that the TV and the phone show the same number, and press **OK**. The code works once and lasts two minutes. From then on the phone opens the dashboard by itself, and it can be removed again under [Paired devices](../dashboard/server.md#advanced) on the web dashboard. [Paired devices](../SECURITY.md#paired-devices) in Security says how it works.
 
-![Settings tab on the TV app, showing web dashboard address and pairing QR code](../screenshots/tv-app-settings.png)
+![Allowing a phone on the TV's Settings tab, with the number both show](../screenshots/tv-app-pair.png)
 
-*The Settings view, presenting the web dashboard's LAN address and phone pairing QR code.*
+*Allowing a phone once both show the same number.*
+
+![The number on the phone while the TV waits for OK](../screenshots/pair-phone.png)
+
+*The same number on the phone.*
+
+![Settings tab on the TV app, showing web dashboard address and its QR code](../screenshots/tv-app-settings.png)
+
+*The Settings view, presenting the web dashboard's LAN address and its QR code.*
 
 ### Installing apps
 

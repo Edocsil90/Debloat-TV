@@ -62,6 +62,17 @@ function ask(host, port, query, cb) {
   req.on('error', function () { finish(0); });
 }
 
+// From the TV itself, as its app asks. cb(answer).
+function post(port, url, body, cb) {
+  var req = http.request({ host: '127.0.0.1', port: port, path: url, method: 'POST', agent: false,
+                           headers: { 'Content-Type': 'application/json' } }, function (res) {
+    var text = '';
+    res.on('data', function (d) { text += d; });
+    res.on('end', function () { cb(JSON.parse(text)); });
+  });
+  req.end(JSON.stringify(body));
+}
+
 function askAll(host, port, queries, cb) {
   var codes = [];
   (function next() {
@@ -141,15 +152,17 @@ start('unwritable', null, function (s, done) {
   askAll(LAN, s.port, ['', '?k=', '?k=undefined'], function (codes) {
     assert.deepEqual(codes, [401, 401, 401]);
     assert.ok(/lasts until the next restart/.test(s.log), s.log);
-    // The TV's own app is given it, for the QR code.
-    http.get({ host: '127.0.0.1', port: s.port, path: '/api/caps', agent: false }, function (res) {
-      var body = '';
-      res.on('data', function (d) { body += d; });
-      res.on('end', function () {
-        ask(LAN, s.port, '?k=' + JSON.parse(body).key, function (code) {
-          assert.strictEqual(code, 200, 'the token in the TV app\'s QR code works');
-          console.log('  ✓ where no token can be saved, one is kept in memory rather than leaving the dashboard open');
-          done();
+    // Nothing can be saved, and a phone can still be paired from the TV.
+    post(s.port, '/api/pair', { action: 'start' }, function (shown) {
+      post(s.port, '/api/pair/claim', { code: shown.code }, function (got) {
+        post(s.port, '/api/pair', { action: 'allow', number: got.number }, function () {
+          post(s.port, '/api/pair/collect', { claim: got.claim }, function (paired) {
+            ask(LAN, s.port, '?k=' + paired.token, function (code) {
+              assert.strictEqual(code, 200, 'a phone paired on the TV is let in');
+              console.log('  ✓ where no token can be saved, one is kept in memory rather than leaving the dashboard open');
+              done();
+            });
+          });
         });
       });
     });

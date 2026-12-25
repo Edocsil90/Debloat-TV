@@ -46,6 +46,8 @@ use modern JavaScript.
   subscriptions), `children` (the turn every child process start waits
   for), `notifications`, `privacy` (consent, ad blocking),
   `devtools` (closing the web app debugger to the network),
+  `tokengen` (the token made at first start), `devices` (pairing phones from
+  the TV's screen, each with its own token),
   `oled` (panel care, service menu), `homescreen` and `homescreen-webos9`
   (LG's Home screen layout and input tiles, one module per home app), `home`
   (Debloat-TV Home, a home screen in place of LG's), `home-launcher` (a launcher of
