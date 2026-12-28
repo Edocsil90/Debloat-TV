@@ -9,7 +9,7 @@ People write screen savers, home screens and No Signal screens and share them th
 > "community": { "catalogs": ["https://rorygallagher2024.github.io/glasshouse-catalog/catalog.json"] }
 > ```
 >
-> Installing or removing an add-on from the network needs the dashboard token on the request; the TV's own screen can without it.
+> Installing or removing an add-on needs a phone or computer that has the dashboard token; it is refused on the TV itself.
 
 The Glasshouse catalog listed, when this page was written:
 
@@ -34,7 +34,7 @@ Add-ons are written and maintained by their authors, not by Debloat-TV, so the c
 
 ## Trying one that is not listed
 
-An add-on can also be installed from an `https://` GitHub repository or a `.zip` link, to try one before it is in the catalog. This is offered only where installing from a link is allowed: with **Install app from a URL or file** on the [Apps](apps.md#install-app-from-a-url-or-file) tab, a dashboard token, or from the TV itself.
+An add-on can also be installed from an `https://` GitHub repository or a `.zip` link, to try one before it is in the catalog. This is offered only where installing from a link is allowed: with **Install app from a URL or file** on the [Apps](apps.md#install-app-from-a-url-or-file) tab, or on a phone or computer that has the dashboard token.
 
 ## Making your own
 

@@ -184,7 +184,7 @@ function call(o) {
   assert.strictEqual(call({ url: '/api/caps', from: TV, host: '127.0.0.1:8080' }).text.indexOf(MAIN), -1, 'the TV app no longer needs the main token');
   var next = call({ url: '/api/art/next?k=' + token });
   assert.ok(next.text.indexOf(MAIN) === -1 && next.text.indexOf(token) !== -1, 'a picture\'s address carries the asker\'s own token');
-  assert.ok(call({ url: '/api/art/next', from: TV, host: '127.0.0.1:8080' }).text.indexOf(MAIN) !== -1, 'the TV\'s screen saver keeps the main one');
+  assert.ok(call({ url: '/api/art/next', from: TV, host: '127.0.0.1:8080' }).text.indexOf(MAIN) === -1, 'the TV is not told the main one, as any app there can ask');
 
   assert.strictEqual(call({ url: '/api/devices' }).code, 401);
   var list = call({ url: '/api/devices?k=' + token }).json.devices;

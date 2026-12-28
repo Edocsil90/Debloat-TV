@@ -27,11 +27,12 @@ it before exposing it more widely.
 > - **Installs need the token from the network.** Every install action (catalog
 >   ones included, since they can be given root), the sideload switch, adding a
 >   catalog and restoring a backup are refused from the network unless the
->   request carries the token. The TV's own screen still can. `"apps":
->   {"sideload": true}` written into `config.json` by hand is the one way to let
->   anyone on the network install; the network can no longer switch it on.
+>   request carries the token. `"apps": {"sideload": true}` is the one way to let
+>   anyone on the network install, and switching it on needs the token too.
 >   Community add-ons count as installs, and no community catalog is read
 >   until one is listed in `config.json` (`community.catalogs`, file-only).
+> - **Apps on the TV cannot give themselves root.** See
+>   [Apps on the TV](#apps-on-the-tv).
 > - **Sensitive controls need the token from the network:** the web app
 >   debugger switch, updates and rollback, the dashboard port, blocking LG's TV
 >   updates, the NTP server, and the service menu.
@@ -115,10 +116,9 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
   `token` or `"allowControl": false` closes it.
 - **Installing from a URL or an uploaded file is opt-in.** Such a package has
   no catalog behind it, so the routes refuse unless `"apps": {"sideload": true}`
-  is set (by the switch on the Apps tab, after a warning, or in `config.json`),
-  a `token` is set, or the request comes from the TV itself. The switch answers
-  to any client that can reach the port, so on a default install it is a
-  speed bump, not a lock; a `token` is what keeps others from turning it on. The package is held
+  is set (by the switch on the Apps tab, after a warning, or in `config.json`)
+  or the request brings the token from another device. The switch itself needs
+  that token. The package is held
   to the same id rules as a catalog one, and an optional sha256 is checked when
   given, but nothing vouches for what it does. An upload must be sent as
   `application/octet-stream` with a `Content-Length`, because a form post is a
@@ -147,7 +147,7 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
 - **A custom launcher runs as the TV's Home app.** An uploaded launcher's page
   runs in the app that holds LG's Home's place, which can call the TV's own
   services, so uploading one is held to the rule for installing a package from
-  a file (`apps.sideload`, a token, or the TV itself) and to the Host check
+  a file (`apps.sideload`, or the token from another device) and to the Host check
   above. A launcher given as a web address is shown in a frame of Debloat-TV's
   page and runs as its own site, without that access. Where a token is set,
   the launcher's files are served only to the TV itself or with the token.
@@ -156,21 +156,40 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
   as vetted: root for them is confirmed service by service, as for a URL, and
   is never given back on an update. Every entry must be served over https.
   The Apps tab can add and remove catalogs only where an install from a URL
-  is allowed (`apps.sideload`, a token, or the TV itself), since a catalog
+  is allowed (`apps.sideload`, or the token from another device), since a catalog
   added there is trusted as a URL install is, and the server logs each one
   added.
 - **Community catalog add-ons follow the same rules as sideloads and launchers.**
   Catalog packages are downloaded over HTTPS and verified against the SHA-256
   checksum in `glasshouse-catalog` (refusing any item listed in `revoked` and
   surfacing a removal warning if already installed). Installing an unlisted
-  add-on from a GitHub or archive URL requires `apps.sideload`, a token, or the
-  TV itself, and passes the same `Host` header check. Community screen savers
+  add-on from a GitHub or archive URL requires `apps.sideload`, or the token
+  from another device, and passes the same `Host` header check. Community screen savers
   cannot declare `stats`, `art`, or `news` in `uses` (since those expose
   dashboard tokens), community No Signal screens run inside
   `com.webos.app.inputcommon` with files served from `/nosignal/<id>/` over
   authenticated routes, and community launchers run inside the Home app with
   the same access as an uploaded custom launcher.
 - **An upload disconnected while space is being reserved is cancelled before its staging file opens.** Its reservation is released, as for a connection dropped during streaming.
+
+## Apps on the TV
+
+An app on the TV connects from the TV itself, so it needs no token, and can read
+and control what the TV app can. What would give it root, or run code from
+anywhere, is refused to every request made on the TV, with a token or without:
+
+- changing SSH keys
+- installing a package from a URL or a file, and approving one
+- switching `apps.sideload` on, and adding or removing a catalog
+- installing or removing a community add-on, and uploading a launcher
+
+These need the token brought by another device, a paired one included. A token is
+not enough from the TV, since an app there can pair itself. The dashboard opened
+in the TV's own browser, or through an SSH tunnel to the TV, counts as the TV.
+
+Installing from the Homebrew Channel's catalog, or one added to it, is still open
+to the TV app, and so to any app there. With `apps.sideload` on, so is
+everything in the list but SSH keys.
 
 ## What leaves the TV
 
@@ -316,9 +335,8 @@ telnet.
 no root access, and recovery means re-rooting the TV.
 
 A key is a way in that outlasts the dashboard, so the Server tab changes keys
-only with a `token` set, even from the TV itself: a page in the TV's browser
-reached through a rebinding name, or any app on the TV, also connects from the
-TV. Without a token it only lists them, by fingerprint. Its **Delete the key file** puts the `alpine` password back from
+only on a phone or computer that has the token, never on the TV itself, where any
+[app](#apps-on-the-tv) could add one. Elsewhere it only lists them, by fingerprint. Its **Delete the key file** puts the `alpine` password back from
 the next reboot, for a TV whose keys are lost; add a key again straight after.
 
 `deploy.sh` uses SSH and stops, saying why, when it can't log in. It never

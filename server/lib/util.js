@@ -267,6 +267,7 @@ module.exports = {
   toInt: toInt,
   mkdirp: mkdirp,
   readTrimmed: readTrimmed,
+  interfaces: interfaces,
   localAddress4: localAddress4,
   localAddress6: localAddress6,
   monotonicMs: monotonicMs,

@@ -19,7 +19,7 @@ function createMockReq(opts) {
   req.headers = opts.headers || {};
   // Every HTTP/1.1 client sends Host; the server now checks it on every API route.
   if (!('host' in req.headers)) req.headers.host = '127.0.0.1:8080';
-  req.connection = { remoteAddress: opts.remoteAddress !== undefined ? opts.remoteAddress : '127.0.0.1' };
+  req.connection = { remoteAddress: opts.remoteAddress !== undefined ? opts.remoteAddress : '127.0.0.1', localAddress: opts.localAddress };
   req.destroy = function () { req.destroyed = true; };
   // As http's: Buffers emitted as data are decoded across chunk boundaries once an encoding is set.
   req.setEncoding = function (enc) {
@@ -1135,17 +1135,17 @@ function createMockRes(cb) {
     assert.ok(/sideload/.test(b.error) && /token/.test(b.error), 'the refusal says how to turn it on');
   });
   assert.strictEqual(started.length, 0);
-  postJson('/api/apps/install/url', ok, '127.0.0.1', function (r) { assert.strictEqual(r.statusCode, 200, 'the TV itself is allowed'); }, '127.0.0.1:8080');
-  postJson('/api/apps/install/url', ok, '::ffff:127.0.0.1', function (r) { assert.strictEqual(r.statusCode, 200); });
-  postJson('/api/apps/install/url', ok, '::1', function (r) { assert.strictEqual(r.statusCode, 200); }, '[::1]:8080');
-  assert.deepEqual(started.map(function (s) { return s.req.source; }), ['url', 'url', 'url']);
+  postJson('/api/apps/install/url', ok, '127.0.0.1', function (r) { assert.strictEqual(r.statusCode, 403, 'nor from the TV, where any app can ask'); }, '127.0.0.1:8080');
+  postJson('/api/apps/install/url', ok, '::ffff:127.0.0.1', function (r) { assert.strictEqual(r.statusCode, 403); });
+  postJson('/api/apps/install/url', ok, '::1', function (r) { assert.strictEqual(r.statusCode, 403); }, '[::1]:8080');
+  assert.strictEqual(started.length, 0);
   getJson('/api/apps/install/status', REMOTE, function (r, b) {
     assert.strictEqual(b.sideload, false);
     assert.strictEqual(b.sideloadVia, null);
   });
   getJson('/api/apps/install/status', '127.0.0.1', function (r, b) {
-    assert.strictEqual(b.sideload, true);
-    assert.strictEqual(b.sideloadVia, 'tv');
+    assert.strictEqual(b.sideload, false);
+    assert.strictEqual(b.sideloadVia, null);
   });
 
   init(open);
@@ -1180,11 +1180,17 @@ function createMockRes(cb) {
     assert.ok(/token/.test(b.error));
   });
   assert.ok(!fs.existsSync(cfgFile), 'a refused switch writes nothing');
-  postJson('/api/apps/install/sideload', { enabled: true }, '127.0.0.1', function (r, b) {
+  postJson('/api/apps/install/sideload', { enabled: true }, '127.0.0.1', function (r) {
+    assert.strictEqual(r.statusCode, 403, 'nor can an app on the TV');
+  }, '127.0.0.1:8080');
+  assert.ok(!fs.existsSync(cfgFile));
+  init({ allowControl: true, token: 'tok', web: { enabled: false } });
+  postJson('/api/apps/install/sideload?k=tok', { enabled: true }, REMOTE, function (r, b) {
     assert.strictEqual(r.statusCode, 200);
     assert.strictEqual(b.sideloadVia, 'config');
-  }, '127.0.0.1:8080');
+  });
   assert.strictEqual(JSON.parse(fs.readFileSync(cfgFile, 'utf8')).apps.sideload, true);
+  init({ allowControl: true, token: '', web: { enabled: false }, apps: { sideload: true } });
   postJson('/api/apps/install/url', ok, REMOTE, function (r) { assert.strictEqual(r.statusCode, 200, 'the switch opens it'); });
   postJson('/api/apps/install/sideload', { enabled: 'yes' }, REMOTE, function (r, b) { assert.strictEqual(b.sideload, false, 'only boolean true turns it on'); });
   postJson('/api/apps/install/url', ok, REMOTE, function (r) { assert.strictEqual(r.statusCode, 403, 'and switching off closes it'); });
@@ -1508,9 +1514,11 @@ function createMockRes(cb) {
   assert.strictEqual(r.body.keys[0].comment, undefined, 'no comment without a token');
   assert.strictEqual(r.body.keys[0].fingerprint, 'SHA256:x');
 
-  // A rebinding page in the TV's browser, or an app on the TV, comes from 127.0.0.1 too.
-  r = call('', 'POST', '/api/ssh', '127.0.0.1', add);
-  assert.strictEqual(r.code, 403, 'not from the TV itself either');
+  // An app on the TV comes from 127.0.0.1, whether or not there is a token.
+  ['', 'secret'].forEach(function (token) {
+    r = call(token, 'POST', '/api/ssh', '127.0.0.1', add);
+    assert.strictEqual(r.code, 403, 'not from the TV itself either');
+  });
   assert.deepEqual(added, []);
 
   r = call('secret', 'POST', '/api/ssh', '192.168.8.10', add);

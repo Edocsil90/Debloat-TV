@@ -2,6 +2,7 @@
  * test/test-hardening.js - the fork's security hardening:
  *   - the Host check on every API route (DNS rebinding)
  *   - sensitive controls, installs and backup restores need the token from the network
+ *   - an app on the TV changes no SSH key and installs nothing from outside the catalogs
  *   - a saved secret is not sent to a new address unless given again
  *   - MQTT commands are held to an allowlist
  *   - updates come only from the configured fork, signed with its key
@@ -29,7 +30,7 @@ function req(o) {
   r.method = o.method || 'GET';
   r.headers = o.headers || {};
   if (!('host' in r.headers)) r.headers.host = LAN_HOST;
-  r.connection = { remoteAddress: o.remote || REMOTE };
+  r.connection = { remoteAddress: o.remote || REMOTE, localAddress: o.local || '192.168.1.131' };
   r.destroy = function () { r.destroyed = true; };
   r.setEncoding = function () {};
   return r;
@@ -144,15 +145,92 @@ function expect(code, msgText) {
   call({ url: '/api/community/install', method: 'POST', headers: json(), body: { kind: 'launcher', id: 'neon' } }, expect(403, 'a community launcher from the network without the token'));
   call({ url: '/api/community/remove', method: 'POST', headers: json(), body: { kind: 'launcher', id: 'neon' } }, expect(403, 'removing one too'));
   assert.deepEqual(installs, []);
-  call({ url: '/api/community/install', method: 'POST', remote: '127.0.0.1', headers: json({ host: '127.0.0.1:8080' }), body: { kind: 'launcher', id: 'neon' } }, expect(200, 'the TV itself'));
+  call({ url: '/api/community/install', method: 'POST', remote: '127.0.0.1', headers: json({ host: '127.0.0.1:8080' }), body: { kind: 'launcher', id: 'neon' } }, expect(403, 'nor from the TV, where any app can ask'));
   setup({ allowControl: true, token: 'tok' });
   routes.init({ catalog: catalogStub });
   call({ url: '/api/community/install?k=tok', method: 'POST', headers: json(), body: { kind: 'screensaver', id: 'pigs' } }, expect(200, 'with the token'));
-  assert.deepEqual(installs, ['launcher:neon', 'screensaver:pigs']);
+  assert.deepEqual(installs, ['screensaver:pigs']);
   console.log('  \u2713 community add-ons need the token from the network, as other installs do');
 })();
 
-// 3c. Code scanning findings: text from the network or from files
+/*
+ * 3c. Any app on the TV connects from it, with no token or one it paired for
+ * itself. What gives root or runs code from anywhere needs the token brought
+ * by another device; the rest of the dashboard stays open to the TV app.
+ */
+(function testAppsOnTheTv() {
+  var done = [], source = 'url';
+  var stubs = {
+    sshKeys: {
+      status: function (cb) { cb({ ok: true, keys: [{ type: 'ssh-ed25519', comment: 'me@example.com', fingerprint: 'SHA256:x' }] }); },
+      add: function (key, cb) { done.push('ssh'); cb({ ok: true, keys: [] }); }
+    },
+    installer: {
+      status: function () { return { state: 'idle', source: source }; },
+      start: function (r, cb) { done.push('install ' + r.source); cb(null, {}); },
+      confirm: function (o, cb) { done.push('confirm ' + source); cb(null, {}); }
+    },
+    repo: { findPackage: function (id, from, cb) { cb(null, { id: id }); } },
+    devices: { find: function (k) { return k === 'paired' ? { id: 'd', name: 'Phone' } : null; } }
+  };
+  setup({ allowControl: true, token: 'tok' });
+  routes.init(stubs);
+  var held = [
+    ['/api/ssh', { action: 'add', key: 'ssh-ed25519 AAAA' }],
+    ['/api/apps/install/url', { url: 'https://example.org/app.ipk' }],
+    ['/api/apps/install/confirm', { jobId: 'j', elevate: true }],
+    ['/api/apps/install/repos', { action: 'add', url: 'https://example.org/repo.json' }],
+    ['/api/apps/install/sideload', { enabled: true }]
+  ];
+  var tv = [
+    { remote: '127.0.0.1', local: '127.0.0.1' }, { remote: '::1', local: '::1' },
+    // The TV's own network address, then an app that chose where it asks from:
+    // another loopback address, and another of the TV's own.
+    { remote: '::ffff:192.168.1.131', local: '::ffff:192.168.1.131' },
+    { remote: '127.0.0.2', local: '127.0.0.1' }, { remote: '::ffff:192.168.1.140', local: '::ffff:192.168.1.131' }
+  ];
+  var realInterfaces = os.networkInterfaces;
+  os.networkInterfaces = function () { return { eth0: [{ address: '192.168.1.131' }], wlan0: [{ address: '192.168.1.140' }] }; };
+  function ask(entry, from, k, cb) {
+    call({ url: entry[0] + (k ? '?k=' + k : ''), method: 'POST', headers: json(), body: entry[1], remote: from.remote, local: from.local }, cb);
+  }
+  held.forEach(function (entry) {
+    tv.forEach(function (from) {
+      ['', 'tok', 'paired'].forEach(function (k) {
+        // Without a token, all but plain loopback are refused as any device is.
+        var code = !k && tv.indexOf(from) > 1 ? 401 : 403;
+        ask(entry, from, k, expect(code, entry[0] + ' from ' + from.remote + ' with "' + k + '"'));
+      });
+    });
+  });
+  assert.deepEqual(done, [], 'none of it was carried out');
+  assert.ok(!fs.existsSync(cfgFile), 'nor saved');
+
+  call({ url: '/api/ssh', remote: '127.0.0.1', local: '127.0.0.1' }, function (s, b) {
+    answered++;
+    assert.strictEqual(b.writable, false);
+    assert.strictEqual(b.needsToken, true);
+    assert.strictEqual(b.keys[0].comment, undefined);
+  });
+
+  // From the listed catalogs, the TV app still installs.
+  source = 'catalog';
+  ask(['/api/apps/install/fetch', { id: 'org.example.app' }], tv[0], '', expect(200));
+  ask(held[2], tv[0], '', expect(200));
+  assert.deepEqual(done, ['install catalog', 'confirm catalog']);
+
+  // Another device, with either kind of token
+  done = [];
+  source = 'url';
+  ['tok', 'paired'].forEach(function (k) {
+    held.slice(0, 3).forEach(function (entry) { ask(entry, {}, k, expect(200, entry[0] + ' with ' + k)); });
+  });
+  assert.deepEqual(done, ['ssh', 'install url', 'confirm url', 'ssh', 'install url', 'confirm url']);
+  os.networkInterfaces = realInterfaces;
+  console.log('  \u2713 an app on the TV changes no SSH key and installs nothing from outside the catalogs');
+})();
+
+// 3d. Code scanning findings: text from the network or from files
 (function testCodeScanningFixes() {
   // A header of spaces took seconds to trim with /^\s+|\s+$/g; trim() is linear.
   var started = Date.now();
@@ -337,5 +415,5 @@ function expect(code, msgText) {
 })();
 
 try { fs.unlinkSync(cfgFile); } catch (e) {}
-assert.strictEqual(answered, 36, 'every request was answered');
+assert.strictEqual(answered, 120, 'every request was answered');
 console.log('ALL test-hardening.js assertions passed!');
