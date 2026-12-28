@@ -42,7 +42,7 @@ Adding or removing a catalog needs **Install app from a URL or file** turned on,
 
 Installs an `.ipk` package from outside the catalog. **From URL...** downloads one from an http or https address, with an optional sha256 to check it against, and **Upload .ipk** sends one from the browser. Both show the same preview as a catalog install.
 
-A package from outside the catalog can run anything on the TV, so this works on a phone or computer that has the token, and not in the TV's own browser, where any [app on the TV](../SECURITY.md#apps-on-the-tv) could ask for it. Switching it on in this section (after a warning) allows it to everyone who can reach the dashboard, the TV included.
+A package from outside the catalog can run anything on the TV, so this works on a phone or computer that has the token, and not in the TV's own browser, where any [app on the TV](../SECURITY.md#apps-on-the-tv) could ask for it. Switching it on in this section (after a warning) allows it on the TV as well.
 
 ### Saved web pages
 
