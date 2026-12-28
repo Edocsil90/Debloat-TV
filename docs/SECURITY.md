@@ -9,7 +9,8 @@ network unencrypted: use it only on a network you trust.
 > **Hardening in this fork.** What Debloat-TV adds to Glasshouse:
 >
 > - **There is always a token.** A server with none makes one on first start
->   and writes it into `config.json`; `deploy.sh` prints the link with it.
+>   and writes it into `config.json`; `deploy.sh` prints the link with it only
+>   when given `--show-token`.
 >   Where it cannot be saved, the token lasts until the next restart rather
 >   than the dashboard being left open.
 >   `"allowNoToken": true` keeps the old open dashboard.

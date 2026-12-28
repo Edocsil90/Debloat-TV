@@ -5,7 +5,7 @@
 1. On a rooted TV, install [Debloat-TV Channel](https://github.com/Edocsil90/Debloat-TV-Channel) (or the upstream [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)), with SSH on and your computer's key on the TV.
 2. Clone this repository on a computer that can reach the TV.
 3. Run `./deploy.sh <tv-ip>` from the `server/` directory.
-4. Open the link it prints, `http://<tv-ip>:8080/?k=<token>`, in a browser.
+4. Pair a phone from the TV app: **Settings**, then **Pair a phone**. For a computer, run `./deploy.sh <tv-ip> --show-token` and open the link it prints.
 
 That's it. The dashboard is ready to use.
 
@@ -52,9 +52,9 @@ For example:
 ./deploy.sh 192.168.1.50
 ```
 
-The script takes about ten seconds to copy the server files and verify that the service is running. A first install ends with `done - open http://<tv-ip>:8080/?k=<token>`; an update leaves the token out. Once complete:
+The script takes about ten seconds to copy the server files and verify that the service is running. It ends with the dashboard's address, without the access token. Once complete:
 
-* **In your browser:** Open that link on any phone, tablet, or computer on your home network. Type `http://` in full: the dashboard has no HTTPS. The browser keeps the token after the first visit and takes it out of the address bar, so later visits need only `http://<tv-ip>:8080/`. A browser without it, such as a private window, shows the page empty and says it is not paired. Keep the link private: anyone with it can use the dashboard.
+* **In your browser:** On a phone or tablet, scan the code under **Settings → Pair a phone** in the TV app. On a computer, run `./deploy.sh <tv-ip> --show-token` and open the link it prints, `http://<tv-ip>:8080/?k=<token>`. Type `http://` in full: the dashboard has no HTTPS. The browser keeps the token after the first visit and takes it out of the address bar, so later visits need only `http://<tv-ip>:8080/`. A browser without it, such as a private window, shows the page empty and says it is not paired. Keep the link private: anyone with it can use the dashboard.
 * **On the TV:** Open the new **Debloat-TV** tile on your TV's home screen using your remote (see [The TV app](apps/tv-app.md)).
 
 > [!TIP]
@@ -97,7 +97,7 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
     | :--- | :--- | :--- |
     | `port` | `8080` | Port for the web dashboard and REST API. Also set under Server → Advanced → Dashboard port; the port after it (`port + 1`) and the one after that (`port + 2`) serve the phone handoff and the icons. |
     | `host` | `"::"` | Bind address. `"::"` listens dual-stack (IPv4 and IPv6), `"0.0.0.0"` listens on all IPv4 interfaces, and `"127.0.0.1"` keeps the dashboard private to the TV only. |
-    | `token` | made on first start | Access token. Every web dashboard visit and API request requires `?k=<token>`. With none set, the server makes one on first start and writes it here; `deploy.sh` prints the link with it. Phones and computers paired from the TV app have [tokens of their own](SECURITY.md#paired-devices). Write it in quotes. |
+    | `token` | made on first start | Access token. Every web dashboard visit and API request requires `?k=<token>`. With none set, the server makes one on first start and writes it here; `deploy.sh --show-token` prints the link with it. Phones and computers paired from the TV app have [tokens of their own](SECURITY.md#paired-devices). Write it in quotes. |
     | `allowNoToken` | `false` | `true` keeps a dashboard with no token, open to anyone on the network. |
     | `allowControl` | `true` | When `false`, disables remote TV controls (volume, inputs, screen on/off, app launch, toast). |
     | `allowPower` | `true` | When `false`, hides and refuses power off, power on, and reboot actions. |
@@ -150,7 +150,7 @@ Debloat-TV can be configured either directly on the TV screen with the remote or
     * `--app`: Ensure the Debloat-TV app tile is installed on the TV home screen.
     * `--no-app`: Omit installing the TV app tile (runs the background server only).
     * `--telnet`: Install over telnet instead of SSH. Telnet is not encrypted, so a `config.json` on the computer is not sent and the access token is not shown.
-    * `--show-token`: Show the link with the access token on an update too. Without it, the link is shown only when the TV makes its token, on a first install.
+    * `--show-token`: Show the link with the access token. Without it, no install prints the token.
     * `--no-persist`: Run the server only until the next TV reboot (skips the boot persistence hook).
 
     **Server flags (`node tvweb.js [flags]`)**:

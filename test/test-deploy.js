@@ -1,6 +1,6 @@
 /**
  * test/test-deploy.js - deploy.sh installs over SSH, never turns to telnet by
- * itself, and shows the token only when it is new or asked for
+ * itself, and shows the token only when asked for
  *
  * Runs server/deploy.sh against stand-ins for ssh, nc and curl. The one for
  * ssh runs what the TV would run, with /var/lib/tvweb moved into a temporary
@@ -104,7 +104,8 @@ function testToken(done) {
     var token = savedConfig('tv').token;
     assert.ok(/^[0-9a-f]{48}$/.test(token));
     assert.strictEqual(savedConfig('tv').mqtt.password, SECRET, 'this computer\'s config.json is sent over SSH');
-    assert.ok(first.out.indexOf('/?k=' + token) !== -1, 'a first install shows the link with the token');
+    assert.strictEqual(first.out.indexOf(token), -1, 'a first install leaves the token out');
+    assert.ok(/--show-token/.test(first.out), 'and says how to get it');
     deploy('tv', [], '', function (update) {
       assert.strictEqual(update.code, 0, update.out);
       assert.strictEqual(update.out.indexOf(token), -1, 'an update leaves the token out');
@@ -113,7 +114,7 @@ function testToken(done) {
         assert.ok(asked.out.indexOf('/?k=' + token) !== -1, asked.out);
         assert.strictEqual(savedConfig('tv').token, token, 'the TV keeps its token');
         assert.strictEqual(asked.telnet, null, 'telnet is never tried');
-        console.log('  ✓ the token is shown on a first install and with --show-token, not on an update');
+        console.log('  ✓ the token is shown only with --show-token, not on a first install or an update');
         done();
       });
     });

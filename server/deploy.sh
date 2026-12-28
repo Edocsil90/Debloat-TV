@@ -20,8 +20,8 @@
 #                 the TV restarts
 #   --telnet      install over telnet instead of SSH; this computer's
 #                 config.json is not sent, and the token is not shown
-#   --show-token  show the link with the access token on an update too, not
-#                 only when the TV makes one
+#   --show-token  show the link with the access token; without it, no install
+#                 prints the token
 #   --app         add the dashboard app to the TV's home screen
 #   --no-app      leave the home screen alone
 # By default a first install adds the app and an update leaves the home screen
@@ -188,10 +188,8 @@ cd "\$S" || fail "the files did not arrive"
 # Before anything is unpacked, so it records whether tvweb was already here.
 FRESH=""
 [ -f "\$D/tvweb.js" ] || FRESH=1
-# The token is shown when the TV had none before this, or when asked for, and
-# never sent over telnet.
+# The token is shown only when asked for, and never sent over telnet.
 SHOW="$SHOW_TOKEN"
-grep -q '"token"[[:space:]]*:[[:space:]]*"[^"]' "\$D/config.json" 2>/dev/null || SHOW=1
 [ -n "$FORCE_TELNET" ] && SHOW=""
 if [ -n "$SUM" ] && [ "\$(md5sum < bundle.tar | cut -d' ' -f1)" != "$SUM" ]; then
   fail "the files arrived damaged"
@@ -242,8 +240,7 @@ fi
 if [ -f "\$D/config.json" ] && ! /usr/bin/node -e 'var c=JSON.parse(require("fs").readFileSync("/var/lib/tvweb/config.json","utf8"));if(!c||typeof c!=="object"||Array.isArray(c))process.exit(1)' >/dev/null 2>&1; then
   echo "TVWEB_CONFIG_BAD"
 fi
-# The dashboard's token, made on first start when none was set, so the link
-# printed at the end opens it.
+# The dashboard's token, for --show-token, so the link printed at the end opens it.
 [ -n "\$SHOW" ] && echo "TVWEB_TOKEN \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").token||"")}catch(e){console.log("")}' 2>/dev/null)"
 # The port the dashboard is on, which the Server tab can change.
 echo "TVWEB_PORT \$(/usr/bin/node -e 'try{console.log(require("/var/lib/tvweb/config.json").port||8080)}catch(e){console.log(8080)}' 2>/dev/null)"
