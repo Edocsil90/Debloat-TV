@@ -88,7 +88,9 @@ async function startServer() {
   fs.writeFileSync(path.join(root, 'var/luna/preferences/paneltype_oled'), '');
   const port = await freePort();
   const cfg = path.join(root, 'var/lib/tvweb/config.json');
-  fs.writeFileSync(cfg, JSON.stringify({ port, host: '127.0.0.1' }));
+  // The browser asks from the same machine, as an app on the TV does, which may
+  // upload a launcher only with sideloading on.
+  fs.writeFileSync(cfg, JSON.stringify({ port, host: '127.0.0.1', apps: { sideload: true } }));
   const fake = path.join(ROOT, 'test', 'mocks', 'fake-luna-send.js');
   fs.chmodSync(fake, 0o755);
   // Each app the fake TV lists gets its folder, with an appinfo.json and an
