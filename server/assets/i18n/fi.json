@@ -3267,7 +3267,7 @@
  "srv.remoteKeys.badRemotes": {"from": "Choose whether to show every button", "text": "Valitse, näytetäänkö kaikki painikkeet"},
  "srv.remoteKeys.badStep": {"from": "The step must be a whole number from 1 to {max}", "text": "Askeleen on oltava kokonaisluku väliltä 1–{max}"},
  "srv.soundKey.failed": {"text": "TV ei vaihtanut äänilähtöä.", "from": "The TV did not change the sound output."},
- "srv.soundKey.pick": {"text": "Valitse ensin vähintään kaksi äänilähtöä Glasshousen Kaukosäädin-välilehdellä.", "from": "Tick at least two sound outputs on Debloat-TV’s Remote tab first."},
+ "srv.soundKey.pick": {"text": "Valitse ensin vähintään kaksi äänilähtöä Debloat-TV:n Kaukosäädin-välilehdellä.", "from": "Tick at least two sound outputs on Debloat-TV’s Remote tab first."},
  "srv.remoteKeys.brightnessDown": {"from": "Brightness down", "text": "Kirkkaus alas"},
  "srv.remoteKeys.brightnessUp": {"from": "Brightness up", "text": "Kirkkaus ylös"},
  "srv.remoteKeys.chainFailed": {"from": "The TV did not take the change", "text": "TV ei hyväksynyt muutosta"},
