@@ -181,6 +181,8 @@ Selection and is greyed out in Game mode. Sound settings read again by name
 win over the whole category's, only keys the whole read returned are named,
 and a failed named read leaves the category's values.
 
+`test-picture-times.js` checks picture profiles used at a time of day: from one's time to the next, on each input as it comes on screen, after the TV was off, and never over a picture that is not a saved one or one chosen by hand.
+
 The TV dashboard check adjusts two picture sliders before the first write
 answers. Both changes must be sent, including when the first write is refused
 or its connection fails. With no picture settings offered, neither dashboard

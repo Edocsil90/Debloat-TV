@@ -137,6 +137,7 @@ var lunaTransport = require('./lib/luna');
 var say = require('./lib/say');
 var lgSettings = require('./lib/lgsettings');
 var savedPictures = require('./lib/saved-pictures');
+var pictureTimes = require('./lib/picture-times');
 var game = require('./lib/game');
 var piccapTransport = require('./lib/piccap');
 var audioCapabilities = require('./lib/audio');
@@ -2748,6 +2749,8 @@ if (!CLI_MODE) {
     supported: remotebuttons.isSupported,
     watchKeys: function (on) { remotebuttons.want('idlePowerOff', on); } });
   idlePowerOff.start();
+  pictureTimes.init({ luna: luna, saved: savedPictures, liveState: liveState });
+  pictureTimes.start();
 
   if (glasshouseHome && homePicture) startGlasshouseHome();
   else releaseUnloadedHome();
