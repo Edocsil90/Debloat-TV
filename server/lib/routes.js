@@ -1293,6 +1293,16 @@ function fromTV(req) {
 }
 
 /*
+ * Whether a request comes from another website's page. An app's own page on
+ * the TV is on file:// (webOS 4 sends "file://<app id>", webOS 9 no Origin).
+ */
+function foreignOrigin(req) {
+  var origin = String(req.headers.origin || '');
+  if (!origin || origin.replace(/^https?:\/\//, '') === String(req.headers.host || '')) return false;
+  return !(fromTV(req) && /^file:\/\//.test(origin));
+}
+
+/*
  * CSRF guard shared by every POST that changes something. No CORS grant is
  * sent, so another site cannot read the reply - but a POST with a "simple"
  * content type (text/plain, form-urlencoded, multipart/form-data) is still
@@ -2254,6 +2264,11 @@ function handleRequest(req, res) {
   }
 
   if (needsAllowedHost(pathname) && !hostAllowed(req)) return refuseHost(res);
+
+  // Every POST, those that read no body included: the TV's own browser needs no token.
+  if (pathname.indexOf('/api/') === 0 && req.method !== 'GET' && req.method !== 'HEAD' && foreignOrigin(req)) {
+    return send(res, 403, JSON.stringify({ ok: false, error: 'cross-origin request refused' }));
+  }
 
   if ((pathname === '/api/pair/claim' || pathname === '/api/pair/collect') && devicesModule && config.token) {
     return handlePairing(req, res, u, pathname);

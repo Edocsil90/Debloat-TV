@@ -4304,6 +4304,7 @@
  "srv.idleOff.warn": {"from": "The remote hasn’t been used for {n} minutes. The TV switches off in a minute; press any button to keep it on.", "text": "Điều khiển đã không được dùng trong {n} phút. TV sẽ tắt sau một phút; nhấn bất kỳ nút nào để giữ TV bật."},
  "ctl.signalInfo": {"from": "LG signal info", "text": "Thông tin tín hiệu LG"},
  "srv.remoteKeys.signalInfoAction": {"from": "LG signal info (VRR, HDMI)", "text": "Thông tin tín hiệu LG (VRR, HDMI)"},
+ "server.backup.logsLeft": {"from": "Log forwarding was left as it is here. It is set on the Tools tab.", "text": "Chuyển tiếp nhật ký được giữ nguyên ở đây. Có thể đặt ở thẻ Công cụ."},
  "pv.connectivity.dnsOnly": {"from": "This TV’s config lists DNS-only checks, though some firmware still sends an HTTP check. If AirPlay won’t connect, make sure your router answers DNS lookups or use Simulate internet access.", "text": "Cấu hình TV này ghi kiểm tra chỉ bằng DNS, nhưng một số phần mềm vẫn gửi kiểm tra HTTP. Nếu AirPlay không kết nối được, hãy đảm bảo bộ định tuyến trả lời DNS hoặc dùng Mô phỏng kết nối internet."},
  "common.notPaired": {"text": "Thiết bị này chưa được ghép nối với TV. Trên TV, mở ứng dụng Debloat-TV, vào Cài đặt rồi chọn Ghép nối điện thoại.", "from": "This device is not paired with the TV. On the TV, open the Debloat-TV app, then Settings, and choose Pair a phone."},
  "common.remove": {"text": "Xóa", "from": "Remove"},

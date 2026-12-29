@@ -4296,6 +4296,7 @@
  "srv.idleOff.warn": {"from": "The remote hasn’t been used for {n} minutes. The TV switches off in a minute; press any button to keep it on.", "text": "O comando não é usado há {n} minutos. A TV desliga-se dentro de um minuto; prima qualquer botão para a manter ligada."},
  "ctl.signalInfo": {"from": "LG signal info", "text": "Info do sinal da LG"},
  "srv.remoteKeys.signalInfoAction": {"from": "LG signal info (VRR, HDMI)", "text": "Info do sinal da LG (VRR, HDMI)"},
+ "server.backup.logsLeft": {"from": "Log forwarding was left as it is here. It is set on the Tools tab.", "text": "O reencaminhamento de registos ficou como estava. Configura-se no separador Ferramentas."},
  "pv.connectivity.dnsOnly": {"from": "This TV’s config lists DNS-only checks, though some firmware still sends an HTTP check. If AirPlay won’t connect, make sure your router answers DNS lookups or use Simulate internet access.", "text": "A configuração desta TV indica verificações apenas por DNS, mas algum firmware continua a enviar uma verificação HTTP. Se o AirPlay não ligar, confirme se o router responde a DNS ou use Simular acesso à internet."},
  "common.notPaired": {"text": "Este dispositivo não está emparelhado com a TV. Na TV, abra a aplicação Debloat-TV, depois Definições, e escolha Emparelhar um telemóvel.", "from": "This device is not paired with the TV. On the TV, open the Debloat-TV app, then Settings, and choose Pair a phone."},
  "common.remove": {"text": "Remover", "from": "Remove"},

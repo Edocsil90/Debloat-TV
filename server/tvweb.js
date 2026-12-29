@@ -2259,9 +2259,10 @@ function setupHomeAssistant() {
     idlePowerOff.used();
     var action = topic.substring(mqttTopics.commands.length);
     var val = payload ? payload.trim() : '';
-    // Typed text can be a password, so only its length is logged.
+    // Typed text can be a password, and a notification or question can say
+    // anything, so only their length is logged.
     console.log('mqtt: command received: ' + action + ' -> ' +
-                (action === 'keyboardText' ? (payload || '').length + ' characters' : val));
+                (/^(keyboardText|toast|ask|notify|notify\/.*)$/.test(action) ? (payload || '').length + ' characters' : val));
     if (action === 'input' && val) {
       pendingInput = { id: val, until: Date.now() + 10000 };
       /*
