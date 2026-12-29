@@ -448,6 +448,7 @@ var homeIsGlasshouseFn = function () { return false; };
 var piccapOn = function () { return false; };
 /** @type {typeof import('./soundkey') | null} */
 var soundKey = null;
+var muteDimOn = function () { return false; };
 var piccapToggleFn = null;
 // The server's port, for the filter to ask it to toggle PicCap.
 var serverPort = 8080;
@@ -516,6 +517,7 @@ function init(opts) {
   homeIsGlasshouseFn = opts.homeIsGlasshouse || function () { return false; };
   soundKey = opts.soundKey || null;
   piccapOn = typeof opts.piccap === 'function' ? opts.piccap : function () { return false; };
+  muteDimOn = typeof opts.muteDim === 'function' ? opts.muteDim : function () { return false; };
   piccapToggleFn = typeof opts.togglePiccap === 'function' ? opts.togglePiccap : null;
   serverPort = parseInt(opts.port, 10) || 8080;
   piccapToggleBusy = false;
@@ -2722,6 +2724,8 @@ function describeKeys(keys, inChain, cb, native) {
           volumeStyle: volumeStyle(),
           volumeHdrDim: readStoredVolume().hdrDim,
           volumeStyleOffered: !native && volumeStyleOffered(),
+          // Set through /api/control, and shown on the Remote tab beside the volume's look.
+          muteDim: muteDimOn(),
           choices: switchers.concat(media, guide, inputs, homeChoices(native), barChoices(native), appChoices(apps)),
           inChain: inChain,
           remotes: {

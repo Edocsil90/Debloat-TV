@@ -183,6 +183,8 @@ and a failed named read leaves the category's values.
 
 `test-picture-times.js` checks picture profiles used at a time of day: from one's time to the next, on each input as it comes on screen, after the TV was off, and never over a picture that is not a saved one or one chosen by hand.
 
+`test-mutedim.js` checks Dim the picture while muted against a TV that keeps a brightness for each input and picture mode: it is lowered on muting and put back on unmuting, for each input shown meanwhile, also where the TV only takes a write for the picture on screen; one set while dimmed is kept; and what a stopped server or a TV switched off left dimmed is put back.
+
 The TV dashboard check adjusts two picture sliders before the first write
 answers. Both changes must be sent, including when the first write is refused
 or its connection fails. With no picture settings offered, neither dashboard

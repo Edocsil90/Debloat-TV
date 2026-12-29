@@ -3173,6 +3173,7 @@ function handleRequest(req, res) {
     return lgSettingsModule.collect('picture', function (r) {
       // available false where the TV offers none: both dashboards then leave the tab out.
       var answer = { ok: true, available: r.rows.length > 0, writable: !!config.allowControl, rows: r.rows,
+        muteDim: config.muteDim === true,
         dimension: r.dimensions.picture || null, inputs: telemetryModule.inputNameMap };
       if (!answer.available || !savedPicturesModule) return send(res, 200, JSON.stringify(answer));
       savedPicturesModule.list(function (saved) {

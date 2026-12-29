@@ -160,6 +160,7 @@ var devices = require('./lib/devices');
 var screentime = require('./lib/screentime');
 var saverPowerOff = require('./lib/saverpoweroff');
 var idlePowerOff = require('./lib/idlepoweroff');
+var muteDim = require('./lib/mutedim');
 var remoteBattery = require('./lib/remotebattery');
 var backup = require('./lib/backup');
 var backupParts = require('./lib/backup-parts');
@@ -763,7 +764,7 @@ function detectRemotes(cb) {
     cb({ auto: remoteDetect.autoSelected(found, Date.now()), detected: found.remotes });
   });
 }
-remoteKeys.init({ detectRemotes: detectRemotes, luna: luna, subscription: lunaTransport.Subscription, services: servicesModule, inputNames: telemetry.inputNameMap, stateDir: __dirname,
+remoteKeys.init({ muteDim: function () { return CONFIG.muteDim === true; }, detectRemotes: detectRemotes, luna: luna, subscription: lunaTransport.Subscription, services: servicesModule, inputNames: telemetry.inputNameMap, stateDir: __dirname,
   // Whether the picture is HDR, for Debloat-TV's volume looks to be dimmed.
   readPicture: telemetry.getPictureEngineInfo,
   port: CONFIG.port,
@@ -2766,6 +2767,8 @@ if (!CLI_MODE) {
   inputType.start();
   pictureTimes.init({ luna: luna, saved: savedPictures, liveState: liveState });
   pictureTimes.start();
+  muteDim.init({ config: CONFIG, liveState: liveState, luna: luna, stateDir: __dirname });
+  muteDim.start();
 
   if (glasshouseHome && homePicture) startGlasshouseHome();
   else releaseUnloadedHome();
