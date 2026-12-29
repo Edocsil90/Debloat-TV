@@ -497,7 +497,7 @@ step('channels added just before a restart get their play links at once after it
     wait(function () { return iptv.streamUrl(xc, c.key); }, function () {
       assert.strictEqual(iptv.streamUrl(xc, c.key).account, true, 'a provider\'s login is an account');
       iptv.stop();
-      iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', relayRetryMs: [], catchupMs: 0, onChange: function () { changes++; } });
+      iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', relayRetryMs: [], catchupMs: 0, allowLoopback: true, onChange: function () { changes++; } });
       iptv.start();
       wait(idle, done);
     }, 15000);
@@ -755,7 +755,7 @@ step('a playlist with no reachable server is refused when added, before any down
 
 provider.listen(0, '127.0.0.1', function () {
   base = 'http://127.0.0.1:' + provider.address().port;
-  iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', relayRetryMs: [], catchupMs: 0,
+  iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', relayRetryMs: [], catchupMs: 0, allowLoopback: true,
     onChange: function () { changes++; } });
   iptv.start();
   run(0);

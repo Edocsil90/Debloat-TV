@@ -45,6 +45,7 @@ var https = require('https');
 var dns = require('dns');
 var net = require('net');
 var urlLib = require('url');
+var iptvParse = require('./iptv-parse');
 var toBuffer = require('./util').toBuffer;
 var spawn = require('child_process').spawn;
 var execFile = require('child_process').execFile;
@@ -105,6 +106,8 @@ var clientsFn = function () { return []; };
 var version = '';
 var nowMs = Date.now;
 var catchupMs = null;
+// For the tests, whose servers are on this machine.
+var allowLoopback = false;
 var procDir = '/proc';
 /** @type {function(): void} */
 var changedFn = function () {};
@@ -345,6 +348,7 @@ function runWorker(job, lane, cb) {
     stopMonitorIfIdle();
     cb(err, result);
   }
+  if (allowLoopback) job.allowLoopback = true;
   w.end = end;
   w.cancel = function (code) { w.cancelled = true; end({ code: code || 'cancelled' }); };
   running[lane] = w;
@@ -1660,8 +1664,7 @@ function reachableAddress(host, port, cb) {
 function forgetAddress(host, port) { delete relayAddresses[host + ':' + port]; }
 
 function isLoopbackHost(host) {
-  var h = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
-  return h === 'localhost' || h === '::1' || h === '::' || h === '0.0.0.0' || /^127\./.test(h) || /^::ffff:127\./.test(h);
+  return iptvParse.isLoopbackHost(host);
 }
 
 /*
@@ -1728,6 +1731,10 @@ function relayStream(id, key, req, res, as) {
     var port = +(u.port || (lib === https ? 443 : 80));
     reachableAddress(u.hostname, port, function (address) {
       if (closed) return;
+      if (!originLoopback && address && isLoopbackHost(address)) {
+        console.log('iptv: relay for ' + id + ' refused a host that leads to the TV itself');
+        return fail(502, 'forbidden');
+      }
       // The host's name still goes in Host and, over https, in SNI and the certificate check.
       if (address) headers.Host = u.host;
       askAt(lib, u, port, address || u.hostname, headers, link, hops);
@@ -2020,7 +2027,7 @@ function streamEvent(body) {
  * @param {{ stateDir?: string, launch?: function(function(): void): void, clients?: function(): string[],
  *   version?: string, nowMs?: function(): number, onChange?: function(): void, onFront?: function(): void, catchupMs?: number,
  *   procDir?: string, nodePath?: string, usbRoot?: string, mountsFile?: string, timeshiftChunkBytes?: number,
- *   timeshiftMaxBytes?: number, timeshiftSpareBytes?: number, timeshiftMinBytes?: number, relayRetryMs?: number[], relayStallMs?: number }} opts
+ *   timeshiftMaxBytes?: number, timeshiftSpareBytes?: number, timeshiftMinBytes?: number, relayRetryMs?: number[], relayStallMs?: number, allowLoopback?: boolean }} opts
  */
 function init(opts) {
   opts = opts || {};
@@ -2034,6 +2041,7 @@ function init(opts) {
   if (opts.onChange) changedFn = opts.onChange;
   if (opts.onFront) frontFn = opts.onFront;
   if (typeof opts.catchupMs === 'number') catchupMs = opts.catchupMs;
+  if (opts.allowLoopback !== undefined) allowLoopback = opts.allowLoopback === true;
   if (opts.procDir) procDir = opts.procDir;
   if (opts.nodePath) nodePath = opts.nodePath;
   niceBin = findNice();

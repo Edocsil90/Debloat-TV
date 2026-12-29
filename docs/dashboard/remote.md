@@ -38,6 +38,7 @@ Home, Back, volume, mute and power cannot be changed.
 | **Screen off** | Turns the picture off while the sound plays on. Any button turns it back on. |
 | **LG signal info (VRR, HDMI)** | Opens LG's hidden signal info overlay, which LG shows when Green is pressed 7 times: the HDMI signal and VRR details. Another press moves it to the next corner. It shows only while an HDMI input is in front. Offered on webOS 4 to 10, where Debloat-TV's key filter runs, and not on webOS 11. The Control tab has the same as buttons. |
 | **Brightness up** / **Brightness down** | Steps the panel brightness, and shows a level bar. See [Brightness keys](#brightness-keys). |
+| **Sound output** | Moves the sound to the next of the outputs you choose, and names it on the TV. See [Sound output key](#sound-output-key). |
 | **Power off** | Puts the TV in standby when the button is let go. On a Magic Remote's radio buttons, this turns one TV off without the infrared reaching another beside it. |
 | **Ambient light** | Turns [PicCap](../piccap.md)'s capture on or off. Offered where PicCap is installed. |
 | **Buttons** | Acts as **OK**, or sends **Play**, **Pause**, **Stop**, **Rewind**, **Fast forward**, **Volume up**, **Volume down** or **Mute**. Volume repeats while held, and works a soundbar on HDMI ARC. |
@@ -65,6 +66,12 @@ Each press shows the level in Debloat-TV's own bar. **Level bar style** chooses 
 
 On Debloat-TV Home, a channel key set to Brightness steps the [Home Assistant tile](home.md) in focus instead, where that tile can step.
 
+### Sound output key
+
+Tick the outputs to use under **Sound output key settings**, below the buttons, once a button is set to **Sound output**. Each press moves to the next one ticked, in the order shown. The TV can take a few seconds to move the sound. Press again meanwhile to go further along.
+
+With a [Preferred sound output](audio.md) set, the output you choose with the button stays until the TV changes it or is switched off.
+
 ### Sound system volume
 
 With a receiver or soundbar on HDMI ARC or eARC, the TV's own volume bar can keep showing the level the sound system first reported. **Show the sound system's volume**, at the bottom of the tab, shows its real level in the TV's volume bar instead, as it changes, whichever remote changes it. It takes effect only while the TV's sound goes out over ARC, and only where the sound system reports its volume to the TV. Between its reports, the TV's own volume buttons move the level by the sound system's step, which Debloat-TV learns, such as half a level on a Denon receiver. Not on webOS 11.
@@ -72,6 +79,10 @@ With a receiver or soundbar on HDMI ARC or eARC, the TV's own volume bar can kee
 ### Volume display
 
 **Volume display**, below the sound system setting, changes how the TV's volume looks when you turn it up or down: **LG's own** bar, a **Dial** at the right edge, or a **Slim bar** low on the screen, in the same grey as Debloat-TV's brightness bar. LG's mute icon stays as it is. With a sound system's volume shown, it uses the same look. **Dimmer in HDR** draws the dial or slim bar darker while HDR video plays, where white is much brighter; it is on unless you switch it off. Shown only on TVs where it can take the place of LG's volume bar, which the TV is checked for; not on webOS 4 or 11.
+
+### Dim the picture while muted
+
+**Dim the picture while muted**, below Volume display and off by default, darkens the screen when the sound is muted, so commercials take less attention, and brings the brightness back with the sound. It lowers the TV's own panel brightness to 1, so everything on screen dims, LG's menus included, and the dashboards and Home Assistant show the lowered value meanwhile. Set the brightness while it is dimmed and yours is kept. In the TV app it is on the Picture tab.
 
 ### Channel keys
 
@@ -99,7 +110,7 @@ Debloat-TV puts its own filter first in the TV's key handling, so a button it ha
 On webOS 11 (LG's webOS 26), LG keeps the button settings itself, and allows less:
 
 * **Can be changed:** the streaming buttons, Apps, Guide, Home Hub (MR25 remotes), AI, Alexa and **?** (press and hold separately). On some TVs also **Input**, **Channel up** and **Channel down**. Search, Info, Home and 123 cannot.
-* **Choices:** mostly opening an app or an input. **Screen off**, **Brightness** and **Ambient light** are offered on Netflix, Prime Video, Home Hub and, where they can be changed, the channel keys. **Nothing** shows LG's "This function is not supported" notice. **OK**, the media buttons, **Power off** and **Home Assistant** are not offered.
+* **Choices:** mostly opening an app or an input. **Screen off**, **Brightness**, **Sound output** and **Ambient light** are offered on Netflix, Prime Video, Home Hub and, where they can be changed, the channel keys. **Nothing** shows LG's "This function is not supported" notice. **OK**, the media buttons, **Power off** and **Home Assistant** are not offered.
 * **Color keys** can open an app, an input or the input switcher while Debloat-TV runs. The key still reaches the app on screen too, so **Nothing** is not offered.
 * **Guide**, **Input** and the **channel keys** need a small change to LG's key handling on the TVs Debloat-TV knows. Setting one restarts the TV's screen once, about 35 seconds, and again each time the TV starts.
 * **AI:** changing it turns off LG's voice assistant until it is **As LG has it** again.

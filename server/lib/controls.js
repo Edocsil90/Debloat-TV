@@ -9,6 +9,7 @@ var execFile = require('child_process').execFile;
 var msg = require('./say').msg;
 var timers = require('./timers');
 var saverPowerOff = require('./saverpoweroff');
+var muteDim = require('./mutedim');
 var nosignal = require('./nosignal');
 var clock = require('./clock');
 var names = require('./names');
@@ -108,6 +109,8 @@ var inputBar = null;
 var appsModule = null;
 /** @type {typeof import('./lgsettings')} */
 var lgSettings = null;
+/** @type {typeof import('./saved-pictures')} */
+var savedPictures = null;
 /** @type {typeof import('./updater')} */
 var updater = null;
 /** @type {typeof import('./updateask')} */
@@ -126,6 +129,8 @@ var backupModule = null;
 var resettimeModule = null;
 /** @type {typeof import('./home')} */
 var homeModule = null;
+/** @type {typeof import('./inputtype')} */
+var inputTypeModule = null;
 /** @type {typeof import('./homebar')} */
 var homeBarModule = null;
 var republishDiscoveryFn = null;
@@ -669,9 +674,15 @@ function doControl(action, value, cb, verifyRouting) {
       });
 
     case 'audioPauseHeadphones':
+    // The outputs a remote key set to Sound output goes through (lib/soundkey.js).
+    case 'soundOutputButton':
     case 'audioOutputPreference':
       if (action === 'audioPauseHeadphones') {
         if (typeof value !== 'boolean') return cb({ ok: false, error: 'expected a boolean' });
+      } else if (action === 'soundOutputButton') {
+        if (!Array.isArray(value) || value.length > 30 || value.some(function (id) { return typeof id !== 'string' || !/^[a-z0-9_]{1,80}$/.test(id); })) {
+          return cb({ ok: false, error: msg('srv.audio.outputPreferenceInvalid', 'Choose an available sound output.') });
+        }
       } else if (typeof value !== 'string' || (value && telemetry.getSoundOutputs().indexOf(value) === -1)) {
         return cb({ ok: false, error: msg('srv.audio.outputPreferenceInvalid', 'Choose an available sound output.') });
       }
@@ -917,6 +928,11 @@ function doControl(action, value, cb, verifyRouting) {
                     cb({ ok: !!(r && r.returnValue) });
                   });
 
+    // What is on an HDMI input: { port: 1 to 4, type }, 'auto' to leave it to the TV.
+    case 'inputType':
+      if (!inputTypeModule) return cb({ ok: false, error: 'not offered on this TV' });
+      return inputTypeModule.set(value, cb);
+
     case 'homeAutoLaunch':
       var halOn = (value === true || value === 'on' || value === 'ON' || value === 'true');
       if (homeModule) {
@@ -1043,6 +1059,20 @@ function doControl(action, value, cb, verifyRouting) {
     // The picture mode on screen back to LG's defaults, as LG's own Reset.
     case 'pictureReset':
       return lgSettings.resetPicture(cb);
+
+    // The picture on screen kept under a name, brought back by its id, and what that replaced put back.
+    case 'pictureSave':
+      return savedPictures.save(value, cb);
+    case 'pictureApply':
+      return savedPictures.apply(String(value), cb);
+    case 'pictureUndo':
+      return savedPictures.undo(cb);
+    case 'pictureForget':
+      return savedPictures.remove(String(value), cb);
+    // The time of day it is used at: { id, at: 'HH:MM' or '' }.
+    case 'pictureTime':
+      if (!value || typeof value.at !== 'string') return cb({ ok: false, error: 'pictureTime needs an id and a time' });
+      return savedPictures.setTime(String(value.id), value.at, cb);
 
     // The white balance of the picture on screen back to LG's, as LG's own Reset.
     case 'whiteBalanceReset':
@@ -1444,6 +1474,17 @@ function doControl(action, value, cb, verifyRouting) {
     case 'plainNoSignal':
       return nosignal.set(value, cb);
 
+    // The picture darkened while the sound is muted.
+    case 'muteDim':
+      var dimOn = value === true || value === 'on' || value === 'true';
+      if (!writeSettingsFn) return cb({ ok: false, error: 'no writeSettings handler configured' });
+      return writeSettingsFn({ muteDim: dimOn || undefined }, function (err) {
+        if (err) return cb({ ok: false, error: 'could not save setting: ' + err.message });
+        if (config) config.muteDim = dimOn;
+        muteDim.apply();
+        cb({ ok: true, on: dimOn });
+      });
+
     // Poweroff after: minutes of screen saver before standby, 0 or blank for off.
     case 'screensaverPowerOff':
       var offMin = saverPowerOff.parseMinutes(value);
@@ -1724,6 +1765,7 @@ function init(opts) {
   if (opts.inputBar) inputBar = opts.inputBar;
   if (opts.apps) appsModule = opts.apps;
   if (opts.lgSettings) lgSettings = opts.lgSettings;
+  if (opts.savedPictures) savedPictures = opts.savedPictures;
   if (opts.updater) updater = opts.updater;
   if (opts.updateAsk) updateAsk = opts.updateAsk;
   if (opts.inputBanner) inputBanner = opts.inputBanner;
@@ -1733,6 +1775,7 @@ function init(opts) {
   if (opts.backup) backupModule = opts.backup;
   if (opts.resettime) resettimeModule = opts.resettime;
   if (opts.home) homeModule = opts.home;
+  if (opts.inputType) inputTypeModule = opts.inputType;
   if (opts.homeBar) homeBarModule = opts.homeBar;
   if (opts.republishDiscovery) republishDiscoveryFn = opts.republishDiscovery;
   if (opts.deviceNameChanged) deviceNameChangedFn = opts.deviceNameChanged;

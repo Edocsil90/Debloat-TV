@@ -75,6 +75,7 @@ var controlsModule = null;
 var pointerModule = null;
 /** @type {typeof import('./telemetry')} */
 var telemetryModule = null;
+var inputTypeModule = null;
 /** @type {typeof import('./oled')} */
 var oledModule = null;
 /** @type {typeof import('./privacy')} */
@@ -83,6 +84,8 @@ var privacyModule = null;
 var localConnectivityModule = null;
 /** @type {typeof import('./lgsettings')} */
 var lgSettingsModule = null;
+/** @type {typeof import('./saved-pictures')} */
+var savedPicturesModule = null;
 /** @type {typeof import('./audio')} */
 var audioModule = null;
 /** @type {typeof import('./btaudio')} */
@@ -1293,6 +1296,16 @@ function fromTV(req) {
 }
 
 /*
+ * Whether a request comes from another website's page. An app's own page on
+ * the TV is on file:// (webOS 4 sends "file://<app id>", webOS 9 no Origin).
+ */
+function foreignOrigin(req) {
+  var origin = String(req.headers.origin || '');
+  if (!origin || origin.replace(/^https?:\/\//, '') === String(req.headers.host || '')) return false;
+  return !(fromTV(req) && /^file:\/\//.test(origin));
+}
+
+/*
  * CSRF guard shared by every POST that changes something. No CORS grant is
  * sent, so another site cannot read the reply - but a POST with a "simple"
  * content type (text/plain, form-urlencoded, multipart/form-data) is still
@@ -1927,7 +1940,10 @@ function handleHomeRoute(req, res, u, pathname) {
       if (pathname === '/api/home/open') return homeModule.open(body, reply);
       if (pathname === '/api/home/idle-saver') return homeModule.startIdleSaver(reply);
       if (pathname === '/api/home/launcher' && homeLauncherModule) {
-        if (typeof body.address === 'string') return homeLauncherModule.setAddress(body.address, reply);
+        if (typeof body.address === 'string') {
+          if (!sideloadVia(req)) return sideloadRefused(res);
+          return homeLauncherModule.setAddress(body.address, reply);
+        }
         if (typeof body.remove === 'string') return homeLauncherModule.remove(body.remove, reply);
         if (typeof body.choose === 'string' || body.choose === false) return homeLauncherModule.choose(body.choose, reply);
         return reply({ ok: false, error: 'address, remove or choose expected' });
@@ -2254,6 +2270,11 @@ function handleRequest(req, res) {
   }
 
   if (needsAllowedHost(pathname) && !hostAllowed(req)) return refuseHost(res);
+
+  // Every POST, those that read no body included: the TV's own browser needs no token.
+  if (pathname.indexOf('/api/') === 0 && req.method !== 'GET' && req.method !== 'HEAD' && foreignOrigin(req)) {
+    return send(res, 403, JSON.stringify({ ok: false, error: 'cross-origin request refused' }));
+  }
 
   if ((pathname === '/api/pair/claim' || pathname === '/api/pair/collect') && devicesModule && config.token) {
     return handlePairing(req, res, u, pathname);
@@ -2753,6 +2774,12 @@ function handleRequest(req, res) {
       });
     });
   }
+  // The key filter's Sound output key. The TV only.
+  if (pathname === '/api/remotekeys/sound-output' && req.method === 'POST' && remoteKeysModule) {
+    if (!fromTV(req)) return send(res, 403, JSON.stringify({ ok: false, error: 'from the TV only' }));
+    remoteKeysModule.soundOutputFromPress();
+    return send(res, 200, JSON.stringify({ ok: true }));
+  }
   // The key filter's Ambient light key: PicCap toggled here, as the dashboard does. The TV only.
   if (pathname === '/api/remotekeys/piccap' && req.method === 'POST' && remoteKeysModule) {
     if (!fromTV(req)) return send(res, 403, JSON.stringify({ ok: false, error: 'from the TV only' }));
@@ -3145,8 +3172,14 @@ function handleRequest(req, res) {
   if (pathname === '/api/picture') {
     return lgSettingsModule.collect('picture', function (r) {
       // available false where the TV offers none: both dashboards then leave the tab out.
-      send(res, 200, JSON.stringify({ ok: true, available: r.rows.length > 0, writable: !!config.allowControl, rows: r.rows,
-        dimension: r.dimensions.picture || null, inputs: telemetryModule.inputNameMap }));
+      var answer = { ok: true, available: r.rows.length > 0, writable: !!config.allowControl, rows: r.rows,
+        muteDim: config.muteDim === true,
+        dimension: r.dimensions.picture || null, inputs: telemetryModule.inputNameMap };
+      if (!answer.available || !savedPicturesModule) return send(res, 200, JSON.stringify(answer));
+      savedPicturesModule.list(function (saved) {
+        answer.saved = saved;
+        send(res, 200, JSON.stringify(answer));
+      });
     }, 4000);
   }
 
@@ -3156,7 +3189,11 @@ function handleRequest(req, res) {
     return lgSettingsModule.collect(secs, function (r) {
       // The names the TV gives its inputs, for the HDMI table.
       r.inputs = telemetryModule.inputNameMap;
-      send(res, 200, JSON.stringify(r));
+      if (!inputTypeModule || secs.indexOf('hdmi') === -1) return send(res, 200, JSON.stringify(r));
+      inputTypeModule.status(function (types) {
+        r.inputTypes = types;
+        send(res, 200, JSON.stringify(r));
+      });
     });
   }
 
@@ -3526,6 +3563,11 @@ function handleRequest(req, res) {
           send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
         });
       }
+      if (body && body.soundOutputs !== undefined) {
+        return doControl('soundOutputButton', body.soundOutputs, function (r) {
+          send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
+        });
+      }
       if (body && body.brightnessBarStyle !== undefined) {
         return remoteKeysModule.setBrightnessBarStyle(body.brightnessBarStyle, function (r) {
           send(res, r && r.ok ? 200 : 400, JSON.stringify(r));
@@ -3791,10 +3833,12 @@ function init(opts) {
   if (opts.controls) controlsModule = opts.controls;
   if (opts.pointer) pointerModule = opts.pointer;
   if (opts.telemetry) telemetryModule = opts.telemetry;
+  if (opts.inputType) inputTypeModule = opts.inputType;
   if (opts.oled) oledModule = opts.oled;
   if (opts.privacy) privacyModule = opts.privacy;
   if (opts.localConnectivity) localConnectivityModule = opts.localConnectivity;
   if (opts.lgSettings) lgSettingsModule = opts.lgSettings;
+  if (opts.savedPictures) savedPicturesModule = opts.savedPictures;
   if (opts.audio) audioModule = opts.audio;
   if (opts.btAudio) btAudioModule = opts.btAudio;
   if (opts.game) gameModule = opts.game;

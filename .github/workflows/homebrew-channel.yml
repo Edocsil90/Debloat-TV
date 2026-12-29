@@ -9,16 +9,18 @@ on:
   release:
     types: [published]
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  package:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
 
       # The server's updater compares the tag against TVWEB_VERSION, and the
       # package is named from TVWEB_VERSION; a mismatch would ship one version
@@ -51,11 +53,40 @@ jobs:
       - name: build
         run: python3 scripts/build-ipk.py
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: |
+            dist/*.ipk
+            dist/*.manifest.json
+          if-no-files-found: error
+
+  # On a runner of its own, where no third-party package has run: it holds the
+  # key the TVs trust, and may write to the release.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: dist
+
       # Hardening (fork): the in-place updater installs this tarball, not the
       # one GitHub generates for the tag, so what TVs install is what is signed.
       - name: server tarball
         run: |
           ver="${GITHUB_REF_NAME#v}"
+          rm -f dist/*.tar.gz dist/SHA256SUMS*   # only what is made here is signed beside the package
           git archive --format=tar.gz --prefix="debloat-tv-$ver/" -o "dist/debloat-tv-server-v$ver.tar.gz" HEAD
 
       # SHA256SUMS over the package and the tarball, signed with the private key
@@ -84,3 +115,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" dist/*.ipk dist/*.manifest.json dist/*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sig --clobber
+
+      # After the release is whole, so a failure here does not hold it back.
+      - name: attest release package
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.ipk
+            dist/*.manifest.json
+            dist/*.tar.gz

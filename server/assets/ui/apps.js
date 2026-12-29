@@ -265,6 +265,7 @@ const RK_PICK_SVGS = {
   // A full sun with all its rays for up, an outline with short ones for down.
   'action:brightnessUp': '<circle cx="12" cy="12" r="3.5" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
   'action:brightnessDown': '<circle cx="12" cy="12" r="3.5"/><path d="M12 4.5v1M12 18.5v1M4.5 12h1M18.5 12h1"/>',
+  'action:soundOutput': '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7.2 7.2 0 0 1 0 10"/>',
   'action:powerOff': '<path d="M12 3v8"/><path d="M17.5 6.8a7.5 7.5 0 1 1-11 0"/>',
   'action:piccap': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.3 1.5 1.3 2.4h5c0-.9.6-1.8 1.3-2.4A6 6 0 0 0 12 3z"/>',
   ha: '<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><circle cx="12" cy="14" r="2"/>',
@@ -698,6 +699,13 @@ function renderRemoteKeys(d) {
       </select></div></div>`;
   }
   const brightness = stepRow ? `<div class="rk-grp">${esc(t('apps.remoteKeys.brightnessSection', 'Brightness key settings'))}</div><div class="prot-table">${stepRow}${barStyleRow}</div>` : '';
+  // The outputs a Sound output key goes through, once a key is set to one.
+  const sound = !rk || !rk.soundOutputs ? '' : `<div class="rk-grp">${esc(t('apps.remoteKeys.soundSection', 'Sound output key settings'))}</div><div class="prot-table"><div class="prot-row rk-sound">
+      <div class="prot-main"><div class="prot-title">${esc(t('apps.remoteKeys.soundOutputs', 'Outputs to use'))}</div>
+        <div class="prot-desc">${esc(t('apps.remoteKeys.soundDesc', 'Each press moves the sound to the next one ticked. Leave out any with nothing connected.'))}</div></div>
+      <div class="ss-pool-box">${rk.soundOutputs.map(o => `<label class="ss-pool-item${rkWritable ? '' : ' dis'}">
+        <input type="checkbox" value="${esc(o.id)}" ${o.on ? 'checked' : ''} ${rkWritable ? '' : 'disabled'} onchange="rkSaveSoundOutputs(this)">
+        <span class="ss-pool-name">${esc(o.title)}</span></label>`).join('')}</div></div></div>`;
   // otherRemotes keys are always left out of the groups above. With Display only buttons for
   // your remote on (mode 'auto'), they are dead on the remote in use and left off the page
   // entirely; off (mode 'all'), they come back here, apart, in case another remote has them.
@@ -726,7 +734,13 @@ function renderRemoteKeys(d) {
         <div class="prot-desc">${esc(t('apps.remoteKeys.volumeHdrDimDesc', 'Draws it darker while HDR video plays, when white is much brighter.'))}</div></div>
       <div class="prot-status">${renderToggle({ cls: volDim ? 'good' : 'idle', label: volDim ? t('common.on', 'On') : t('common.off', 'Off'),
         on: volDim, disabled: !rkWritable, onclick: 'rkSetVolume({ volumeHdrDim: this.dataset.on !== \'1\' }, this)' })}</div></div>` : ''}</div>` : '';
-  list.innerHTML = groups + more + other + brightness + speaker + volume;
+  // The picture dimmed while muted (lib/mutedim.js): on every webOS version, also where Volume display is not.
+  const muteDim = typeof rk.muteDim === 'boolean' ? `<div class="rk-grp">${esc(t('pic.group.muted', 'While muted'))}</div><div class="prot-table"><div class="prot-row">
+      <div class="prot-main"><div class="prot-title">${esc(t('pic.muteDim', 'Dim the picture while muted'))}</div>
+        <div class="prot-desc">${esc(t('pic.muteDimDesc', 'Darkens the screen when the sound is muted, for commercials, and brings the brightness back with the sound. A brightness set meanwhile is kept.'))}</div></div>
+      <div class="prot-status">${renderToggle({ id: 'apps-rk-mute-dim', cls: rk.muteDim ? 'good' : 'idle', label: rk.muteDim ? t('common.on', 'On') : t('common.off', 'Off'),
+        on: rk.muteDim, disabled: !rkWritable, onclick: 'rkSetMuteDim(this)', attrs: `aria-label="${esc(t('pic.muteDim', 'Dim the picture while muted'))}"` })}</div></div></div>` : '';
+  list.innerHTML = groups + more + other + brightness + sound + speaker + volume + muteDim;
   rkDirty = false;
   if (rkOpen) {
     const tile = list.querySelector(`.rk-key[data-key="${CSS.escape(rkOpen)}"]`);
@@ -921,13 +935,19 @@ async function rkSetBrightnessStep(value) {
   await refreshRemoteKeys();
 }
 
-async function rkSetBrightnessBarStyle(value) {
+function rkSaveSoundOutputs(el) {
+  const ticks = Array.from(el.closest('.ss-pool-box').querySelectorAll('input:checked'));
+  return rkSetOption({ soundOutputs: ticks.map(i => i.value) });
+}
+
+// Saves one of the Remote tab's settings, then shows them as the TV has them.
+async function rkSetOption(body) {
   let error = null;
   try {
     const res = await fetch(api('/api/remotekeys'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brightnessBarStyle: value })
+      body: JSON.stringify(body)
     });
     const r = await res.json();
     if (!r || !r.ok) error = (r && r.error) || t('common.unknownError', 'unknown error');
@@ -937,6 +957,8 @@ async function rkSetBrightnessBarStyle(value) {
   if (error) alert(t('apps.remoteKeys.failed', 'Could not change it: {error}', { error }));
   await refreshRemoteKeys();
 }
+
+function rkSetBrightnessBarStyle(value) { return rkSetOption({ brightnessBarStyle: value }); }
 
 async function rkSetVolume(body, input) {
   if (input) { input.disabled = true; input.classList.add('busy'); }
@@ -973,6 +995,12 @@ async function rkSetSpeakerBar(btn) {
     error = e.message;
   }
   if (error) alert(t('apps.remoteKeys.failed', 'Could not change it: {error}', { error }));
+  await refreshRemoteKeys();
+}
+
+async function rkSetMuteDim(btn) {
+  btn.disabled = true;
+  await sendCommand('muteDim', btn.dataset.on === '1' ? 'off' : 'on');
   await refreshRemoteKeys();
 }
 

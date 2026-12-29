@@ -169,9 +169,14 @@ function isBrightnessAction(id) {
  * start and stop. Offered where PicCap is installed on webOS 3 and later.
  */
 var PICCAP_TOGGLE = 'action:piccap';
+/*
+ * The sound moved to the next of the outputs ticked on the Remote tab
+ * (lib/soundkey.js). The filter only tells the server of the press.
+ */
+var SOUND_OUTPUT = 'action:soundOutput';
 // The actions webOS 11 answers from the log: LG's own action for the key is off.
 function isLoggedAction(id) {
-  return id === SCREEN_OFF || id === PICCAP_TOGGLE || Object.prototype.hasOwnProperty.call(BRIGHTNESS_DELTAS, id);
+  return id === SCREEN_OFF || id === PICCAP_TOGGLE || id === SOUND_OUTPUT || Object.prototype.hasOwnProperty.call(BRIGHTNESS_DELTAS, id);
 }
 // Wait for release to avoid sending more key events as standby starts.
 var POWER_OFF = 'action:powerOff';
@@ -441,6 +446,9 @@ var homeIsGlasshouseFn = function () { return false; };
 // PicCap installed on webOS 3+: Ambient light toggle is a key's choice.
 /** @type {function(): boolean} */
 var piccapOn = function () { return false; };
+/** @type {typeof import('./soundkey') | null} */
+var soundKey = null;
+var muteDimOn = function () { return false; };
 var piccapToggleFn = null;
 // The server's port, for the filter to ask it to toggle PicCap.
 var serverPort = 8080;
@@ -507,7 +515,9 @@ function init(opts) {
   homeAssistantOn = opts.homeAssistant || function () { return false; };
   homeGuideOn = opts.homeGuide || function () { return false; };
   homeIsGlasshouseFn = opts.homeIsGlasshouse || function () { return false; };
+  soundKey = opts.soundKey || null;
   piccapOn = typeof opts.piccap === 'function' ? opts.piccap : function () { return false; };
+  muteDimOn = typeof opts.muteDim === 'function' ? opts.muteDim : function () { return false; };
   piccapToggleFn = typeof opts.togglePiccap === 'function' ? opts.togglePiccap : null;
   serverPort = parseInt(opts.port, 10) || 8080;
   piccapToggleBusy = false;
@@ -1093,12 +1103,13 @@ function filterSource() {
     // A bar's page loading again after a close loses a press made meanwhile,
     // though the launch is accepted: the server launches it again where the
     // page does not say it had it (lib/barpress.js).
-    'function glasshouseTellBarPress(id, press) {',
+    'function glasshouseTellBarPress(id, press) { glasshouseTell("/api/bar/press", { "app": id, "press": press }); }',
+    'function glasshouseTell(where, body) {',
     '    try {',
     '        var x = new XMLHttpRequest();',
-    '        x.open("POST", "http://127.0.0.1:' + serverPort + '/api/bar/press");',
+    '        x.open("POST", "http://127.0.0.1:' + serverPort + '" + where);',
     '        x.setRequestHeader("Content-Type", "application/json");',
-    '        x.send(JSON.stringify({ "app": id, "press": press }));',
+    '        x.send(JSON.stringify(body));',
     '    } catch (e) {}',
     '}',
     'function glasshouseTogglePiccapHere() {',
@@ -1214,6 +1225,11 @@ function filterSource() {
     '                return KeyPolicy.NextPolicy;',
     '            }',
     '            glasshouseBrightnessKey(id === ' + JSON.stringify(BRIGHTNESS_UP) + ' ? 1 : -1, pressed, autoRepeat);',
+    '        } else if (id === ' + JSON.stringify(SOUND_OUTPUT) + ') {',
+    '            if (pressed && !autoRepeat) {',
+    '                console.info("glasshouse keyfilter: key", key, "changes the sound output");',
+    '                glasshouseTell("/api/remotekeys/sound-output", {});',
+    '            }',
     '        } else if (id === ' + JSON.stringify(PICCAP_TOGGLE) + ') {',
     '            if (pressed && !autoRepeat) {',
     '                console.info("glasshouse keyfilter: key", key, "toggles PicCap");',
@@ -2154,6 +2170,7 @@ function buttonPressed(button) {
   if (!id || !lunaFn) return;
   if (id === SCREEN_OFF) return screenOffFromPress(button);
   if (id === PICCAP_TOGGLE) return togglePiccapFromPress();
+  if (id === SOUND_OUTPUT) return soundOutputFromPress();
   if (Object.prototype.hasOwnProperty.call(BRIGHTNESS_DELTAS, id)) {
     if (homeAdjustPress(button, BRIGHTNESS_DELTAS[id])) return;
     return stepBrightness(BRIGHTNESS_DELTAS[id] * brightnessStep());
@@ -2195,6 +2212,11 @@ function brightnessFromFilter(delta, from, cb) {
     }
     write(Math.round(current));
   });
+}
+
+// A Sound output key's press, from the filter (routes.js) or the log.
+function soundOutputFromPress() {
+  if (soundKey) soundKey.press();
 }
 
 // The filter's Ambient light key, asked of the server (routes.js). cb({ ok }).
@@ -2425,6 +2447,7 @@ function actionChoices() {
     { id: BRIGHTNESS_UP, title: msg('srv.remoteKeys.brightnessUp', 'Brightness up'), kind: 'action' },
     { id: BRIGHTNESS_DOWN, title: msg('srv.remoteKeys.brightnessDown', 'Brightness down'), kind: 'action' }
   ];
+  if (soundKey) out.push({ id: SOUND_OUTPUT, title: msg('srv.lgs.soundOutput', 'Sound output'), kind: 'action' });
   if (piccapOn()) out.push({ id: PICCAP_TOGGLE, title: msg('srv.remoteKeys.piccap', 'Ambient light'), kind: 'action' });
   if (homeAssistantOn()) out.push({ id: HOME_ASSISTANT, title: msg('srv.remoteKeys.homeAssistant', 'Home Assistant'), kind: 'ha' });
   if (signalInfoFn()) out.push({ id: SIGNAL_INFO_ACTION, title: msg('srv.remoteKeys.signalInfoAction', 'LG signal info (VRR, HDMI)'), kind: 'action' });
@@ -2439,6 +2462,7 @@ function loggedActionChoices() {
     { id: BRIGHTNESS_UP, title: msg('srv.remoteKeys.brightnessUp', 'Brightness up'), kind: 'action' },
     { id: BRIGHTNESS_DOWN, title: msg('srv.remoteKeys.brightnessDown', 'Brightness down'), kind: 'action' }
   ];
+  if (soundKey) out.push({ id: SOUND_OUTPUT, title: msg('srv.lgs.soundOutput', 'Sound output'), kind: 'action' });
   if (piccapOn()) out.push({ id: PICCAP_TOGGLE, title: msg('srv.remoteKeys.piccap', 'Ambient light'), kind: 'action' });
   return out;
 }
@@ -2688,7 +2712,8 @@ function describeKeys(keys, inChain, cb, native) {
           var label = remotes.labelFor(selected, k.key);
           if (label && label !== k.title && taken.indexOf(label) === -1) k.title = label;
         });
-        cb({
+        /** @type {any} */
+        var all = {
           ok: true, supported: true, keys: out, brightnessStep: brightnessStep(), brightnessBarStyle: brightnessBarStyle(),
           // Where the JavaScript filter runs and the bar's app can be put on the TV, which the level bar needs.
           brightnessBar: !native && barAvailable(),
@@ -2699,6 +2724,8 @@ function describeKeys(keys, inChain, cb, native) {
           volumeStyle: volumeStyle(),
           volumeHdrDim: readStoredVolume().hdrDim,
           volumeStyleOffered: !native && volumeStyleOffered(),
+          // Set through /api/control, and shown on the Remote tab beside the volume's look.
+          muteDim: muteDimOn(),
           choices: switchers.concat(media, guide, inputs, homeChoices(native), barChoices(native), appChoices(apps)),
           inChain: inChain,
           remotes: {
@@ -2719,7 +2746,10 @@ function describeKeys(keys, inChain, cb, native) {
               return { name: d.name, id: d.id, title: d.title, image: d.image, current: !!d.current };
             })
           }
-        });
+        };
+        // The outputs to tick, once a key is set to change the sound output.
+        if (!soundKey || !soundOutputKeySet()) return cb(all);
+        soundKey.choices(function (list) { all.soundOutputs = list; cb(all); });
       });
     });
   });
@@ -2908,6 +2938,12 @@ function setBrightnessStep(value, cb) {
 function brightnessKeySet() {
   var map = readMap();
   return Object.keys(map).some(function (k) { return isBrightnessAction(map[k]); });
+}
+
+// Whether a key is set to Sound output.
+function soundOutputKeySet() {
+  var map = readMap();
+  return Object.keys(map).some(function (k) { return map[k] === SOUND_OUTPUT; });
 }
 
 /*
@@ -3198,6 +3234,7 @@ module.exports = {
   setBrightnessStep: setBrightnessStep,
   setHomeAdjust: setHomeAdjust,
   piccapFromFilter: piccapFromFilter,
+  soundOutputFromPress: soundOutputFromPress,
   homeAdjustLast: homeAdjustLast,
   setBrightnessBarStyle: setBrightnessBarStyle,
   setSpeakerVolumeBar: setSpeakerVolumeBar,

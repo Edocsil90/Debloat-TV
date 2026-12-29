@@ -125,7 +125,7 @@ function fakeTv(opts) {
     screensavers: {
       screensaverMode: function () { return tv.saver.mode; },
       screensaverLevel: function () { return tv.saver.level; },
-      screensaverList: function () { return tv.savers.map(function (id) { return { id: id, available: true }; }); }
+      screensaverList: function () { return { modes: tv.savers.map(function (id) { return { id: id, available: true }; }) }; }
     }
   };
   tv.use = function () {
@@ -153,10 +153,15 @@ var C2 = {
 };
 
 var steps = [];
+// An assertion that fails while a backup reads a part is caught by the backup itself, so the steps are counted.
+var finished = false;
+process.on('exit', function (code) {
+  if (!finished && !code) { console.log('test-backup-parts.js stopped before its last step'); process.exit(1); }
+});
 function step(name, fn) { steps.push({ name: name, fn: fn }); }
 function next() {
   var s = steps.shift();
-  if (!s) return console.log('All backup parts tests passed.');
+  if (!s) { finished = true; return console.log('All backup parts tests passed.'); }
   s.fn(function () { console.log('  ✓ ' + s.name); next(); });
 }
 
@@ -178,6 +183,8 @@ step('a backup holds LG\'s own switches, privacy, apps, keys and the screen save
       adBlockList: { mode: 'add', names: ['ads.example.com'], enabled: false },
       services: { nudge: true, remotelogger: false },
       deviceScans: false,
+      audioPauseHeadphones: false,
+      haBar: [],
       savedPages: [{ title: 'home assistant', address: 'http://192.168.1.125:8123' }],
       remoteKeys: { netflix: 'youtube.leanback.v4', amazon: null, red: '' },
       brightnessStep: 15,
@@ -185,7 +192,8 @@ step('a backup holds LG\'s own switches, privacy, apps, keys and the screen save
       remoteSelection: { mode: 'auto' },
       quickAccess: { 1: 'netflix', 2: '' },
       screensaver: { mode: 'aquarium', level: 'bright' },
-      screensaverPowerOff: 120
+      screensaverPowerOff: 120,
+      muteDim: false
     });
     done();
   });

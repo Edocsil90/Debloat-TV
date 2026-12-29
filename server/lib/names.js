@@ -381,6 +381,10 @@ function headphoneOutput(raw) {
   return /^(TV Speaker \+ )?(Headphones?( \/ AUX)?|Bluetooth|Bt Audio)$/i.test(name);
 }
 
+function wowcastOutput(value) {
+  return value === 'wow_cast' || value === 'tv_speaker_wow_cast';
+}
+
 /*
  * The format of the sound being played, as the audio service's
  * tv/getAudioInputProperty names it: a C2 (webOS 9.2) gave pcm for an HDMI
@@ -530,6 +534,7 @@ module.exports = {
   SOUND_OUTPUTS: SOUND_OUTPUTS,
   soundOutput: soundOutput,
   headphoneOutput: headphoneOutput,
+  wowcastOutput: wowcastOutput,
   audioCodec: audioCodec,
   audioImmersive: audioImmersive,
   LOGO_DIMMING: LOGO_DIMMING,

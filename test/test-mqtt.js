@@ -59,6 +59,13 @@ function testConnectAndLatency(done) {
       assert.ok(client.latencyMs >= 40);
       console.log('  ✓ CONNACK and PINGRESP record and update latency');
 
+      var heard = [];
+      client.on('message', function (topic, payload, kept) { heard.push([topic, payload, kept]); });
+      client.client.emit('data', toBuffer([0x31, 0x04, 0x00, 0x01, 0x74, 0x31]));
+      client.client.emit('data', toBuffer([0x30, 0x04, 0x00, 0x01, 0x74, 0x32]));
+      assert.deepEqual(heard, [['t', '1', true], ['t', '2', false]]);
+      console.log('  ✓ a message the broker kept is told from one just sent');
+
       client.disconnect();
       server.close(done);
     });

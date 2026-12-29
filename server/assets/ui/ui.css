@@ -784,12 +784,21 @@ button.key-hit{background:var(--w10)}
 /* The HDMI inputs as a table: an input per row, a setting per column, and
    one explanation above it rather than the same one under every row. */
 .hdmi-in .pv-sub{max-width:78ch;margin-bottom:18px}
-.hdmi-grid{display:grid;column-gap:24px;max-width:760px}
+.hdmi-grid{display:grid;column-gap:24px;max-width:900px}
+.hdmi-grid select{max-width:100%}
 .hdmi-grid>div{padding:14px 0;border-top:1px solid var(--w12);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .hdmi-grid .hh{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--w50);border-top:0;padding-top:0}
 .hdmi-grid .in b{font-weight:400;font-size:15px;color:var(--w100)}
 .hdmi-grid .in span{display:block;font-size:13px;color:var(--w50);margin-top:3px}
 .hdmi-grid .na{color:var(--w40)}
+/* With no room for the columns, each input is a heading with its settings under it. */
+@media(max-width:900px){
+.hdmi-grid{display:block}
+.hdmi-grid .hh,.hdmi-grid .none{display:none}
+.hdmi-grid>div[data-h]{flex-direction:row;align-items:center;justify-content:space-between;gap:16px;border-top:0;padding:0 0 14px}
+.hdmi-grid>div[data-h]::before{content:attr(data-h);flex:none;font-size:14px;color:var(--w80)}
+.hdmi-grid select{min-width:0}
+}
 /* A setting the TV has greyed out: dimmed, as a disabled pill already is. */
 .pill-sel:disabled,.lgs-range input:disabled{opacity:.35;cursor:default}
 @media(min-width:1020px){.oled-split{grid-template-columns:minmax(280px,0.8fr) 1.6fr;gap:52px}}
@@ -2256,6 +2265,21 @@ span.pic-tick{cursor:default}
 #picpane .prot-desc{font-size:14px;line-height:1.5;margin-top:4px;max-width:none}
 #picpane .prot-status{padding-top:2px}
 #picpane .lgs-range input{width:150px}
+#pic-saved:not(:empty){margin-bottom:clamp(34px,4.5vw,48px)}
+.pic-saved-note{margin:-14px 0 6px;max-width:72ch}
+.pic-saved,.pic-save{max-width:640px}
+#picpane .pic-saved .prot-row{align-items:center}
+.pic-saved .prot-status{display:flex;align-items:center;gap:8px}
+.pic-saved .prot-title{overflow-wrap:anywhere}
+.pic-at{flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--w80)}
+.pic-at .link-btn{margin-top:0}
+/* A time, not a list: no list arrow, nor the room kept for it. */
+.pic-at input.pill-sel{font-size:14px;letter-spacing:0;width:auto;min-width:0;padding:0 10px;background-image:none}
+.pic-at-note{margin:10px 0 0;max-width:72ch}
+.pic-prof-on,.pic-prof-off{font-size:14px;min-width:116px;text-align:center;color:var(--w100)}
+.pic-prof-off{color:var(--w60)}
+.pic-save{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+@media(max-width:600px){.pic-saved .pill,.pic-prof-on,.pic-prof-off{min-width:0;padding:0 14px}}
 .pic-fold{margin-top:clamp(34px,4.5vw,48px)}
 .pic-fold-t{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 .pic-fold-t .pv-sub{font-family:'Manrope';font-weight:400;margin:0}

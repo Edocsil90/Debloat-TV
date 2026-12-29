@@ -72,7 +72,9 @@ for a fork of it, or for replacing that key.
 `.github/workflows/homebrew-channel.yml` then builds the package and the server
 tarball, writes `SHA256SUMS`, signs it, **checks the signature against
 `server/lib/updatekey.js`** (so a key mismatch fails the workflow rather than a
-TV), and attaches everything to the release. TVs with `update.check` on see it
+TV), and attaches everything to the release. The key is only on the runner that
+signs, where no third-party package has run: LG's packager builds the `.ipk` on
+another, which cannot write to the release. TVs with `update.check` on see it
 within `intervalHours`; the Server tab's Update button, or Home Assistant's
 update entity, installs it.
 

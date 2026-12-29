@@ -101,6 +101,21 @@ function expect(code, msgText) {
   console.log('  ✓ every API route refuses a Host that is not an address, localhost or listed');
 })();
 
+// 1b. Another website's page, in the TV's own browser, needs no token to be heard
+(function testForeignOrigin() {
+  setup({ allowControl: true, token: 'tok' });
+  var opened = 0;
+  routes.init({ remoteKeys: { piccapFromFilter: function () { opened++; } } });
+  ['http://evil.example', 'null', 'http://127.0.0.1:9999'].forEach(function (origin) {
+    ['/api/ha/bar/open', '/api/backup/apps/clear', '/api/remotekeys/piccap', '/api/control'].forEach(function (u) {
+      call({ url: u, method: 'POST', remote: '127.0.0.1', headers: { host: '127.0.0.1:8080', origin: origin } },
+        expect(403, u + ' from ' + origin));
+    });
+  });
+  assert.strictEqual(opened, 0);
+  console.log('  \u2713 a POST from another website is refused, one that reads no body included');
+})();
+
 // 2. Sensitive controls
 (function testSensitiveControls() {
   setup({ allowControl: true, token: '' });
@@ -415,5 +430,5 @@ function expect(code, msgText) {
 })();
 
 try { fs.unlinkSync(cfgFile); } catch (e) {}
-assert.strictEqual(answered, 120, 'every request was answered');
+assert.strictEqual(answered, 132, 'every request was answered');
 console.log('ALL test-hardening.js assertions passed!');

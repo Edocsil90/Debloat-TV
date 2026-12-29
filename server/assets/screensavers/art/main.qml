@@ -177,6 +177,7 @@ WebOSWindow {
                 id: titleMeasure
                 visible: false
                 text: win.shownInfo && win.shownInfo.title ? win.shownInfo.title : ""
+                textFormat: Text.PlainText
                 font.family: win.titleFamily
                 font.pixelSize: 30
                 font.italic: true
@@ -185,6 +186,7 @@ WebOSWindow {
                 id: creditMeasure
                 visible: false
                 text: win.shownInfo && win.shownInfo.credit ? win.shownInfo.credit : ""
+                textFormat: Text.PlainText
                 font.family: win.textFamily
                 font.pixelSize: 19
             }
@@ -195,6 +197,7 @@ WebOSWindow {
                 spacing: 6
                 Text {
                     text: win.shownInfo && win.shownInfo.title ? win.shownInfo.title : ""
+                    textFormat: Text.PlainText
                     visible: text !== ""
                     // A wrapped Text's own measure follows its width, so an
                     // unwrapped copy says how wide the title wants to be.
@@ -209,6 +212,7 @@ WebOSWindow {
                 }
                 Text {
                     text: win.shownInfo ? [win.shownInfo.artist, win.shownInfo.date].filter(function (s) { return !!s; }).join(", ") : ""
+                    textFormat: Text.PlainText
                     visible: text !== ""
                     width: Math.min(implicitWidth, 760)
                     elide: Text.ElideRight
@@ -218,6 +222,7 @@ WebOSWindow {
                 }
                 Text {
                     text: win.shownInfo && win.shownInfo.credit ? win.shownInfo.credit : ""
+                    textFormat: Text.PlainText
                     visible: text !== ""
                     // A museum's credit line is shown whole, so it wraps.
                     width: Math.min(creditMeasure.implicitWidth + 1, 760)
@@ -252,6 +257,7 @@ WebOSWindow {
                 id: creditMeasureSmall
                 visible: false
                 text: creditBox.line
+                textFormat: Text.PlainText
                 font.family: win.textFamily
                 font.pixelSize: 17
             }
@@ -260,6 +266,7 @@ WebOSWindow {
                 x: 10
                 y: 6
                 text: creditBox.line
+                textFormat: Text.PlainText
                 width: Math.min(creditMeasureSmall.implicitWidth + 1, 900)
                 wrapMode: Text.WordWrap
                 color: "#b4b4b4"
@@ -272,6 +279,7 @@ WebOSWindow {
         Text {
             visible: !win.started && win.note !== ""
             text: win.note
+            textFormat: Text.PlainText
             width: 900
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
