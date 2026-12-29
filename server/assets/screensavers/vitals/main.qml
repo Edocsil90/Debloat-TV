@@ -713,6 +713,7 @@ WebOSWindow {
                     font.pixelSize: Math.round(12 * win.unit)
                     color: win.accCool
                     text: win.tvModel
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -896,6 +897,7 @@ WebOSWindow {
                     font.pixelSize: Math.round(12 * win.unit)
                     color: win.accGreen
                     text: win.inputLabel
+                    textFormat: Text.PlainText
                 }
             }
 
@@ -1189,6 +1191,7 @@ WebOSWindow {
                 font.pixelSize: Math.round(16 * win.unit)
                 color: win.inkHero
                 text: win.hasRemote ? win.remoteModel : "Audio Stage"
+                textFormat: Text.PlainText
             }
 
             Text {
@@ -1553,6 +1556,7 @@ WebOSWindow {
                 font.pixelSize: Math.round(16 * win.unit)
                 color: win.inkHero
                 text: win.wifiLabel
+                textFormat: Text.PlainText
             }
 
             Text {
@@ -1681,6 +1685,7 @@ WebOSWindow {
                 font.pixelSize: Math.round(36 * win.unit)
                 color: win.inkHero
                 text: win.wifiLabel
+                textFormat: Text.PlainText
             }
 
             Text {

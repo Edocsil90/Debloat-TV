@@ -2253,8 +2253,12 @@ function setupHomeAssistant() {
     });
   }
 
-  mqttClient.on('message', function(topic, payload) {
+  mqttClient.on('message', function(topic, payload, kept) {
     if (topic.indexOf(mqttTopics.commands) !== 0) return;
+    // One the broker kept comes again at every connection: the TV would switch off or restart each time.
+    if (kept && /^(powerOff|reboot)$/.test(topic.substring(mqttTopics.commands.length))) {
+      return console.log('mqtt: command ignored: a retained ' + topic.substring(mqttTopics.commands.length) + ', kept by the broker. Publish it without retain.');
+    }
     // A command from Home Assistant is someone using the TV.
     idlePowerOff.used();
     var action = topic.substring(mqttTopics.commands.length);
@@ -2466,7 +2470,10 @@ function setupHomeAssistant() {
         console.error('mqtt: media player command was not valid JSON: ' + e.message);
         return;
       }
-      for (var mpKey in mpCommand) handleMediaPlayerCommand(mpKey, mpCommand[mpKey]);
+      for (var mpKey in mpCommand) {
+        if (kept && mpKey === 'power' && !mpCommand[mpKey]) console.log('mqtt: command ignored: a retained switch off, kept by the broker. Publish it without retain.');
+        else handleMediaPlayerCommand(mpKey, mpCommand[mpKey]);
+      }
       return;
     }
 

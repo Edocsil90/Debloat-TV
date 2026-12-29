@@ -44,7 +44,8 @@ network unencrypted: use it only on a network you trust.
 >   commands Home Assistant discovery offers. Others are refused and logged;
 >   `"mqtt": {"allowCommands": [...]}` in `config.json` adds more, except a
 >   fixed set (debugger, port, rollback, update blocking, NTP, service menu)
->   that MQTT can never use.
+>   that MQTT can never use. A retained switch off or restart is ignored, as the
+>   broker sends it again at every connection.
 > - **Updates come only from this fork, signed.** See
 >   [Updates for a fork](FORK-UPDATES.md).
 

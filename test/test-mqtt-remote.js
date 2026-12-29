@@ -12,11 +12,11 @@ var vm = require('vm');
 console.log('Running test-mqtt-remote.js ...');
 
 var source = fs.readFileSync(path.join(__dirname, '../server/tvweb.js'), 'utf8');
-var start = source.indexOf("  mqttClient.on('message', function(topic, payload)");
+var start = source.indexOf("  mqttClient.on('message', function(topic, payload, kept)");
 var end = source.indexOf('\n  /*\n   * A connection attempt', start);
 assert.ok(start > 0 && end > start, 'the MQTT command handler is found in tvweb.js');
 
-var handler, keys = [], timers = [], uses = 0, lines = [];
+var handler, player = [], keys = [], timers = [], uses = 0, lines = [];
 vm.runInNewContext(source.slice(start, end), {
   mqttClient: { on: function (name, callback) { handler = callback; } },
   mqttTopics: { commands: 'test/command/' },
@@ -24,7 +24,8 @@ vm.runInNewContext(source.slice(start, end), {
   huesync: { handleMqttCommand: function () { return false; } },
   console: { log: function (line) { lines.push(line); }, warn: function () {} },
   mqttAllow: require('../server/lib/mqttallow'),
-  CONFIG: { mqtt: {} },
+  CONFIG: { mqtt: { universalMediaPlayer: true } },
+  handleMediaPlayerCommand: function (key, value) { player.push(key + ':' + value); },
   doControl: function (action, value, callback) { keys.push(action + ':' + value); callback({ ok: true }); },
   setTimeout: function (fn, delay) { timers.push(delay); },
   publishTelemetry: function () {},
@@ -61,5 +62,18 @@ lines = [];
 handler('test/command/toast', 'code 123456');
 assert.strictEqual(lines.join().indexOf('123456'), -1, 'the text of a notification is not logged');
 console.log('  ✓ the text of a notification stays out of the log');
+
+// A command the broker kept comes again at every connection.
+keys = [];
+handler('test/command/reboot', '', true);
+handler('test/command/powerOff', '', true);
+handler('test/command/media_player', '{"power":false}', true);
+assert.deepEqual([keys, player], [[], []], 'a retained restart or switch off does nothing');
+handler('test/command/mute', 'ON', true);
+handler('test/command/powerOff', '', false);
+handler('test/command/media_player', '{"power":false}', false);
+assert.deepEqual(keys, ['mute:true', 'powerOff:null'], 'others and one sent just now go on as before');
+assert.deepEqual(player, ['power:false']);
+console.log('  ✓ a retained restart or switch off is ignored');
 
 console.log('ALL test-mqtt-remote.js assertions passed!\n');
