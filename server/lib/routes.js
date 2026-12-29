@@ -75,6 +75,7 @@ var controlsModule = null;
 var pointerModule = null;
 /** @type {typeof import('./telemetry')} */
 var telemetryModule = null;
+var inputTypeModule = null;
 /** @type {typeof import('./oled')} */
 var oledModule = null;
 /** @type {typeof import('./privacy')} */
@@ -3181,7 +3182,11 @@ function handleRequest(req, res) {
     return lgSettingsModule.collect(secs, function (r) {
       // The names the TV gives its inputs, for the HDMI table.
       r.inputs = telemetryModule.inputNameMap;
-      send(res, 200, JSON.stringify(r));
+      if (!inputTypeModule || secs.indexOf('hdmi') === -1) return send(res, 200, JSON.stringify(r));
+      inputTypeModule.status(function (types) {
+        r.inputTypes = types;
+        send(res, 200, JSON.stringify(r));
+      });
     });
   }
 
@@ -3816,6 +3821,7 @@ function init(opts) {
   if (opts.controls) controlsModule = opts.controls;
   if (opts.pointer) pointerModule = opts.pointer;
   if (opts.telemetry) telemetryModule = opts.telemetry;
+  if (opts.inputType) inputTypeModule = opts.inputType;
   if (opts.oled) oledModule = opts.oled;
   if (opts.privacy) privacyModule = opts.privacy;
   if (opts.localConnectivity) localConnectivityModule = opts.localConnectivity;

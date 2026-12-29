@@ -128,6 +128,8 @@ var backupModule = null;
 var resettimeModule = null;
 /** @type {typeof import('./home')} */
 var homeModule = null;
+/** @type {typeof import('./inputtype')} */
+var inputTypeModule = null;
 /** @type {typeof import('./homebar')} */
 var homeBarModule = null;
 var republishDiscoveryFn = null;
@@ -918,6 +920,11 @@ function doControl(action, value, cb, verifyRouting) {
                     telemetry.clearCache();
                     cb({ ok: !!(r && r.returnValue) });
                   });
+
+    // What is on an HDMI input: { port: 1 to 4, type }, 'auto' to leave it to the TV.
+    case 'inputType':
+      if (!inputTypeModule) return cb({ ok: false, error: 'not offered on this TV' });
+      return inputTypeModule.set(value, cb);
 
     case 'homeAutoLaunch':
       var halOn = (value === true || value === 'on' || value === 'ON' || value === 'true');
@@ -1750,6 +1757,7 @@ function init(opts) {
   if (opts.backup) backupModule = opts.backup;
   if (opts.resettime) resettimeModule = opts.resettime;
   if (opts.home) homeModule = opts.home;
+  if (opts.inputType) inputTypeModule = opts.inputType;
   if (opts.homeBar) homeBarModule = opts.homeBar;
   if (opts.republishDiscovery) republishDiscoveryFn = opts.republishDiscovery;
   if (opts.deviceNameChanged) deviceNameChangedFn = opts.deviceNameChanged;

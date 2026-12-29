@@ -59,6 +59,7 @@ var idlesaver = require('./lib/idlesaver');
 var nosignal = require('./lib/nosignal');
 var appsModule = require('./lib/apps');
 var pushedApps = require('./lib/pushedapps');
+var inputType = require('./lib/inputtype');
 var iconServer = require('./lib/iconserver');
 var samrescan = require('./lib/samrescan');
 var servicesModule = require('./lib/services');
@@ -902,6 +903,7 @@ require('./lib/art').init({
 // A mount does not outlive a reboot: the plain No Signal screen is mounted again.
 nosignal.init({ luna: luna, config: CONFIG, inputNames: telemetry.inputNameMap });
 nosignal.apply();
+inputType.init({ luna: luna, Subscription: lunaTransport.Subscription, stateDir: __dirname });
 telemetry.init({
   luna: luna,
   lunaFirst: lunaTransport.callFirst,
@@ -1024,6 +1026,7 @@ if (!CLI_MODE) remoteKeys.startChannelButtons();
 
 controls.init({
   luna: luna,
+  inputType: inputType,
   inputBar: inputBar,
   homeBar: homebar,
   lunaUrgent: lunaTransport.callUrgent,
@@ -1413,6 +1416,7 @@ routes.init({
   configFile: CONFIG_FILE,
   controls: controls,
   telemetry: telemetry,
+  inputType: inputType,
   oled: oled,
   privacy: privacy,
   localConnectivity: localConnectivity,
@@ -2749,6 +2753,7 @@ if (!CLI_MODE) {
     supported: remotebuttons.isSupported,
     watchKeys: function (on) { remotebuttons.want('idlePowerOff', on); } });
   idlePowerOff.start();
+  inputType.start();
   pictureTimes.init({ luna: luna, saved: savedPictures, liveState: liveState });
   pictureTimes.start();
 
