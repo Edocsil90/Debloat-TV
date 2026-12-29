@@ -441,7 +441,7 @@ step('a favourite whose key moved follows its channel, though a whole group carr
       // A newer generation, as an edit made while the server was off would leave: the select job reads it again.
       fs.writeFileSync(file, text.split(tvp.key).join('mstalekey0001').replace(/"generation":(\d+)/, function (m, n) { return '"generation":' + (+n + 1); }));
       iptv.stop();
-      iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', catchupMs: 0,
+      iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', catchupMs: 0, allowLoopback: true,
         onChange: function () { changes++; } });
       iptv.start();
       wait(function () {
@@ -476,7 +476,7 @@ streamer.listen(0, '127.0.0.1', function () {
   streamBase = 'http://127.0.0.1:' + streamer.address().port;
 receiver.listen(0, '127.0.0.1', function () {
   address = '127.0.0.1:' + receiver.address().port;
-  iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', catchupMs: 0,
+  iptv.init({ stateDir: stateDir, clients: function () { return [CURL]; }, version: 'test', catchupMs: 0, allowLoopback: true,
     onChange: function () { changes++; } });
   iptv.start();
   run(0);

@@ -148,8 +148,8 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
   runs in the app that holds LG's Home's place, which can call the TV's own
   services, so uploading one is held to the rule for installing a package from
   a file (`apps.sideload`, or the token from another device) and to the Host check
-  above. A launcher given as a web address is shown in a frame of Debloat-TV's
-  page and runs as its own site, without that access. The launcher's files are
+  above, and so is giving one a web address. That one is shown in a sandboxed
+  frame of Debloat-TV's page and runs as its own site, without that access. The launcher's files are
   served only to the TV itself or with the token.
 - **`apps.repos` adds trust.** Each extra catalog listed there can offer
   packages for installation, with their hashes. Its packages are not treated
@@ -181,7 +181,8 @@ anywhere, is refused to every request made on the TV, with a token or without:
 - changing SSH keys
 - installing a package from a URL or a file, and approving one
 - switching `apps.sideload` on, and adding or removing a catalog
-- installing or removing a community add-on, and uploading a launcher
+- installing or removing a community add-on, uploading a launcher, and giving
+  one a web address
 
 These need the token brought by another device, a paired one included. A token is
 not enough from the TV, since an app there can pair itself. The dashboard opened
@@ -245,6 +246,9 @@ A satellite tuner's login is kept the same way. It goes to curl on its
 standard input, never in a command line, and is sent only to the tuner's own
 address: a picon on another host is fetched without it. A tuner whose stream port asks for the login is played through a relay on the TV that only Home's own page may use (the same request from the network gets 403), and that asks only the tuner's host. Home's own player reads a provider's MPEG-TS channels through the same relay, which asks only that channel's play link and the redirects it answers with. The tuner's address
 is stored as a bare origin, and an address with a user name in it is refused.
+
+Addresses found in a playlist or a guide, such as logos and guides, are not
+fetched where they lead to the TV itself, and neither is a news feed.
 
 Removing a playlist on the Home tab deletes its folder at once.
 

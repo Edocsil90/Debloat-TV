@@ -587,11 +587,48 @@ function imageType(buf) {
   return null;
 }
 
-// http(s) only, no user name or password in the address.
-function safeDerivedUrl(u) {
+// True for loopback or unspecified hostnames/IPs (localhost, 127.0.0.0/8, 0.0.0.0, ::1,
+// IPv4-mapped loopback, or decimal/hex/octal loopback forms). Private LAN IPs stay allowed.
+function isLoopbackHost(host) {
+  var h = String(host || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (!h) return false;
+  if (h === 'localhost' || /\.localhost$/.test(h)) return true;
+  if (h === '::1' || h === '::' || /^0*(?::0*){1,7}:0*1?$/.test(h)) return true;
+  if (/^::ffff:/.test(h)) {
+    var v4 = h.slice(7);
+    if (/^(?:127|0)\./.test(v4)) return true;
+    var hm = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v4);
+    if (hm) {
+      var hi = parseInt(hm[1], 16) >> 8;
+      if (hi === 127 || hi === 0) return true;
+    }
+  }
+  if (/^(?:127|0)\./.test(h)) return true;
+  if (/^(?:0x[0-9a-f]+|\d+)$/.test(h)) {
+    var n = h.indexOf('0x') === 0 ? parseInt(h, 16) : (h[0] === '0' && h.length > 1 ? parseInt(h, 8) : parseInt(h, 10));
+    if (n >= 0 && n <= 0xffffffff) {
+      var first = (n >>> 24) & 255;
+      if (first === 127 || first === 0) return true;
+    }
+  }
+  if (/^(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+)){1,3}$/.test(h)) {
+    var p0 = h.split('.')[0];
+    var b0 = p0.indexOf('0x') === 0 ? parseInt(p0, 16) : (p0[0] === '0' && p0.length > 1 ? parseInt(p0, 8) : parseInt(p0, 10));
+    if (b0 === 127 || b0 === 0) return true;
+  }
+  return false;
+}
+
+// http(s) only, no user name or password in the address, and not the TV itself.
+function safeDerivedUrl(u, allowLoopback) {
   u = String(u || '');
   if (u.length > 2048 || !/^https?:\/\/[^\s]+$/i.test(u)) return false;
-  return !/^https?:\/\/[^\/?#]*@/i.test(u);
+  if (/^https?:\/\/[^\/?#]*@/i.test(u)) return false;
+  if (!allowLoopback) {
+    var m = /^https?:\/\/(\[[^\]]+\]|[^\/:?#]+)/i.exec(u);
+    if (!m || isLoopbackHost(m[1])) return false;
+  }
+  return true;
 }
 
 module.exports = {
@@ -613,6 +650,7 @@ module.exports = {
   entryHint: entryHint,
   carryKeys: carryKeys,
   imageType: imageType,
+  isLoopbackHost: isLoopbackHost,
   safeDerivedUrl: safeDerivedUrl,
   clip: clip,
   cell: cell,
