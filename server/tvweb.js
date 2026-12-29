@@ -740,7 +740,7 @@ function playingChannel() {
   return { id: last ? last.id : null, name: last ? last.name : null, logoUrl: last ? last.logoUrl : null,
            programme: null, at: Date.now(), pausable: false };
 }
-servicesModule.init({ stateDir: __dirname });
+servicesModule.init({ stateDir: __dirname, luna: luna });
 preload.init({ luna: luna, stateDir: __dirname });
 doh.init({});
 appDns.init({ luna: luna, stateDir: __dirname, doh: doh });

@@ -187,7 +187,43 @@ function testRetiredStub() {
     services.switchHidden('iotframework', true, function (r) {
       assert.strictEqual(r.ok, false, 'and it cannot be switched off again');
       console.log('  ✓ Smart Home Device Polling, no longer offered, is put back at start');
-      testStopLeftoverUnitProcess();
+      testStartCall();
+    });
+  });
+}
+
+// Live Pick and sports alerts (#2604): held down by the stub, and once back, started by the call the TV starts them with.
+function testStartCall() {
+  var dir = path.join(os.tmpdir(), 'tvweb-services-startcall-' + process.pid);
+  var root = path.join(dir, 'root'), initDir = path.join(dir, 'init.d'), mounts = path.join(dir, 'mounts'), did = [], pids = [88];
+  [dir, initDir, root, root + '/usr', root + '/usr/sbin'].forEach(function (d) { fs.mkdirSync(d); });
+  var target = root + '/usr/sbin/sportsalarm';
+  fs.writeFileSync(target, 'lg');
+  fs.writeFileSync(mounts, '');
+  services.init({
+    stateDir: dir, initDir: initDir, stubRoot: root, mounts: mounts, stopWaitMs: 5,
+    luna: function (uri, params, cb) { did.push(uri); setImmediate(function () { cb({ returnValue: true }); }); },
+    run: function (cmd, args, cb) {
+      did.push(cmd);
+      fs.writeFileSync(mounts, cmd === 'mount' ? 'tmpfs ' + args[2] + ' tmpfs rw 0 0\n' : '');
+      setImmediate(function () { cb(null, '', ''); });
+    },
+    running: function () { return pids.length ? { sportsalarm: pids.slice() } : {}; },
+    kill: function () { pids = []; }
+  });
+  services.getServices(function (r) {
+    assert.deepEqual(r.services.map(function (x) { return x.id; }), ['sportsalarm'], 'listed where its program is, and Live Pick not');
+    services.toggleService('sportsalarm', true, function (off) {
+      assert.strictEqual(off.ok, true);
+      assert.deepEqual(pids, [], 'the one running is stopped');
+      assert.deepEqual(did, ['mount'], 'held down, and not called');
+      services.toggleService('sportsalarm', false, function (on) {
+        assert.strictEqual(on.ok, true);
+        assert.deepEqual(did, ['mount', 'umount', 'com.webos.service.sportsalarm/start'], 'called once it is back');
+        services.init({ stubRoot: '', mounts: '/proc/mounts', systemctl: null, running: null, kill: null, stopWaitMs: 500 });
+        console.log('  ✓ sports alerts are held down, and started again when switched back on');
+        testStopLeftoverUnitProcess();
+      });
     });
   });
 }

@@ -70,6 +70,36 @@ var CATALOG = [
     badge: msg('srv.service.badge.ram', '{mb} MB RAM', { mb: '3.1' }),
     desc: msg('srv.service.nudge.desc', 'Pushes marketing notifications, promotional popups, and feature tips to the TV interface.')
   },
+  /*
+   * Both are started by the service hub at an activity's call (Type=dynamic),
+   * with no unit, so the stub holds them down (see iconnectivity below). Held
+   * down on an OLED42C24LA (webOS 9.2.2), nothing called them again. That call
+   * is not repeated until the TV restarts, so startCall makes it once they are
+   * back. admanager starts the same way, but a call to it waited 20 s while
+   * held down (an OLED65B8SLC, webOS 4.4.3), so it is not offered (#2604).
+   */
+  {
+    id: 'livepick',
+    bin: 'livepick',
+    title: msg('srv.service.livepick', 'Live Pick'),
+    unit: null,
+    upstart: null,
+    stub: '/usr/sbin/livepick',
+    startCall: 'com.webos.service.livepick/wakeup',
+    badge: msg('srv.service.badge.ram', '{mb} MB RAM', { mb: '6.8' }),
+    desc: msg('srv.service.livepick.desc', 'Finds the people, places and products on screen for LG\'s Who.Where.What? Off, that stops working.')
+  },
+  {
+    id: 'sportsalarm',
+    bin: 'sportsalarm',
+    title: msg('srv.service.sportsalarm', 'Sports Alerts'),
+    unit: null,
+    upstart: null,
+    stub: '/usr/sbin/sportsalarm',
+    startCall: 'com.webos.service.sportsalarm/start',
+    badge: msg('srv.service.badge.ram', '{mb} MB RAM', { mb: '2.1' }),
+    desc: msg('srv.service.sportsalarm.desc', 'Shows alerts for the teams chosen in LG\'s Sports app. Off, no alerts are shown.')
+  },
   {
     id: 'remotelogger',
     bin: 'remotelogger',
@@ -179,6 +209,9 @@ var oldInitScriptPath = '/var/lib/webosbrew/init.d/20-services.sh';
 var transientDir = '/run/systemd/transient';
 // Prefixed to a stub's path, and the mount table read, for the tests.
 var stubRoot = '';
+// Calls a service, to start again one the hub starts at a call.
+/** @type {((uri: string, params: Object, cb: (r: any) => void) => void) | null} */
+var lunaFn = null;
 var mountsPath = '/proc/mounts';
 var run = execFile;
 /*
@@ -551,6 +584,7 @@ function init(options) {
     disabledFilePath = path.join(stateDir, 'disabled_services.json');
   }
   if (options && options.stubRoot !== undefined) stubRoot = options.stubRoot;
+  if (options && options.luna) lunaFn = options.luna;
   if (options && options.mounts) mountsPath = options.mounts;
   if (options && options.run) run = options.run;
   systemctlOverride = options && options.systemctl !== undefined ? options.systemctl : undefined;
@@ -753,7 +787,8 @@ function switchService(id, disabled, cb, hiddenToo) {
   if (catItem.stub) {
     return (disabled ? stub : unstub)(catItem, function (ok) {
       if (!ok) return cb({ ok: false, error: msg('srv.service.stubFailed', 'The TV did not allow the change') });
-      cb({ ok: true, id: id, disabled: !!disabled, running: false });
+      if (disabled || !catItem.startCall || !lunaFn) return cb({ ok: true, id: id, disabled: !!disabled, running: false });
+      lunaFn(catItem.startCall, {}, function () { cb({ ok: true, id: id, disabled: false, running: false }); });
     });
   } else if (systemctl && catItem.unit) {
     var maskFile = path.join(transientDir, catItem.unit);
