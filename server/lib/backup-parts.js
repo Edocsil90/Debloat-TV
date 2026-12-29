@@ -410,6 +410,14 @@ var PARTS = [
     write: function (v, cb) { control('audioPauseHeadphones', v, cb); }
   },
   {
+    // The outputs a Sound output key goes through.
+    id: 'soundOutputButton',
+    action: 'soundOutputButton',
+    valid: function (v) { return Array.isArray(v) && v.length <= 30 && v.every(function (id) { return typeof id === 'string' && /^[a-z0-9_]{1,80}$/.test(id); }); },
+    read: function (cb) { cb(config && Array.isArray(config.soundOutputButton) ? config.soundOutputButton : undefined); },
+    write: function (v, cb) { control('soundOutputButton', v, cb); }
+  },
+  {
     id: 'audioOutputPreference',
     action: 'audioOutputPreference',
     valid: function (v) { return typeof v === 'string' && (v === '' || /^[a-z0-9_]{1,80}$/.test(v)); },
@@ -456,7 +464,7 @@ var NOT_CARRIED = {
   rcu: 'action', keyboardText: 'action', keyboardKey: 'action', screensaver: 'action', toast: 'action',
   screensaverRandomPool: 'choose',
   powerOn: 'action', powerOff: 'action', reboot: 'action', refresherSchedule: 'action', refresherCancel: 'action',
-  soundTest: 'action',
+  soundTest: 'action', channel: 'action', pictureReset: 'action', whiteBalanceReset: 'action',
   updateCheck: 'action', update: 'action', updateRollback: 'action', clearHistory: 'action',
   // Picture settings are kept per input and picture mode, and suit the panel.
   picture_mode: 'panel', pictureMode: 'panel', energySaving: 'panel', backlight: 'panel',
@@ -473,6 +481,8 @@ var NOT_CARRIED = {
   blockTvUpdates: 'choose',
   // Rewrites LG's app list and restarts its app manager; Debloat-TV Home's own hiding is in the layout.
   tileHiding: 'choose',
+  // Rewrites LG's No Signal screen, as tile hiding rewrites its app list.
+  plainNoSignal: 'choose',
   // Screen saver entity slots and colors can be chosen per TV.
   screensaverEntities: 'choose', screensaverColor: 'choose',
   setTileHidingAllowed: 'experimental', setWebos10ScreensaversAllowed: 'experimental', setInputBarAllowed: 'experimental', setPointerEnabled: 'experimental', setLunaViaPalmbus: 'experimental', setPointerSettings: 'experimental',

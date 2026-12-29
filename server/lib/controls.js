@@ -673,9 +673,15 @@ function doControl(action, value, cb, verifyRouting) {
       });
 
     case 'audioPauseHeadphones':
+    // The outputs a remote key set to Sound output goes through (lib/soundkey.js).
+    case 'soundOutputButton':
     case 'audioOutputPreference':
       if (action === 'audioPauseHeadphones') {
         if (typeof value !== 'boolean') return cb({ ok: false, error: 'expected a boolean' });
+      } else if (action === 'soundOutputButton') {
+        if (!Array.isArray(value) || value.length > 30 || value.some(function (id) { return typeof id !== 'string' || !/^[a-z0-9_]{1,80}$/.test(id); })) {
+          return cb({ ok: false, error: msg('srv.audio.outputPreferenceInvalid', 'Choose an available sound output.') });
+        }
       } else if (typeof value !== 'string' || (value && telemetry.getSoundOutputs().indexOf(value) === -1)) {
         return cb({ ok: false, error: msg('srv.audio.outputPreferenceInvalid', 'Choose an available sound output.') });
       }

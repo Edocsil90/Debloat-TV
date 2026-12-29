@@ -137,6 +137,7 @@ var notifications = require('./lib/notifications');
 var lunaTransport = require('./lib/luna');
 var say = require('./lib/say');
 var lgSettings = require('./lib/lgsettings');
+var soundKey = require('./lib/soundkey');
 var savedPictures = require('./lib/saved-pictures');
 var pictureTimes = require('./lib/picture-times');
 var game = require('./lib/game');
@@ -775,6 +776,7 @@ remoteKeys.init({ detectRemotes: detectRemotes, luna: luna, subscription: lunaTr
   homeGuide: function () { return !!(glasshouseHome && iptv && glasshouseHome.enabled() && iptv.hasPlaylists()); },
   homeIsGlasshouse: function () { return !!(glasshouseHome && glasshouseHome.enabled() && !glasshouseHome.isStandalone()); },
   // PicCap capture on or off, offered where PicCap is installed on webOS 3+.
+  soundKey: soundKey,
   piccap: function () { return !!(piccap && piccap.isInstalled()); },
   togglePiccap: function (cb) { if (piccap) piccap.toggle(cb); },
   // The compositor restarts for a change to LG's key handler: Debloat-TV Home's view is opened afresh.
@@ -1079,6 +1081,14 @@ if (!CLI_MODE) audioCapabilities.initOutputPreference({
     if (!activeMqttClient || !activeMqttClient.connected) return;
     activeMqttClient.publish(activeMqttTopics.eventsSoundOutputRestored, JSON.stringify(event), false);
   }
+});
+if (!CLI_MODE) soundKey.init({
+  config: CONFIG,
+  luna: luna,
+  control: doControl,
+  chosen: audioCapabilities.chooseOutput,
+  offered: function (cb) { telemetry.readSoundOutputs(null, cb); },
+  toast: function (text) { doControl('toast', say.forLocale(text, clockFormat.qtLocale()), function () {}); }
 });
 
 
