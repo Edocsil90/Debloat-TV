@@ -11,6 +11,7 @@ var say = require('./say');
 var lutSlots = require('./lutslots');
 var localAddress4 = require('./util').localAddress4;
 var localAddress6 = require('./util').localAddress6;
+var interfaces = require('./util').interfaces;
 var listenDualStack = require('./util').listenDualStack;
 var allocBuffer = require('./util').allocBuffer;
 var hostPort = require('./util').hostPort;
@@ -1154,12 +1155,12 @@ function tokenPresented(q, req) {
 }
 
 /*
- * The token for an address handed to a page: the TV's own pages get the
- * configured one, anyone else the one they came with. A paired device given
- * the configured one could go on using it after being removed.
+ * The token for an address handed to a page: the one it came with, so a paired
+ * device never gets the configured one, which would outlive its removal. The
+ * TV's own pages get none: loopback needs none, and any app there can ask.
  */
 function tokenForPage(q, req) {
-  return fromTV(req) ? config.token : (givenTokens(q, req)[0] || '');
+  return fromTV(req) ? '' : (givenTokens(q, req)[0] || '');
 }
 
 /*
@@ -1218,7 +1219,31 @@ function strongAuth(q, req) {
   return tokenPresented(q, req) || fromTV(req);
 }
 
-// Installs: strongAuth, or the owner's own opt-in for the whole network in config.json.
+/*
+ * Whether the request was made on the TV: from any loopback address, or from
+ * one of the TV's own on the network, which an app gets by asking there. A
+ * native app can also choose which of them it asks from, so all are looked at.
+ */
+function madeOnTv(req) {
+  var c = (req && (req.connection || req.socket)) || {};
+  var from = String(c.remoteAddress || '').replace(/^::ffff:/i, '').replace(/%.*$/, '').toLowerCase();
+  if (!from || from === '::1' || /^127\./.test(from) || c.remoteAddress === c.localAddress) return true;
+  var nets = interfaces();
+  return Object.keys(nets).some(function (name) {
+    return nets[name].some(function (a) { return String(a.address).replace(/%.*$/, '').toLowerCase() === from; });
+  });
+}
+
+/*
+ * The token, brought by another device: for what gives root or runs code from
+ * anywhere. Any app on the TV connects from it, and can pair itself for a token
+ * of its own through /api/pair, so neither counts here.
+ */
+function tokenFromElsewhere(req) {
+  return !madeOnTv(req) && tokenPresented(parseUrl(req.url || '/').query, req);
+}
+
+// Catalog installs: strongAuth, or the owner's own opt-in for the whole network in config.json.
 function installAllowed(q, req) {
   return strongAuth(q, req) || !!(config.apps && config.apps.sideload === true);
 }
@@ -1387,21 +1412,19 @@ function installReply(res) {
 
 /*
  * URL and upload installs take a package from anywhere, so they are off unless
- * the owner opted in: apps.sideload in config.json (file-only), a token (the
- * owner has taken on access control), or a request from the TV itself. The
- * answer says which, so the page can explain how to turn it on.
+ * the owner opted in with apps.sideload, or the request brings the token from
+ * another device. The answer says which, so the page can explain how to turn
+ * it on.
  */
 function sideloadVia(req) {
   if (config.apps && config.apps.sideload === true) return 'config';
-  // The token itself on this request, not just one configured somewhere.
-  if (tokenPresented(parseUrl(req.url || '/').query, req)) return 'token';
-  if (fromTV(req)) return 'tv';
+  if (tokenFromElsewhere(req)) return 'token';
   return null;
 }
 
 function sideloadRefused(res) {
   installError(res, msg('srv.install.sideloadOff',
-    'installing from a URL or a file is off; set "apps": {"sideload": true} in config.json, set a token, or use the TV\'s web browser'), 403);
+    'installing from a URL or a file is off; open the dashboard with the token on a phone or computer, or set "apps": {"sideload": true} in config.json'), 403);
 }
 
 // Refused before the body is read, so the connection is closed rather than
@@ -1503,9 +1526,10 @@ function handleInstallRoute(req, res, u, pathname) {
   /*
    * Hardening: a package install can end with services running as root,
    * catalog ones included, so every install action other than cancelling one
-   * needs the token from the network (or the TV's own screen) - unless the
-   * owner wrote apps.sideload into config.json, which the network can no
-   * longer switch on.
+   * needs the token from the network - unless the owner wrote apps.sideload
+   * into config.json, which the network can no longer switch on. The TV app
+   * installs from the listed catalogs without it; what brings a package from
+   * anywhere else is held to sideloadVia as well.
    */
   if (pathname !== '/api/apps/install/cancel' && !installAllowed(u.query, req)) {
     return installError(res, msg('srv.install.needsToken',
@@ -1539,6 +1563,9 @@ function handleInstallRoute(req, res, u, pathname) {
     return handleUpload(req, res);
   }
   if (pathname === '/api/apps/install/confirm') {
+    // A package from a link or a file is not for an app on the TV to approve.
+    var jobSource = installerModule.status().source;
+    if ((jobSource === 'url' || jobSource === 'file') && !sideloadVia(req)) return sideloadRefused(res);
     return readJsonBody(req, res, function (body) {
       installerModule.confirm({
         jobId: body.jobId, elevate: body.elevate === true, confirmRoot: body.confirmRoot,
@@ -1592,6 +1619,7 @@ function handleInstallRoute(req, res, u, pathname) {
     });
   }
   if (pathname === '/api/apps/install/sideload') {
+    if (!sideloadVia(req)) return sideloadRefused(res);
     return readJsonBody(req, res, function (body) {
       var enable = body.enabled === true;
       config.apps = config.apps || {};
@@ -2390,7 +2418,8 @@ function handleRequest(req, res) {
     var artDir = String(u.query && u.query.dir || '');
     return artModule.next(function (r) {
       if (r.ok) {
-        r.image = '/api/art/image?id=' + encodeURIComponent(r.id) + (config.token ? '&k=' + encodeURIComponent(tokenForPage(u.query, req)) : '');
+        var artToken = tokenForPage(u.query, req);
+        r.image = '/api/art/image?id=' + encodeURIComponent(r.id) + (artToken ? '&k=' + encodeURIComponent(artToken) : '');
       }
       send(res, 200, JSON.stringify(r));
     }, artDir === 'prev' ? 'prev' : 'next');
@@ -2458,7 +2487,7 @@ function handleRequest(req, res) {
   }
   if ((pathname === '/api/community/install' || pathname === '/api/community/remove') && catalogModule) {
     if (!postGuard(req, res, 'application/json', true)) return;
-    // Hardening: like every other install, the token on the request, or the TV itself.
+    // Hardening: like a package from a link, the token from another device.
     if (!sideloadVia(req)) return sideloadRefused(res);
     return readJsonBody(req, res, function (body) {
       var kind = body && body.kind;
@@ -2954,13 +2983,12 @@ function handleRequest(req, res) {
   /*
    * The keys that may log in as root over SSH: GET lists them, POST adds one,
    * removes one or deletes the file. A key is a way in that outlasts this
-   * server, so changing them needs a token, which every /api/ request has
-   * then been checked for. A request from the TV itself is not enough: a page
-   * in its browser reached through a rebinding name, or any app on the TV,
-   * comes from 127.0.0.1 too, and a key added that way is root.
+   * server, so changing them needs the token, brought from another device. A
+   * request from the TV is refused, with a token or without: any app there
+   * connects from it, and a key added that way is root.
    */
   if (pathname === '/api/ssh' && sshKeysModule) {
-    var sshNeedsToken = !config.token;
+    var sshNeedsToken = !tokenFromElsewhere(req);
     if (req.method !== 'POST') {
       return sshKeysModule.status(function (r) {
         r.writable = !!config.allowControl && !sshNeedsToken;
@@ -2976,7 +3004,7 @@ function handleRequest(req, res) {
       return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
     }
     if (sshNeedsToken) {
-      return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.ssh.needsToken', 'Changing SSH keys needs a token in config.json.') }));
+      return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.ssh.needsToken', 'Open the dashboard with the token on a phone or computer to change SSH keys.') }));
     }
     return readJsonBody(req, res, function (body) {
       var sshReply = function (r) {

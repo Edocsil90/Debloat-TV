@@ -1,15 +1,16 @@
 # Security
 
-This server has **no authentication by default**, and binds dual-stack to
-`::` (`0.0.0.0` on a kernel without IPv6), so it is reachable from anywhere on
-your network. Anyone who can reach the port can use every enabled control. On a home LAN that is usually the point; understand
-it before exposing it more widely.
+The dashboard binds dual-stack to `::` (`0.0.0.0` on a kernel without IPv6), so
+it is reachable from anywhere on your network, and **every API request from the
+network needs an access token**, which the TV makes itself. Whoever has the token
+can use every enabled control. There is no HTTPS, so the token crosses the
+network unencrypted: use it only on a network you trust.
 
-> **Hardening in this fork.** These change what the rest of this page says
-> where they disagree:
+> **Hardening in this fork.** What Debloat-TV adds to Glasshouse:
 >
 > - **There is always a token.** A server with none makes one on first start
->   and writes it into `config.json`; `deploy.sh` prints the link with it.
+>   and writes it into `config.json`; `deploy.sh` prints the link with it only
+>   when given `--show-token`.
 >   Where it cannot be saved, the token lasts until the next restart rather
 >   than the dashboard being left open.
 >   `"allowNoToken": true` keeps the old open dashboard.
@@ -27,11 +28,11 @@ it before exposing it more widely.
 > - **Installs need the token from the network.** Every install action (catalog
 >   ones included, since they can be given root), the sideload switch, adding a
 >   catalog and restoring a backup are refused from the network unless the
->   request carries the token. The TV's own screen still can. `"apps":
->   {"sideload": true}` written into `config.json` by hand is the one way to let
->   anyone on the network install; the network can no longer switch it on.
+>   request carries the token.
 >   Community add-ons count as installs, and no community catalog is read
 >   until one is listed in `config.json` (`community.catalogs`, file-only).
+> - **Apps on the TV cannot give themselves root.** See
+>   [Apps on the TV](#apps-on-the-tv).
 > - **Sensitive controls need the token from the network:** the web app
 >   debugger switch, updates and rollback, the dashboard port, blocking LG's TV
 >   updates, the NTP server, and the service menu.
@@ -49,9 +50,10 @@ it before exposing it more widely.
 
 ## The basics
 
-- **Set a token.** Put `"token": "something-long"` in `config.json` and every
-  `/api/` request must carry `?k=something-long` or an
-  `Authorization: Bearer something-long` header. Open the dashboard once with
+- **The token.** The TV makes one on first start and keeps it as `token` in
+  `config.json`; one of your own can be written there instead. Every `/api/`
+  request from the network must carry it, as `?k=<token>` or an
+  `Authorization: Bearer <token>` header. Open the dashboard once with
   the token in the URL; the browser remembers it and the page takes it out of
   the address bar, so it stays out of history and shared links. This gates the HTTP API only: **MQTT and the Home
   Assistant integration are unaffected**, since they use a separate channel.
@@ -104,37 +106,34 @@ it before exposing it more widely.
 Anything that installs code on the TV, from a Debloat-TV update to an app, a launcher or a community add-on, is limited as follows.
 
 - **The upgrade and install endpoints install code.** `allowControl` gates
-  them along with everything else, so on a default install anyone who can reach
-  the port can move the TV to the current release, and can install any app in
+  them along with everything else, and from the network they need the token.
+  Whoever has it can move the TV to the current release, and install any app in
   the Homebrew Channel catalog. The upgrade comes from a fixed repository over
   verified TLS. A catalog install must use https and match the sha256 hash the
   catalog lists, and the package must keep to its own ids: nothing under
   `com.webos.`, `com.palm.` or `com.lge.`, nothing already on the TV's system
-  partition, and not the Homebrew Channel or the dashboard's own package. That
-  still lets a reachable client choose which catalog app runs on the TV, so
-  `token` or `"allowControl": false` closes it.
+  partition, and not the Homebrew Channel or the dashboard's own package.
+  `"allowControl": false` closes both.
 - **Installing from a URL or an uploaded file is opt-in.** Such a package has
   no catalog behind it, so the routes refuse unless `"apps": {"sideload": true}`
-  is set (by the switch on the Apps tab, after a warning, or in `config.json`),
-  a `token` is set, or the request comes from the TV itself. The switch answers
-  to any client that can reach the port, so on a default install it is a
-  speed bump, not a lock; a `token` is what keeps others from turning it on. The package is held
+  is set (by the switch on the Apps tab, after a warning, or in `config.json`)
+  or the request brings the token from another device. The switch itself needs
+  that token. The package is held
   to the same id rules as a catalog one, and an optional sha256 is checked when
   given, but nothing vouches for what it does. An upload must be sent as
   `application/octet-stream` with a `Content-Length`, because a form post is a
-  request a page on another site can send without a preflight. Once sideloading
-  is on, a client that can reach the port can run any package on the TV, so
-  turn it on only with a token or a closed port. `apps.sideload` without a
-  token opens exactly that, and the server logs a warning at start.
-- **A catalog app can be given root.** On a default install, a client that can
-  reach the port can install an app from the Homebrew Channel catalog and run
-  its services as root, as the Homebrew Channel itself would. An app from the
+  request a page on another site can send without a preflight. With
+  `apps.sideload` on, any app on the TV can install a package too, so switch it
+  off again after use. With `allowNoToken` as well, so can anyone who reaches
+  the port, and the server logs a warning at start.
+- **A catalog app can be given root.** Whoever has the token, or uses the TV app,
+  can install an app from the Homebrew Channel catalog and run its services as
+  root, as the Homebrew Channel itself would. An app from the
   Homebrew Channel's catalog whose services need root gets it on install
   without a separate prompt, as it would through the Homebrew Channel, and
   gets it again after each update, since a reinstall undoes it. Root needs
-  the Homebrew Channel. `token` or
-  `"allowControl": false` closes this too. A package from a URL, a file or an
-  `apps.repos` catalog is never elevated automatically: the request must name
+  the Homebrew Channel. `"allowControl": false` closes this too. A package
+  from a URL, a file or an `apps.repos` catalog is never elevated automatically: the request must name
   the services listed in its preview, and a later update asks again. The TV's
   own dashboard offers root only for the Homebrew Channel's catalog, since the
   remote cannot name services.
@@ -147,30 +146,49 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
 - **A custom launcher runs as the TV's Home app.** An uploaded launcher's page
   runs in the app that holds LG's Home's place, which can call the TV's own
   services, so uploading one is held to the rule for installing a package from
-  a file (`apps.sideload`, a token, or the TV itself) and to the Host check
+  a file (`apps.sideload`, or the token from another device) and to the Host check
   above. A launcher given as a web address is shown in a frame of Debloat-TV's
-  page and runs as its own site, without that access. Where a token is set,
-  the launcher's files are served only to the TV itself or with the token.
+  page and runs as its own site, without that access. The launcher's files are
+  served only to the TV itself or with the token.
 - **`apps.repos` adds trust.** Each extra catalog listed there can offer
   packages for installation, with their hashes. Its packages are not treated
   as vetted: root for them is confirmed service by service, as for a URL, and
   is never given back on an update. Every entry must be served over https.
   The Apps tab can add and remove catalogs only where an install from a URL
-  is allowed (`apps.sideload`, a token, or the TV itself), since a catalog
+  is allowed (`apps.sideload`, or the token from another device), since a catalog
   added there is trusted as a URL install is, and the server logs each one
   added.
 - **Community catalog add-ons follow the same rules as sideloads and launchers.**
   Catalog packages are downloaded over HTTPS and verified against the SHA-256
   checksum in `glasshouse-catalog` (refusing any item listed in `revoked` and
   surfacing a removal warning if already installed). Installing an unlisted
-  add-on from a GitHub or archive URL requires `apps.sideload`, a token, or the
-  TV itself, and passes the same `Host` header check. Community screen savers
+  add-on from a GitHub or archive URL requires `apps.sideload`, or the token
+  from another device, and passes the same `Host` header check. Community screen savers
   cannot declare `stats`, `art`, or `news` in `uses` (since those expose
   dashboard tokens), community No Signal screens run inside
   `com.webos.app.inputcommon` with files served from `/nosignal/<id>/` over
   authenticated routes, and community launchers run inside the Home app with
   the same access as an uploaded custom launcher.
 - **An upload disconnected while space is being reserved is cancelled before its staging file opens.** Its reservation is released, as for a connection dropped during streaming.
+
+## Apps on the TV
+
+An app on the TV connects from the TV itself, so it needs no token, and can read
+and control what the TV app can. What would give it root, or run code from
+anywhere, is refused to every request made on the TV, with a token or without:
+
+- changing SSH keys
+- installing a package from a URL or a file, and approving one
+- switching `apps.sideload` on, and adding or removing a catalog
+- installing or removing a community add-on, and uploading a launcher
+
+These need the token brought by another device, a paired one included. A token is
+not enough from the TV, since an app there can pair itself. The dashboard opened
+in the TV's own browser, or through an SSH tunnel to the TV, counts as the TV.
+
+Installing from the Homebrew Channel's catalog, or one added to it, is still open
+to the TV app, and so to any app there. With `apps.sideload` on, so is
+everything in the list but SSH keys.
 
 ## What leaves the TV
 
@@ -187,7 +205,7 @@ Anything that installs code on the TV, from a Debloat-TV update to an app, a lau
   from the Server tab or as `ntp.server`, the TV takes its time from that
   server over plain UDP, unauthenticated, and anything that can answer in its
   place can set the TV's clock. The Server tab can change it only where
-  controls are allowed, and with the token where one is set.
+  controls are allowed, and from the network with the token.
 - **Music highway listens to what the TV plays.** While that screen saver is
   on screen, the server records the TV's sound output (the mix it plays, not
   a microphone) with `arecord` and turns it into levels and beats as it
@@ -316,9 +334,8 @@ telnet.
 no root access, and recovery means re-rooting the TV.
 
 A key is a way in that outlasts the dashboard, so the Server tab changes keys
-only with a `token` set, even from the TV itself: a page in the TV's browser
-reached through a rebinding name, or any app on the TV, also connects from the
-TV. Without a token it only lists them, by fingerprint. Its **Delete the key file** puts the `alpine` password back from
+only on a phone or computer that has the token, never on the TV itself, where any
+[app](#apps-on-the-tv) could add one. Elsewhere it only lists them, by fingerprint. Its **Delete the key file** puts the `alpine` password back from
 the next reboot, for a TV whose keys are lost; add a key again straight after.
 
 `deploy.sh` uses SSH and stops, saying why, when it can't log in. It never

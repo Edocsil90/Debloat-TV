@@ -65,10 +65,11 @@ Never expose port 8080 to the internet. See [Security](docs/SECURITY.md) and
     ./deploy.sh <tv-ip>
     ```
 
-3. Open the link `deploy.sh` prints, `http://<tv-ip>:8080/?k=<token>`, with
-   `http://`: the dashboard has no HTTPS. The TV makes its own access token on
-   first start, and the browser keeps it after the first visit, so later
-   visits need only `http://<tv-ip>:8080/`. Keep the link private.
+3. On a phone, scan the code under **Settings → Pair a phone** in the TV app. On
+   a computer, run `./deploy.sh <tv-ip> --show-token` and open the link it
+   prints, with `http://`: the dashboard has no HTTPS. The browser keeps the
+   token after the first visit, so later visits need only
+   `http://<tv-ip>:8080/`. Keep the link private.
 
 The [installation guide](docs/install.md) has the details. The
 [documentation](docs/index.md) covers each tab, Home Assistant and what the
@@ -105,8 +106,10 @@ Para instalar:
 2. No computador (no Windows, no Git Bash), corre os comandos de
    [Getting started](#getting-started): `git clone`, depois
    `./deploy.sh <ip-da-tv>`.
-3. Abre o link que o `deploy.sh` mostra, com `http://` (o painel não tem
-   HTTPS). O browser guarda o token na primeira visita; não partilhes o link.
+3. No telemóvel, lê o código em **Definições → Emparelhar um telemóvel**, na
+   app da TV. No computador, corre `./deploy.sh <ip-da-tv> --show-token` e abre
+   o link que ele mostra, com `http://` (o painel não tem HTTPS). O browser
+   guarda o token na primeira visita; não partilhes o link.
 
 Nunca abras a porta 8080 para a internet.
 
